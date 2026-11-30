@@ -6031,10 +6031,15 @@ const OV={pa:[],pb:[],T:null,pick:null,follow:false,key:'',cut:{a:null,b:null},e
 const OVFADE=3; // s – Korrektur wird über ±3 s weich ein-/ausgeblendet
 function ovC(){ return [0.5,0.5*(A.v.videoHeight||9)/(A.v.videoWidth||16)]; }
 const XT={tA:null}; /* Export über den Decoder: angezeigte Zeit von A, unabhängig vom <video> */
-function ovTA(){ if(XT.tA!=null) return XT.tA; const now=performance.now(); return (!A.v.paused&&A.mt!=null&&now-A.mtw<250)?A.mt+(now-A.mtw)/1000*A.v.playbackRate:A.v.currentTime; } // angezeigtes Bild von A
+/* Zeit des Bildes, das gerade zu sehen ist (requestVideoFrameCallback läuft im selben Zeichenschritt vor requestAnimationFrame).
+   Nicht zwischen zwei Bildern weiterrechnen: sonst wandern B und «Ruhige Kamera» bei 120 Hz auf demselben Bild weiter und springen
+   beim nächsten zurück (Flackern am Mac). Nur für die Regelung der flüssigen Wiedergabe gibt es die fortlaufende Zeit (ovTAc). */
+function shownT(d){ return (!d.v.paused&&d.mt!=null&&performance.now()-d.mtw<250)?d.mt:d.v.currentTime; }
+function ovTA(){ if(XT.tA!=null) return XT.tA; return shownT(A); } // angezeigtes Bild von A
+function ovTAc(){ if(XT.tA!=null) return XT.tA; const now=performance.now(); return (!A.v.paused&&A.mt!=null&&now-A.mtw<250)?A.mt+(now-A.mtw)/1000*A.v.playbackRate:A.v.currentTime; }
 function ovE(){ return ovTA()-(GH.t0||0); }
 /* Live: B zeigt oft ein Bild etwas vor oder nach dem Soll. Bewegung von B in dieser Zeit herausrechnen, sonst gehen die Bilder bei schnellen Schwenks auseinander (nur Anzeige, Export rechnet Bild für Bild) */
-function ovTimeFix(e){ if(XT.tA!=null||OV.fix||!GH.S||GH.S.length<3) return null; const now=performance.now(), tB=(!B.v.paused&&B.mt!=null&&now-B.mtw<250)?B.mt+(now-B.mtw)/1000*B.v.playbackRate:B.v.currentTime, dt=tB-(ovTA()+G.off); if(!isFinite(dt)||Math.abs(dt)<0.002||Math.abs(dt)>0.3) return null;
+function ovTimeFix(e){ if(XT.tA!=null||OV.fix||!GH.S||GH.S.length<3) return null; const tB=shownT(B), dt=tB-(ovTA()+G.off); if(!isFinite(dt)||Math.abs(dt)<0.002||Math.abs(dt)>0.3) return null;
   const W=GH.W0, c=[W/2,GH.hA/2], st=GH.step, ee=clamp(e,0,GH.eEnd), i=clamp(Math.round(ee/st),1,GH.S.length-1), j=Math.min(GH.S.length-1,i+1), v0=affApply(GH.S[i].q||[1,0,0,0,1,0],c[0],c[1]), v1=affApply(GH.S[j].q||[1,0,0,0,1,0],c[0],c[1]), vx=(v0[0]+v1[0]-2*c[0])/2/st, vy=(v0[1]+v1[1]-2*c[1])/2/st, h=Math.max(st,0.1);
   const p1=affApply(ovMat(clamp(ee+h,0,GH.eEnd)),c[0]+vx*h,c[1]+vy*h), p0=affApply(ovMat(clamp(ee-h,0,GH.eEnd)),c[0]-vx*h,c[1]-vy*h), bx=(p1[0]-p0[0])/(2*h), by=(p1[1]-p0[1])/(2*h), Mi=affInv(ovMat(ee)), ax=Mi[0]*bx+Mi[1]*by, ay=Mi[3]*bx+Mi[4]*by; if(GH.S[i].cut||GH.S[j].cut) return null; return [-ax*dt,-ay*dt]; }
 function ovDAt(e){ if(OV.fix) return OV.fix; let w=0,d={dx:0,dy:0,s:0,r:0};
@@ -6102,9 +6107,9 @@ async function preRender(key){ const run=++PRE.run, live=()=>run===PRE.run; PRE.
   catch(e){ console.warn('Flüssige Wiedergabe',e); end('off'); } }
 function preEl(){ if(PRE.v) return PRE.v; const v=document.createElement('video'); v.className='ovpre'; v.muted=true; v.playsInline=true; v.preload='auto'; v.hidden=true; $('canvas.ovb',A.stage).after(v); return PRE.v=v; }
 function prePos(){ const v=PRE.v, R=A.rect(); Object.assign(v.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'}); }
-function prePlay(){ const v=preEl(); B.pause(); G.playing=false; PRE.on=true; clearTimeout(PRE.ht); prePos(); v.currentTime=Math.max(0,A.time()-PRE.t0); v.playbackRate=A.rate; v.hidden=false; A.play(); const q=v.play(); if(q) q.catch(()=>{}); }
-function preStop(){ if(!PRE.on) return; PRE.on=false; const v=PRE.v; v.pause(); const done=()=>{ if(!PRE.on) v.hidden=true; if(typeof A!=='undefined') A.dirty=true; }; if(B.ready&&G.linked){ B.v.addEventListener('seeked',done,{once:true}); B.seekTime(A.time()+G.off); clearTimeout(PRE.ht); PRE.ht=setTimeout(done,350); } else done(); }
-function preSync(){ if(!PRE.on) return; if(A.v.paused||!preOK()){ if(!A.v.paused) A.pause(); preStop(); return; } const v=PRE.v; prePos(); if(v.paused&&!v.ended){ const q=v.play(); if(q) q.catch(()=>{}); } const err=v.currentTime-(ovTA()-PRE.t0); if(Math.abs(err)>0.15) v.currentTime=Math.max(0,ovTA()-PRE.t0); else v.playbackRate=A.rate*(1-clamp(err,-0.1,0.1)); }
+function prePlay(){ const v=preEl(); B.pause(); G.playing=false; PRE.on=true; clearTimeout(PRE.ht); prePos(); v.currentTime=Math.max(0,A.time()-PRE.t0); v.playbackRate=A.rate; /* erst starten und zeigen, wenn das Video an der Stelle steht (sonst kurz ein falsches Bild und Ruckeln am Anfang) */ let go=false; PRE.st=true; const start=()=>{ if(go) return; go=true; PRE.st=false; clearTimeout(PRE.gt); if(!PRE.on) return; v.hidden=false; A.play(); const q=v.play(); if(q) q.catch(()=>{}); }; if(v.seeking){ v.addEventListener('seeked',start,{once:true}); PRE.gt=setTimeout(start,600); } else start(); }
+function preStop(){ if(!PRE.on) return; PRE.on=false; PRE.st=false; clearTimeout(PRE.gt); const v=PRE.v; v.pause(); const done=()=>{ if(!PRE.on) v.hidden=true; if(typeof A!=='undefined') A.dirty=true; }; if(B.ready&&G.linked){ B.v.addEventListener('seeked',done,{once:true}); B.seekTime(A.time()+G.off); clearTimeout(PRE.ht); PRE.ht=setTimeout(done,350); } else done(); }
+function preSync(){ if(!PRE.on||PRE.st) return; /* startet noch (wartet auf seeked) */ if(A.v.paused||!preOK()){ if(!A.v.paused) A.pause(); preStop(); return; } const v=PRE.v; prePos(); if(v.paused&&!v.ended){ const q=v.play(); if(q) q.catch(()=>{}); } const err=v.currentTime-(ovTAc()-PRE.t0); if(Math.abs(err)>0.15) v.currentTime=Math.max(0,ovTAc()-PRE.t0); else v.playbackRate=A.rate*(1-clamp(err,-0.1,0.1)); }
 function ovPrevStart(){ // Overlay vom Start des Ausschnitts (bzw. der Berechnung) abspielen
   if(!A.v.paused||!B.v.paused){ cmpToggle(); cmpPlayIcon(); ovUI(); return; }
   const t0=OV.cut.a!=null?OV.cut.a:(GH.state==='ready'?GH.t0:ovT0()), t1=OV.cut.b!=null?OV.cut.b:(GH.state==='ready'?GH.t0+GH.eEnd:A.dur);
@@ -8821,7 +8826,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261130141450'.startsWith('%%')?'dev':'20261130141450',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261130144146'.startsWith('%%')?'dev':'20261130144146',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10209,7 +10214,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261130141450'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261130144146'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
