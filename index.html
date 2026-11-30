@@ -3656,7 +3656,7 @@ body #viewSingle .pbar #sTitle::after{font-size:12px}
 .empty.start .st-mob{display:none}
 @media (pointer:coarse){ .empty.start .st-f .st-pc{display:none} .empty.start .st-f .st-mob{display:inline} }
 .empty.start .st-f{line-height:1.7}
-body:not(.demo-on) .empty.start .st-demo,body:not(.demo-on) #tutBtn,body:not(.demo-on) #tutBtnS{display:none!important}
+body:not(.demo-on) .empty.start .st-demo,body:not(.demo-on) #tutBtn,body:not(.demo-on) #tutBtnS,body:not(.demo-on) .hp-demo{display:none!important}
 
 /* Video, das sich im Browser nicht abspielen lässt: in der Liste rot markiert, mit Hinweis statt Angaben */
 #lib .clip.err .thumb{outline:2px solid #e5484d;outline-offset:-2px;opacity:.7}
@@ -4109,7 +4109,7 @@ setTimeout(function(){ if(de.classList.contains('vgate')&&matchMedia('(min-width
         <div><i>3</i><b>Analysieren</b>Zeichnen, messen, Side-by-Side oder Overlay mit einem zweiten Lauf.</div>
         <div><i>4</i><b>Teilen</b>Standbild, Clip oder Aufnahme mit deiner Stimme – landet neben dem Video.</div>
       </div>
-      <p class="hp-note">Im Analyse-Tab zeigt der Knopf <b>Anleitung</b> jede Funktion Schritt für Schritt mit den Beispiel-Läufen.</p>
+      <p class="hp-note hp-demo">Im Analyse-Tab zeigt der Knopf <b>Anleitung</b> jede Funktion Schritt für Schritt mit den Beispiel-Läufen.</p>
     </section>
     <section class="hp" data-hp="basic" hidden><dl>
       <dt>Abspielen</dt><dd>Leertaste oder Klick ins Video · Tempo-Knopf wechselt 1× → ½× → ¼× → 0.1×</dd>
@@ -8821,7 +8821,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261127124147'.startsWith('%%')?'dev':'20261127124147',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261130141450'.startsWith('%%')?'dev':'20261130141450',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10069,8 +10069,8 @@ restoreSession();
    dass Einstellungen und Markierungen von früher hier fehlen – nur bis Ende Januar, danach ist die alte Adresse vergessen. */
 if(location.hostname==='my.videolab.swiss-ski.ch'&&Date.now()<Date.UTC(2027,1,1)&&!LS.get('hostNote',false)){ LS.set('hostNote',true);
   setTimeout(()=>toast('Neue Adresse: my.videolab.swiss-ski.ch. Einstellungen, Markierungen und Zeichnungen von der alten Adresse sind hier nicht dabei.',9000),1500); }
-/* Beispiel-Rennvideos (Sölden 2025, RS Herren) – liegen neben der App im Ordner demo/ */
-const REAL_DEMO=[["Meillard_Soelden_251026_GS_M_L1.mp4",15594565,3941897,{"d":43.68,"w":1280,"h":720,"f":50,"p":1}],["Gratz_Soelden_251026_GS_M_L1.mp4",14564292,3733814,{"d":42.24,"w":1280,"h":720,"f":50,"p":1}],["Braathen_Soelden_251026_GS_M_L1.mp4",14949042,3776874,{"d":44.16,"w":1280,"h":720,"f":50,"p":1}],["monney_v1_sg_tr9_stelvio_261029.mp4",6591501,2704359,{"d":23.04,"w":1280,"h":720,"f":50,"p":1}],["monney_v2_sg_tr9_stelvio_261029.mp4",8210753,3229149,{"d":28.8,"w":1280,"h":720,"f":50,"p":1}],["monney_v4_sg_tr9_stelvio_261029.mp4",10912089,4602992,{"d":29.28,"w":1280,"h":720,"f":50,"p":1}],["rogentin_v1_sg_tr3_stelvio_261029.mp4",6865780,2694602,{"d":22.56,"w":1280,"h":720,"f":50,"p":1}],["rogentin_v2_sg_tr3_stelvio_261029.mp4",8499273,3385232,{"d":27.36,"w":1280,"h":720,"f":50,"p":1}],["rogentin_v4_sg_tr3_stelvio_261029.mp4",12637917,5406107,{"d":27.36,"w":1280,"h":720,"f":50,"p":1}],["flatscher_sl_schnals_261018_l4_cam1_111.mp4",9900339,1202605,{"d":17.76,"w":1280,"h":720,"f":50,"p":1}],["fournier_sl_schnals_261018_l4_cam1_114.mp4",22783033,3076566,{"d":40.8,"w":1280,"h":720,"f":50,"p":1}],["phillips_sl_schnals_261018_l5_cam1_123.mp4",9939143,1159148,{"d":17.76,"w":1280,"h":720,"f":50,"p":1}],["boisset_vgh_dh_tr1_courchevel_260311.mp4",21193253,6715452,{"d":59.059,"w":1280,"h":720,"f":29.97,"p":1}],["kriechmayr_vgh_dh_tr1_courchevel_260311.mp4",20048025,6825717,{"d":57.057,"w":1280,"h":720,"f":29.97,"p":1}],["allegre_vgh_dh_tr1_courchevel_260311.mp4",22408170,7158994,{"d":57.057,"w":1280,"h":720,"f":29.97,"p":1}],["odermatt lauf1 261025 GS soelden v1.mp4",2676704,0,{"d":24.0,"w":854,"h":480,"f":25,"p":1}],["braathen lauf1 261025 GS soelden v1.mp4",1935003,0,{"d":17.28,"w":854,"h":480,"f":25,"p":1}],["haechler lauf1 261025 GS soelden v1.mp4",2524449,0,{"d":22.56,"w":854,"h":480,"f":25,"p":1}],["shiffrin wc gs l1 cam1 soelden 261024.mp4",4025103,0,{"d":24.96,"w":854,"h":480,"f":50,"p":1}],["holdener wc gs l1 cam1 soelden 261024.mp4",4312801,0,{"d":26.4,"w":854,"h":480,"f":50,"p":1}],["allenbach wc gs l1 cam1 soelden 261024.mp4",4315846,0,{"d":26.4,"w":854,"h":480,"f":50,"p":1}],["brignone_wc_sg_camGH_cortina_260212.mp4",17302153,7045778,{"d":50.05,"w":1280,"h":720,"f":29.97,"p":1}],["blanc_wc_sg_camGH_cortina_260212.mp4",11442032,4645708,{"d":34.034,"w":1280,"h":720,"f":29.97,"p":1}],["schmitt_wc_sg_camGH_cortina_260212.mp4",16428581,6684837,{"d":45.045,"w":1280,"h":720,"f":29.97,"p":1}],["KENSCH_261031_261031_SBX_RUN3.mp4",29143774,5009013,{"d":39.0,"w":1280,"h":720,"f":30,"p":1}],["LARENG_261031_261031_SBX_RUN3.mp4",28795065,5099752,{"d":36.1,"w":1280,"h":720,"f":30,"p":1}],["LUCENG_261031_261031_SBX_RUN3.mp4",28840325,5016313,{"d":37.633,"w":1280,"h":720,"f":30,"p":1}],["curtoni_wc_dh_tr1_camGH_valdisere_251218.mp4",19536464,9005690,{"d":56.056,"w":1280,"h":720,"f":29.97,"p":1}],["delago_wc_dh_tr1_camGH_valdisere_251218.mp4",18695552,8380052,{"d":55.055,"w":1280,"h":720,"f":29.97,"p":1}],["durrer_wc_dh_tr1_camGH_valdisere_251218.mp4",19497247,8889099,{"d":57.057,"w":1280,"h":720,"f":29.97,"p":1}],["ming_wc_dh_tr1_camGH_valdisere_251218.mp4",20160965,9084157,{"d":59.059,"w":1280,"h":720,"f":29.97,"p":1}],["Athletin-A_Saas-Fee_SG.mp4",7728160,2626692,{"d":29.28,"w":1280,"h":720,"f":50,"p":1}],["Athletin-B_Saas-Fee_SG.mp4",6815932,2177052,{"d":25.92,"w":1280,"h":720,"f":50,"p":1}],["Athletin-C_Saas-Fee_SG.mp4",7525312,2504440,{"d":28.8,"w":1280,"h":720,"f":50,"p":1}],["Athletin-A_Training-Joe_SL.mp4",8206748,758441,{"d":20.478,"w":464,"h":832,"f":59.94,"p":1}],["Athletin-B_Training-Joe_SL.mp4",9285052,814574,{"d":23.682,"w":576,"h":1024,"f":59.624,"p":1}]];
+/* Beispiel-Rennvideos – nur noch in Testkopien (build.py, VLAB_DEMO_URL); auf Live und Staging ist die Liste leer */
+const REAL_DEMO=[];
 /* Beispielvideos auf Handy/Tablet: kleine Fassung, beim Wählen ganz herunterladen (mit %), danach lokal – Spulen und Abspielen ohne Warten */
 const DEMO_MOB=(()=>{ try{ return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<1100; }catch(e){ return false; } })();
 function demoPrefetch(c){ try{ if(!DEMO_MOB) return null; }catch(e){ return null; } if(!c||!c.demo||/^blob:/.test(c.url)) return null; if(c._pf) return c._pf; c._pct=0;
@@ -10085,7 +10085,7 @@ function demoPill(){ decks.forEach(d=>{ const st=d.stage; if(!st) return; let p=
 // Zeitpunkt im Video, an dem alle Läufe derselben Serie am gleichen Ort sind (gemessen)
 const DEMO_OFF={'boisset_vgh_dh_tr1_courchevel_260311.mp4':0.7,'kriechmayr_vgh_dh_tr1_courchevel_260311.mp4':0.3,'allegre_vgh_dh_tr1_courchevel_260311.mp4':0,'moltzan_wc_gs_l2_camGH_hafjell_260325.mp4':0,'rast_wc_gs_l2_camGH_hafjell_260325.mp4':2.0,'holdener_wc_sl_l1_camGH_hafjell_260324.mp4':0.7,'shiffrin_wc_sl_l1_camGH_hafjell_260324.mp4':0};
 (async()=>{
-  if(!/^https?:/.test(location.protocol)) return;
+  if(!/^https?:/.test(location.protocol)||!REAL_DEMO.length) return; // Live und Staging: keine Beispiel-Läufe (nur in Testkopien)
   try{ const r=await fetch((window.VLAB_DEMO||'demo/')+REAL_DEMO[0][0],{method:'HEAD',cache:'no-store'}); if(!r.ok) return; }catch(e){ return; }
   const DB=(window.VLAB_DEMO||'demo/'), real=REAL_DEMO.map(([n,sz,msz,me])=>{ const m=DEMO_MOB&&msz>0; return addClip({name:n,size:m?msz:sz,url:DB+(m?'m/':'')+n,demo:true,pre:me?{d:me.d,w:me.w,h:me.h,f:me.f,p:me.p?DB+'p/'+encodeURIComponent(n)+'.jpg':null}:null}); }); /* Handy/Tablet: leichte 540p-Fassung; Kopfdaten und Titelbild aus dem Build → beim Start kein Video laden */
   // Rennvideos nach vorne in der Liste
@@ -10209,7 +10209,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261127124147'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261130141450'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
