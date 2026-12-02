@@ -3668,6 +3668,36 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
 #sideOpen{margin-bottom:6px!important;padding-bottom:6px!important}
 .side-sec{margin:0 4px 4px}
 .ft-dirinfo{padding-top:3px;padding-bottom:3px;margin-bottom:2px}
+/* Seitenleiste noch schlanker: schmaler, kleinerer Ordner-Hinweis, niedrigere Videozeilen */
+@media (min-width:900px){
+  body:not(.side-col) .layout{grid-template-columns:256px minmax(0,1fr)!important}
+}
+@media (min-width:1700px){
+  body:not(.side-col) .layout{grid-template-columns:280px minmax(0,1fr)!important}
+}
+.ft-empty:not(.compact){gap:5px!important;padding:14px 10px!important;font-size:11px!important;line-height:1.4!important;border-radius:14px!important}
+.ft-empty:not(.compact) b{font-size:12.5px!important}
+.ft-empty:not(.compact) .ft-empty-ic{width:38px!important;height:38px!important;border-radius:12px!important;box-shadow:0 10px 20px -12px rgba(91,141,239,.9)!important;animation:none!important}
+.ft-empty:not(.compact) .ft-empty-ic svg{width:20px!important;height:20px!important}
+.ft-empty:not(.compact) .btn-pri{margin-top:3px!important;height:30px!important;min-height:0!important;padding:0 14px!important;font-size:12px!important;border-radius:9px!important}
+.ft-empty.compact{padding:4px 8px 4px 6px!important;gap:8px!important;border-radius:11px!important}
+.ft-empty.compact .ft-empty-ic{width:24px!important;height:24px!important;border-radius:7px!important}
+.ft-empty.compact .ft-empty-ic svg{width:14px!important;height:14px!important}
+.ft-empty.compact>b,.ft-empty.compact .trn-tx b{font-size:12px!important}
+.ft-empty.compact .trn-tx em{font-size:10px!important}
+.ft-row{min-height:24px;gap:6px;padding-top:1px;padding-bottom:1px}
+.ft-row.file{min-height:30px!important}
+.ft-nm{font-size:11.5px!important}
+#sideTree.names .ft-nm{font-size:11px!important}
+.ft-sub,.ft-sub i{font-size:9.5px!important}
+.ft-th{width:40px!important;height:23px!important;border-radius:4px!important}
+.ft-th i{font-size:7.5px!important;padding:0 2px!important}
+#sideOpen .lib.list .clip.row{grid-template-columns:40px minmax(0,1fr)!important;gap:6px!important;padding:2px 6px!important}
+#sideOpen .lib.list .clip.row .thumb{width:40px!important;height:23px!important;border-radius:4px!important}
+#sideOpen .lib.list .clip.row .nm{font-size:11.5px!important}
+#sideOpen .lib.list .clip.row .mt{font-size:9.5px!important}
+#sideOpen .lib.list .clip.row .dur{font-size:7.5px!important}
+.side-sec{font-size:11.5px}
 </style>
 </head>
 <body class="m-single">
@@ -8778,7 +8808,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261202003550'.startsWith('%%')?'dev':'20261202003550',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261202050857'.startsWith('%%')?'dev':'20261202050857',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10251,7 +10281,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261202003550'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261202050857'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
