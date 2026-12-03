@@ -9045,7 +9045,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203172058'.startsWith('%%')?'dev':'20261203172058',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203173323'.startsWith('%%')?'dev':'20261203173323',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9277,7 +9277,7 @@ function admReqOrg(t){ const n=String(t||'').toLowerCase().replace(/[^a-z0-9äö
   return O.find(o=>nm(o)===n)||O.find(o=>nm(o).length>2&&(n.includes(nm(o))||nm(o).includes(n)))||null; }
 function admReqView(){ const L=admReqOpen(), D=ADM.d;
   const rows=L.map((r,i)=>{ const o=admReqOrg(r.org), has=D.users.some(u=>u.e===r.e);
-    return '<div class="adm-rq" data-i="'+i+'"><span class="adm-rqt"><b>'+esc((r.vor+' '+r.nach).trim()||r.e)+'</b><small>'+esc(r.e)+'</small></span>'
+    return '<div class="adm-rq" data-i="'+i+'"><span class="adm-rqt"><b>'+esc((r.vor+' '+r.nach).trim()||r.e)+'</b><small>'+esc(r.e)+(r.tel?' · '+esc(r.tel):'')+'</small></span>'
       +'<span class="adm-rqo"><b>'+esc(r.org||'–')+'</b><small>'+(o?(admFull(o)?'Verband voll ('+admCapTxt(o)+')':'passt zu «'+esc(o.name)+'»'):'kein passender Verband – beim Anlegen wählen')+'</small></span>'
       +'<span class="adm-rqd">'+esc(r.t?admAgo(r.t):'')+'</span>'
       +'<span class="adm-btns">'+(has?'<em>hat schon einen Zugang</em>':'<button class="btn-pri" data-a="ok"'+(o&&admFull(o)?' disabled title="Verband voll – zuerst einen Zugang deaktivieren"':'')+'>Zugang anlegen</button>')+'<button data-a="no">Ablehnen</button></span></div>'; }).join('');
@@ -10537,7 +10537,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203172058'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203173323'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
