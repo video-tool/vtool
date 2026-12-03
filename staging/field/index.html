@@ -49,7 +49,12 @@ if(lang!=='de'){ document.documentElement.lang=lang; walk(document.documentEleme
 })();
 </script>
 <!--GATE_HEAD-->
-<script>(function(){var d=document.documentElement;try{if(JSON.parse(localStorage.getItem('vlab:theme')||'"light"')==='dark')d.dataset.theme='dark';var s=JSON.parse(localStorage.getItem('vlab:auth')||'null');if(!(s&&s.e&&s.exp>Date.now()))d.classList.add('vgate');}catch(e){d.classList.add('vgate');}})();</script>
+<script>/* Staging-Seite nur für das Video-Lab-Team (Björn Bruhin, Demian Franzen, Luca von Siebenthal). Andere Angemeldete gehen zur Live-Seite.
+   Nur eine Sperre im Browser: der Code der Staging-Seite ist öffentlich, wie der der Live-Seite. Lokal darf die Test-Sitzung (test@swiss-ski.ch) hinein. */
+window.vlabStgNo=function(e){ if(window.VLAB_ENV!=='staging') return false; e=String(e||'').toLowerCase().trim();
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&e==='test@swiss-ski.ch') return false;
+  return !/^(bjoern\.bruhin|bj[oö]rn\.bruhin|demian\.franzen|luca\.(von)?siebenthal)@swiss-ski\.ch$/.test(e); };</script>
+<script>(function(){var d=document.documentElement;try{if(JSON.parse(localStorage.getItem('vlab:theme')||'"light"')==='dark')d.dataset.theme='dark';var s=JSON.parse(localStorage.getItem('vlab:auth')||'null');if(!(s&&s.e&&s.exp>Date.now()))d.classList.add('vgate');else if(window.vlabStgNo&&vlabStgNo(s.e))location.replace(location.pathname.replace('/staging/','/'));}catch(e){d.classList.add('vgate');}})();</script>
 <style id="gateCss">
 #gate{display:none;position:fixed;inset:0;z-index:2147483000;overflow:hidden;text-align:left}
 html.vgate #gate{display:block}
@@ -717,6 +722,7 @@ window.vlabTrack=function(k,x){ if(!sess()) return; var q=qGet(); q.push({k:Stri
 window.addEventListener('online',qFlush);
 window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')){ var z=document.querySelector('#lp .lp-zoom.on'); if(e.key==='Escape'){ if(z) z.classList.remove('on'); else if(lpOff) lpOff(); } else if(z&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&z._go) z._go(e.key==='ArrowRight'?1:-1); e.stopImmediatePropagation(); } },true);
 var lpOff=null;
+if(sess()&&window.vlabStgNo&&vlabStgNo(sess().e)) return; /* nicht im Team: Kopf-Skript leitet schon zur Live-Seite um */
 if(sess()){ de.classList.remove('vgate'); window.vlabTrack('open'); setTimeout(function(){ var s0=sess(); if(s0) devClaim(s0.k).then(function(j){ if(j.err==='devices'||j.err==='auth'){ try{ localStorage.removeItem(K); sessionStorage.setItem('vlab:devmsg',devMsg(j)); if(j.kind==='all') sessionStorage.setItem('vlab:devlist',JSON.stringify(j.list||[])); }catch(e){} location.reload(); } }); },1500); return; } /* bestehende Anmeldung: Gerät melden (zählt mit) */
 de.classList.add('vgate');
 /* Landing Page (nur Video-Lab): Anmeldefenster über Knöpfe «Anmelden» öffnen; direkt offen mit ?login, nach früherer Anmeldung auf diesem Gerät oder mit Gerätemeldung */
@@ -768,6 +774,7 @@ var busy=false, swapJ=null;
 function fin(j,e,go){ var m=j.me, s={e:m.e||e,n:m.n||'',r:m.r||'',g:m.g||[],src:m.src||'',org:m.org||'',adm:!!m.adm,k:j.t||'',t:Date.now(),exp:Date.now()+DAYS*864e5};
   try{ localStorage.setItem(K,JSON.stringify(s)); localStorage.setItem('vlab:lastEmail',JSON.stringify(e)); }catch(x){}
   $('gPw').value=''; go.classList.remove('busy'); go.classList.add('ok'); window.vlabTrack('login');
+  if(window.vlabStgNo&&vlabStgNo(s.e)){ location.replace(location.pathname.replace('/staging/','/')); return; } /* nicht im Team: angemeldet auf die Live-Seite */
   de.classList.add('vgate-out');
   setTimeout(function(){ de.classList.remove('vgate','vgate-out'); window.dispatchEvent(new Event('resize')); if(window.vlabUserUI) window.vlabUserUI(); if(window.tourFirst) window.tourFirst(); },420); }
 /* Schon zwei Geräte angemeldet: das am längsten nicht genutzte abmelden und dieses anmelden (Server: vlab_device_swap) */
