@@ -342,10 +342,14 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 /* Schwebender Einschreibe-Knopf, blendet aus, sobald das Abschlussband im Bild ist */
 #lp .lp-float{position:fixed;z-index:60;right:max(24px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));box-shadow:0 8px 24px rgba(0,0,0,.28);transition:opacity .2s,transform .2s}
 #lp .lp-float.off{opacity:0;transform:translateY(10px);pointer-events:none}
+#lp .lp-float{padding:15px 26px;font-size:15.5px;animation:lpPulse 2.2s ease-out infinite}
+#lp .lp-float.off{animation:none}
+@keyframes lpPulse{0%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,.45)}70%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 14px rgba(27,28,30,0)}100%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,0)}}
+@media (prefers-reduced-motion:reduce){#lp .lp-float{animation:none}}
 @media (max-width:980px){#lp .hero,#lp .lpf,#lp .steps,#lp .priv,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
 @media (max-width:760px){#lp .lp-bar{padding-left:16px;padding-right:16px;gap:10px}#lp .lp-brand{gap:8px}#lp .lp-brand .ss-word{height:20px}#lp .lp-brand b{font-size:13px;letter-spacing:.08em;padding-left:8px}#lp .lp-brand i{display:none}#lp .lp-bar .btn{padding:10px 14px;font-size:13px}#lp .lp-bar .btn svg{display:none}
 #lp .hero{padding:30px 20px 36px}#lp .hero h1{font-size:33px}#lp .lsec,#lp .cta-band{padding-left:20px;padding-right:20px}#lp .lsec h2{font-size:27px}#lp .cta-band h2{font-size:30px}#lp .priv b{font-size:38px}#lp .hero .acts .btn{flex:1 1 auto}
-#lp .lp-float{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;padding:11px 16px}}
+#lp .lp-float{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;padding:13px 20px}}
 @media (max-width:430px){#lp .lp-lang button{padding:5px 6px;font-size:10.5px}#lp .lp-brand b{display:none}}
 </style>
 
@@ -9041,7 +9045,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203171835'.startsWith('%%')?'dev':'20261203171835',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203172058'.startsWith('%%')?'dev':'20261203172058',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10533,7 +10537,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203171835'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203172058'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
