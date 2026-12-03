@@ -170,6 +170,9 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 #gate .g-swap{margin-top:10px;width:100%;height:42px;border-radius:12px;border:1px solid var(--red);background:none;color:var(--red);font:650 13.5px var(--font);cursor:pointer}
 #gate .g-swap:hover{background:color-mix(in srgb,var(--red) 8%,transparent)}
 #gate .g-swap[hidden]{display:none}
+#gate .g-form[hidden]{display:none}
+#gate .g-alt{display:block;margin:12px auto 0;background:none;border:0;padding:4px 6px;color:var(--muted);font:550 13px var(--font);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#gate .g-alt:hover{color:var(--red)}
 #gate .g-swap:disabled{opacity:.6;cursor:progress}
 #gate .g-lang{display:flex;justify-content:center;gap:4px;margin-top:14px}
 #gate .g-lang button{height:28px;min-width:38px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);font:700 11.5px inherit;font-family:inherit;letter-spacing:.06em;cursor:pointer}
@@ -637,7 +640,31 @@ svg{display:block}
         <div class="g-devs" id="gDevs" hidden></div>
         <button type="button" class="g-swap" id="gSwap" hidden>Ältestes Gerät abmelden und hier anmelden</button>
         <button class="g-go" type="submit" id="gGo"><span>Anmelden</span><i class="g-spin"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" class="g-alt" id="gCode">Zugangscode erhalten? Passwort festlegen</button>
         <div class="g-lang" data-noi18n><button type="button" data-l="de">DE</button><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div>
+      </form>
+      <form class="g-form" id="gCf" novalidate autocomplete="on" hidden>
+        <h2>Passwort festlegen</h2>
+        <p class="g-sub">Mit dem Zugangscode aus der E-Mail (48 Stunden gültig).</p>
+        <div class="g-fld">
+          <input id="gCe" type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" placeholder=" " required>
+          <label for="gCe">E-Mail</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        </div>
+        <div class="g-fld">
+          <input id="gCc" type="text" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder=" " required>
+          <label for="gCc">Zugangscode</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>
+        </div>
+        <div class="g-fld">
+          <input id="gCp" type="password" name="new-password" autocomplete="new-password" minlength="8" placeholder=" " required>
+          <label for="gCp">Neues Passwort (mind. 8 Zeichen)</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <button type="button" class="g-eye" id="gCEye" aria-label="Passwort anzeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="g-err" id="gCErr" role="alert"></div>
+        <button class="g-go" type="submit" id="gCGo"><span>Speichern und anmelden</span><i class="g-spin"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" class="g-alt" id="gCBack">Zurück zur Anmeldung</button>
       </form>
     </div>
   </div>
@@ -693,7 +720,7 @@ if(sess()){ de.classList.remove('vgate'); window.vlabTrack('open'); setTimeout(f
 de.classList.add('vgate');
 /* Landing Page (nur Video-Lab): Anmeldefenster über Knöpfe «Anmelden» öffnen; direkt offen mit ?login, nach früherer Anmeldung auf diesem Gerät oder mit Gerätemeldung */
 (function(){ var g=$('gate'), lp=$('lp'); if(!lp) return; g.classList.add('has-lp');
-  var on=function(){ g.classList.add('lp-login'); setTimeout(function(){ var f=$('gEm').value?$('gPw'):$('gEm'); try{ f.focus({preventScroll:true}); }catch(x){} },60); };
+  var on=function(){ g.classList.add('lp-login'); codeMode(false,false); setTimeout(function(){ var f=$('gEm').value?$('gPw'):$('gEm'); try{ f.focus({preventScroll:true}); }catch(x){} },60); };
   lpOff=function(){ if(!g.classList.contains('lp-login')) return; g.classList.remove('lp-login'); err(''); };
   [].forEach.call(lp.querySelectorAll('[data-login]'),function(b){ b.addEventListener('click',on); });
   $('gX').addEventListener('click',lpOff);
@@ -764,6 +791,45 @@ $('gLf').addEventListener('submit',async function(ev){
   }catch(x){ err('Keine Verbindung. Für die Anmeldung braucht es Internet.'); }
   busy=false; go.disabled=false; go.classList.remove('busy');
   $('gPw').select();
+});
+/* Zugangscode einlösen (Admin hat ihn aus der Benutzerverwaltung geschickt, 48 h gültig): Passwort selbst festlegen, danach angemeldet.
+   Link aus der E-Mail: ?login#code=XXXX-XXXX-XXXX&e=<e-mail> (nach # – geht nicht an den Webserver). Server: vlab_code_use. */
+function cerr(t){ var el=$('gCErr'); el.textContent=t||''; el.className='g-err'+(t?' on':''); }
+function codeMode(on,focus){ $('gLf').hidden=!!on; $('gCf').hidden=!on; err(''); cerr(''); if(on&&!$('gCe').value) $('gCe').value=$('gEm').value;
+  if(focus!==false) setTimeout(function(){ var f=on?(!$('gCe').value?$('gCe'):!$('gCc').value?$('gCc'):$('gCp')):($('gEm').value?$('gPw'):$('gEm')); try{ f.focus({preventScroll:true}); }catch(x){} },60); }
+var codeNorm=function(c){ c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return c.length===12?c.slice(0,4)+'-'+c.slice(4,8)+'-'+c.slice(8):''; };
+$('gCode').addEventListener('click',function(){ codeMode(true); });
+$('gCBack').addEventListener('click',function(){ codeMode(false); });
+$('gCEye').addEventListener('click',function(){ var p=$('gCp'); p.type=p.type==='password'?'text':'password'; p.focus(); });
+(function(){ var m=/^#code=([A-Za-z0-9-]{12,20})(?:&e=([^&]*))?/.exec(location.hash||''); if(!m) return;
+  try{ history.replaceState(null,'',location.pathname+location.search.replace(/[?&]login\b/,'').replace(/^&/,'?')); }catch(x){}
+  $('gCc').value=m[1].toUpperCase(); try{ if(m[2]) $('gCe').value=decodeURIComponent(m[2]).trim().toLowerCase(); }catch(x){}
+  var g=$('gate'); if(g) g.classList.add('lp-login'); codeMode(true); })();
+$('gCf').addEventListener('submit',async function(ev){
+  ev.preventDefault(); if(busy) return;
+  var e=$('gCe').value.trim().toLowerCase(), c=codeNorm($('gCc').value), p=$('gCp').value, go=$('gCGo');
+  if(!e||e.indexOf('@')<1){ cerr('Bitte E-Mail eingeben.'); $('gCe').focus(); return; }
+  if(!c){ cerr('Bitte den Zugangscode aus der E-Mail eingeben (12 Zeichen).'); $('gCc').focus(); return; }
+  if(p.length<8){ cerr('Das Passwort braucht mindestens 8 Zeichen.'); $('gCp').focus(); return; }
+  if(!window.crypto||!crypto.subtle){ cerr('Dieser Browser unterstützt die Anmeldung nicht (nur über https).'); return; }
+  busy=true; cerr(''); go.disabled=true; go.classList.add('busy');
+  try{
+    var ch=await hash(e,'code:'+c), h=await hash(e,p);
+    var r=await fetch(SB+'/rest/v1/rpc/vlab_code_use',{method:'POST',headers:{'apikey':PK,'Content-Type':'application/json'},body:JSON.stringify({p_e:e,p_ch:ch,p_h:h})});
+    var j=null; try{ j=await r.json(); }catch(x){}
+    if(r.ok&&j&&j.ok&&j.me){
+      $('gEm').value=e; $('gCp').value=''; $('gCc').value='';
+      var dv=await devClaim(j.t); if(dv.err){ codeMode(false,false); err('Passwort gespeichert. '+devMsg(dv)); busy=false; go.disabled=false; go.classList.remove('busy'); return; }
+      fin(j,e,go); return;
+    }
+    if(j&&j.err==='locked') cerr('Zu viele Fehlversuche. Bitte in 15 Minuten nochmals versuchen.');
+    else if(j&&j.err==='exp') cerr('Der Zugangscode ist abgelaufen. Bitte bei Swiss-Ski einen neuen anfordern.');
+    else if(j&&j.err==='off') cerr('Dieser Zugang ist deaktiviert. Bitte bei Swiss-Ski melden.');
+    else if(r.status===404) cerr('Passwort festlegen ist im Moment nicht möglich. Bitte später nochmals versuchen.');
+    else if(r.ok) cerr('E-Mail oder Zugangscode stimmt nicht. Bitte genau wie in der E-Mail eingeben.');
+    else cerr('Passwort festlegen im Moment nicht möglich ('+r.status+'). Bitte später nochmals versuchen.');
+  }catch(x){ cerr('Keine Verbindung. Dafür braucht es Internet.'); }
+  busy=false; go.disabled=false; go.classList.remove('busy');
 });
 setTimeout(function(){ if(de.classList.contains('vgate')&&!$('lp')&&matchMedia('(min-width:901px)').matches) ($('gEm').value?$('gPw'):$('gEm')).focus(); },60);
 })();
