@@ -704,7 +704,7 @@ de.classList.add('vgate');
   window.vlabLpLang=lang; lang();
   lp.querySelector('.lp-lang').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(window.vlabLang) vlabLang.set(b.getAttribute('data-l')); lang(); var gl=document.querySelector('#gate .g-lang'); if(gl&&gl._ui) gl._ui(); });
   if(!window.vlabLang) lp.querySelector('.lp-lang').style.display='none';
-  var fl=lp.querySelector('.lp-float'), cb=lp.querySelector('.cta-band'); if(fl&&cb&&window.IntersectionObserver) new IntersectionObserver(function(e){ fl.classList.toggle('off',e[0].isIntersecting); },{root:g}).observe(cb);
+  var fl=lp.querySelector('.lp-float'), cb=lp.querySelector('.cta-band'), ha=lp.querySelector('.hero .acts'); if(fl&&cb&&window.IntersectionObserver){ var fv={}; var fo=new IntersectionObserver(function(es){ es.forEach(function(x){ fv[x.target===cb?'c':'h']=x.isIntersecting; }); fl.classList.toggle('off',!!(fv.c||fv.h)); },{root:g}); fo.observe(cb); if(ha) fo.observe(ha); } /* «Schreib dich ein» schwebt nur, wenn keiner der Knöpfe im Hero oder unten sichtbar ist */
   /* Bilder per Klick gross, Sprunglinks, Kopfzeile beim Scrollen schmaler, sanftes Einblenden */
   var zb=document.createElement('div'); zb.className='lp-zoom'; zb.innerHTML='<img alt="">'; lp.appendChild(zb);
   zb.addEventListener('click',function(){ zb.classList.remove('on'); });
