@@ -236,6 +236,7 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 
 </style>
 
+
 <meta name="description" content="Filmen, Zeitlupe, Side-by-Side – direkt am Hang. Videos bleiben auf dem Handy.">
 <meta name="theme-color" content="#0b0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -578,6 +579,7 @@ svg{display:block}
 <body>
 <!--GATE_BODY-->
 <div id="gate" role="dialog" aria-modal="true" aria-label="Video-Lab Anmeldung">
+
 <div class="g-bgfx" aria-hidden="true"><i></i><i></i></div>
 <div class="g-page">
   <div class="g-top">
@@ -607,6 +609,7 @@ svg{display:block}
     </div>
 
     <div class="g-card" aria-label="Anmelden">
+      <button type="button" class="g-x" id="gX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="g-stage" aria-hidden="true">
         <div class="g-shots"><figure><img src="%%GATEOV%%" alt="" draggable="false"><figcaption><span class="g-pill"><i style="background:#FFC21A"></i>A</span><span class="g-pill"><i style="background:#8B5CF6"></i>B</span><span class="g-pill g-pl-m">Overlay</span></figcaption></figure><figure><img src="%%GATEST%%" alt="" draggable="false"><figcaption><span class="g-pill g-pl-m">Strobo</span></figcaption></figure></div>
         <div class="g-ctl">
@@ -684,13 +687,29 @@ function qFlush(){ if(qBusy||ENV==='local') return; var s=sess(), q=qGet(); if(!
     .catch(function(){}).then(function(){ qBusy=false; }); }
 window.vlabTrack=function(k,x){ if(!sess()) return; var q=qGet(); q.push({k:String(k).slice(0,20),a:APP,v:ENV,d:devId(),t:new Date().toISOString(),x:x==null?null:String(x).slice(0,40)}); qSet(q); clearTimeout(qT); qT=setTimeout(qFlush,2500); };
 window.addEventListener('online',qFlush);
-window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')) e.stopImmediatePropagation(); },true);
+window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')){ if(e.key==='Escape'&&lpOff) lpOff(); e.stopImmediatePropagation(); } },true);
+var lpOff=null;
 if(sess()){ de.classList.remove('vgate'); window.vlabTrack('open'); setTimeout(function(){ var s0=sess(); if(s0) devClaim(s0.k).then(function(j){ if(j.err==='devices'||j.err==='auth'){ try{ localStorage.removeItem(K); sessionStorage.setItem('vlab:devmsg',devMsg(j)); if(j.kind==='all') sessionStorage.setItem('vlab:devlist',JSON.stringify(j.list||[])); }catch(e){} location.reload(); } }); },1500); return; } /* bestehende Anmeldung: Gerät melden (zählt mit) */
 de.classList.add('vgate');
+/* Landing Page (nur Video-Lab): Anmeldefenster über Knöpfe «Anmelden» öffnen; direkt offen mit ?login, nach früherer Anmeldung auf diesem Gerät oder mit Gerätemeldung */
+(function(){ var g=$('gate'), lp=$('lp'); if(!lp) return; g.classList.add('has-lp');
+  var on=function(){ g.classList.add('lp-login'); setTimeout(function(){ var f=$('gEm').value?$('gPw'):$('gEm'); try{ f.focus({preventScroll:true}); }catch(x){} },60); };
+  lpOff=function(){ if(!g.classList.contains('lp-login')) return; g.classList.remove('lp-login'); err(''); };
+  [].forEach.call(lp.querySelectorAll('[data-login]'),function(b){ b.addEventListener('click',on); });
+  $('gX').addEventListener('click',lpOff);
+  g.querySelector('.g-page').addEventListener('click',function(e){ if(e.target===this) lpOff(); });
+  var lang=function(){ var c=window.vlabLang?vlabLang.get():'de'; lp.classList.toggle('fr',c==='fr'); lp.classList.toggle('en',c==='en'); [].forEach.call(lp.querySelectorAll('.lp-lang button'),function(b){ b.classList.toggle('on',b.getAttribute('data-l')===c); }); };
+  window.vlabLpLang=lang; lang();
+  lp.querySelector('.lp-lang').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(window.vlabLang) vlabLang.set(b.getAttribute('data-l')); lang(); var gl=document.querySelector('#gate .g-lang'); if(gl&&gl._ui) gl._ui(); });
+  if(!window.vlabLang) lp.querySelector('.lp-lang').style.display='none';
+  var fl=lp.querySelector('.lp-float'), cb=lp.querySelector('.cta-band'); if(fl&&cb&&window.IntersectionObserver) new IntersectionObserver(function(e){ fl.classList.toggle('off',e[0].isIntersecting); },{root:g}).observe(cb);
+  var dm=false; try{ dm=!!sessionStorage.getItem('vlab:devmsg')||!!JSON.parse(localStorage.getItem('vlab:lastEmail')||'""'); }catch(x){}
+  if(dm||/[?&]login\b/.test(location.search)) on();
+})();
 $('gTheme').addEventListener('click',function(){ var d=de.dataset.theme==='dark'?'light':'dark'; if(d==='dark') de.dataset.theme='dark'; else delete de.dataset.theme; try{ localStorage.setItem('vlab:theme',JSON.stringify(d)); }catch(e){} });
 $('gEye').addEventListener('click',function(){ var p=$('gPw'); p.type=p.type==='password'?'text':'password'; p.focus(); });
 try{ var le=JSON.parse(localStorage.getItem('vlab:lastEmail')||'""'); if(le) $('gEm').value=le; }catch(e){}
-(function(){ var g=document.querySelector('#gate .g-lang'); if(!g) return; var ui=function(){ var c=window.vlabLang?vlabLang.get():'de'; [].forEach.call(g.querySelectorAll('button'),function(b){ b.classList.toggle('on',b.getAttribute('data-l')===c); }); }; ui(); g.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||!window.vlabLang) return; vlabLang.set(b.getAttribute('data-l')); ui(); }); if(!window.vlabLang) g.style.display='none'; })(); /* Sprache schon beim Anmelden wählbar */
+(function(){ var g=document.querySelector('#gate .g-lang'); if(!g) return; var ui=function(){ var c=window.vlabLang?vlabLang.get():'de'; [].forEach.call(g.querySelectorAll('button'),function(b){ b.classList.toggle('on',b.getAttribute('data-l')===c); }); if(window.vlabLpLang) vlabLpLang(); }; g._ui=ui; ui(); g.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||!window.vlabLang) return; vlabLang.set(b.getAttribute('data-l')); ui(); }); if(!window.vlabLang) g.style.display='none'; })(); /* Sprache schon beim Anmelden wählbar */
 try{ var dm=sessionStorage.getItem('vlab:devmsg'); if(dm){ var dl=JSON.parse(sessionStorage.getItem('vlab:devlist')||'[]'); sessionStorage.removeItem('vlab:devmsg'); sessionStorage.removeItem('vlab:devlist'); setTimeout(function(){ err(dm); devList(dl); },0); } }catch(e){}
 function hex(b){ var a=new Uint8Array(b), s=''; for(var i=0;i<a.length;i++) s+=(a[i]<16?'0':'')+a[i].toString(16); return s; }
 async function hash(e,p){ var enc=new TextEncoder(), x='g2g_v1_7Kx9:'+e.toLowerCase().trim()+':'+p; for(var i=0;i<30000;i++) x=hex(await crypto.subtle.digest('SHA-256',enc.encode(x))); return x; }
@@ -730,7 +749,7 @@ $('gLf').addEventListener('submit',async function(ev){
   busy=false; go.disabled=false; go.classList.remove('busy');
   $('gPw').select();
 });
-setTimeout(function(){ if(de.classList.contains('vgate')&&matchMedia('(min-width:901px)').matches) ($('gEm').value?$('gPw'):$('gEm')).focus(); },60);
+setTimeout(function(){ if(de.classList.contains('vgate')&&!$('lp')&&matchMedia('(min-width:901px)').matches) ($('gEm').value?$('gPw'):$('gEm')).focus(); },60);
 })();
 </script>
 <!--GATE_END-->
