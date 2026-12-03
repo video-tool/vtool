@@ -687,7 +687,7 @@ function qFlush(){ if(qBusy||ENV==='local') return; var s=sess(), q=qGet(); if(!
     .catch(function(){}).then(function(){ qBusy=false; }); }
 window.vlabTrack=function(k,x){ if(!sess()) return; var q=qGet(); q.push({k:String(k).slice(0,20),a:APP,v:ENV,d:devId(),t:new Date().toISOString(),x:x==null?null:String(x).slice(0,40)}); qSet(q); clearTimeout(qT); qT=setTimeout(qFlush,2500); };
 window.addEventListener('online',qFlush);
-window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')){ if(e.key==='Escape'&&lpOff) lpOff(); e.stopImmediatePropagation(); } },true);
+window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')){ if(e.key==='Escape'){ var z=document.querySelector('#lp .lp-zoom.on'); if(z) z.classList.remove('on'); else if(lpOff) lpOff(); } e.stopImmediatePropagation(); } },true);
 var lpOff=null;
 if(sess()){ de.classList.remove('vgate'); window.vlabTrack('open'); setTimeout(function(){ var s0=sess(); if(s0) devClaim(s0.k).then(function(j){ if(j.err==='devices'||j.err==='auth'){ try{ localStorage.removeItem(K); sessionStorage.setItem('vlab:devmsg',devMsg(j)); if(j.kind==='all') sessionStorage.setItem('vlab:devlist',JSON.stringify(j.list||[])); }catch(e){} location.reload(); } }); },1500); return; } /* bestehende Anmeldung: Gerät melden (zählt mit) */
 de.classList.add('vgate');
@@ -705,6 +705,16 @@ de.classList.add('vgate');
   lp.querySelector('.lp-lang').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(window.vlabLang) vlabLang.set(b.getAttribute('data-l')); lang(); var gl=document.querySelector('#gate .g-lang'); if(gl&&gl._ui) gl._ui(); });
   if(!window.vlabLang) lp.querySelector('.lp-lang').style.display='none';
   var fl=lp.querySelector('.lp-float'), cb=lp.querySelector('.cta-band'); if(fl&&cb&&window.IntersectionObserver) new IntersectionObserver(function(e){ fl.classList.toggle('off',e[0].isIntersecting); },{root:g}).observe(cb);
+  /* Bilder per Klick gross, Sprunglinks, Kopfzeile beim Scrollen schmaler, sanftes Einblenden */
+  var zb=document.createElement('div'); zb.className='lp-zoom'; zb.innerHTML='<img alt="">'; lp.appendChild(zb);
+  zb.addEventListener('click',function(){ zb.classList.remove('on'); });
+  lp.addEventListener('click',function(e){ var i=e.target.closest('.lpf .f img,.tut img,.lap-scr img,.ph-scr img'); if(i){ var zi=zb.firstChild; zi.src=i.currentSrc||i.src; zi.alt=i.alt; zb.classList.add('on'); return; }
+    var j=e.target.closest('[data-jump]'); if(j){ e.preventDefault(); var t=$(j.getAttribute('data-jump')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); } });
+  var bar=lp.querySelector('.lp-bar'); if(bar) g.addEventListener('scroll',function(){ bar.classList.toggle('sc',g.scrollTop>30); },{passive:true});
+  var rm=false; try{ rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(x){}
+  if(!rm&&window.IntersectionObserver){ var rv=lp.querySelectorAll('.lsec>.eyebrow,.lsec>h2,.lsec>.sd,.lpf .f,.priv,.tools>div,.inst-k,.inst>small,.tut,.cta-band>*');
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px -8% 0px'});
+    [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*70+'ms'; el.classList.add('rv'); io.observe(el); }); }
   var dm=false; try{ dm=!!sessionStorage.getItem('vlab:devmsg')||!!JSON.parse(localStorage.getItem('vlab:lastEmail')||'""'); }catch(x){}
   if(dm||/[?&]login\b/.test(location.search)) on();
 })();

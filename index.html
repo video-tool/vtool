@@ -285,8 +285,32 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 #lp .hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 #lp .hero .acts .btn{padding:15px 26px;font-size:15px}
 #lp .hero .have{margin-top:14px;font-size:13.5px;color:rgba(255,255,255,.62)}
-#lp .shot{border-radius:4px;box-shadow:0 30px 70px rgba(0,0,0,.5);background:#0f1216;overflow:hidden}
-#lp .shot img{display:block;width:100%;height:auto}
+/* Hero: Laptop mit Side-by-Side, davor das Handy */
+#lp .dev{position:relative;margin:0 0 0 6%;padding-bottom:18px}
+#lp .lap-scr{background:#0b0c0e;border:1px solid #3a3c40;border-radius:12px 12px 0 0;padding:9px 9px 11px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+#lp .lap-scr img{display:block;width:100%;height:auto;border-radius:3px}
+#lp .lap-base{position:relative;height:13px;margin:0 -6%;background:linear-gradient(#d7dadf,#9fa3a9);border-radius:0 0 12px 12px;box-shadow:0 16px 30px -10px rgba(0,0,0,.6)}
+#lp .lap-base::before{content:"";position:absolute;left:50%;top:0;width:16%;height:5px;transform:translateX(-50%);background:#8b8f95;border-radius:0 0 7px 7px}
+#lp .ph{position:absolute;left:-9%;bottom:0;width:25%;aspect-ratio:10/16.5;background:#0b0c0e;border:1px solid #3a3c40;border-radius:24px;padding:6px;box-shadow:0 26px 50px rgba(0,0,0,.65)}
+#lp .ph::before{content:"";position:absolute;left:50%;top:11px;width:26%;height:9px;transform:translateX(-50%);background:#0b0c0e;border-radius:9px;z-index:1}
+#lp .ph-scr{width:100%;height:100%;border-radius:18px;overflow:hidden;background:#eef0f3;padding-top:14px}
+#lp .ph-scr img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+/* Bilder per Klick gross */
+#lp .lpf .f img,#lp .tut img,#lp .lap-scr img,#lp .ph-scr img{cursor:zoom-in}
+#lp .lp-zoom{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px;background:rgba(10,11,13,.9);cursor:zoom-out;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#lp .lp-zoom.on{display:grid;animation:lpFade .2s ease}
+#lp .lp-zoom img{max-width:min(1400px,100%);max-height:100%;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@keyframes lpFade{from{opacity:0}}
+/* sanftes Einblenden beim Scrollen (nur mit Skript, nicht bei «Bewegung reduzieren») */
+#lp .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+#lp .rv.in{opacity:1;transform:none}
+/* Kopfzeile: Sprunglinks, beim Scrollen schmaler mit Schatten */
+#lp .lp-bar{transition:padding .2s ease,box-shadow .2s ease}
+#lp .lp-bar.sc{padding-top:8px;padding-bottom:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#lp #lpFunk,#lp #lpInst{scroll-margin-top:64px}
+#lp .lp-nav{display:flex;gap:22px;margin-left:30px}
+#lp .lp-nav a{color:rgba(255,255,255,.72);text-decoration:none;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 0;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+#lp .lp-nav a:hover{color:#fff;border-bottom-color:var(--red)}
 /* Abschnitte */
 #lp .lsec{padding:56px 40px 8px;max-width:1240px;margin:0 auto;scroll-margin-top:80px}
 #lp .lsec+.lsec{border-top:1px solid var(--line);margin-top:48px}
@@ -363,7 +387,7 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 #lp .lp-float.off{animation:none}
 @keyframes lpPulse{0%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,.45)}70%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 14px rgba(27,28,30,0)}100%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,0)}}
 @media (prefers-reduced-motion:reduce){#lp .lp-float{animation:none}}
-@media (max-width:980px){#lp .inst-c{grid-template-columns:1fr}#lp .priv{grid-template-columns:1fr;gap:14px}#lp .hero,#lp .lpf,#lp .steps,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
+@media (max-width:980px){#lp .dev{margin:8px 0 0 9%}#lp .lp-nav{display:none}#lp .inst-c{grid-template-columns:1fr}#lp .priv{grid-template-columns:1fr;gap:14px}#lp .hero,#lp .lpf,#lp .steps,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
 @media (max-width:760px){#lp .lp-bar{padding-left:16px;padding-right:16px;gap:10px}#lp .lp-brand{gap:8px}#lp .lp-brand .ss-word{height:20px}#lp .lp-brand b{font-size:13px;letter-spacing:.08em;padding-left:8px}#lp .lp-brand i{display:none}#lp .lp-bar .btn{padding:10px 14px;font-size:13px}#lp .lp-bar .btn svg{display:none}
 #lp .hero{padding:30px 20px 36px}#lp .hero h1{font-size:33px}#lp .lsec,#lp .cta-band{padding-left:20px;padding-right:20px}#lp .lsec h2{font-size:27px}#lp .cta-band h2{font-size:30px}#lp .hero .acts .btn{flex:1 1 auto}#lp .lpf{gap:36px}#lp .lpf .f+.f{padding-top:28px}#lp .tools>div{display:grid;grid-template-columns:26px 1fr;column-gap:14px;padding:16px 0}#lp .tools>div:first-child{padding-top:4px}#lp .tools svg{grid-row:span 2;width:24px;height:24px;margin:1px 0 0}#lp .tools b{margin-bottom:2px}#lp .tut-tx{padding:24px 22px}#lp .tut-tx b{font-size:22px}#lp .cta-band .acts .btn{flex:1 1 100%}#lp .lsec{padding-top:40px}#lp .lsec+.lsec{margin-top:36px}#lp .lp-ft{gap:10px;font-size:12px}#lp .lp-ft span+span::before{margin-right:10px}
 #lp .lp-float{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;padding:13px 20px}}
@@ -3865,6 +3889,7 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
 <div id="lp" data-noi18n>
   <div class="lp-bar">
     <div class="lp-brand"><svg class="ss-word" viewBox="47.50 45.29 358.03 78.69" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Swiss-Ski"><g fill="currentColor"><path fill-rule="evenodd" d="M 256.835938 70.664062 C 251.636719 68.542969 246.246094 67.675781 240.277344 67.675781 C 227.367188 67.675781 218.03125 74.316406 218.03125 86.933594 C 218.03125 93.582031 222.832031 97.242188 226.984375 99.933594 C 231.324219 102.730469 233.257812 103.984375 233.257812 106.101562 C 233.257812 108.894531 230.449219 110.054688 226.699219 110.054688 C 223.027344 110.054688 219.066406 108.699219 216.199219 106.875 L 211.277344 119.765625 C 216.570312 122.089844 222.363281 122.765625 228.324219 122.765625 C 239.785156 122.871094 251.636719 117.175781 251.636719 103.503906 C 251.636719 96.371094 246.328125 92.519531 241.902344 89.726562 C 238.53125 87.613281 235.640625 86.074219 235.640625 83.65625 C 235.640625 81.734375 237.277344 79.902344 241.511719 79.902344 C 245.375 79.902344 249.121094 81.25 251.914062 83.089844 Z M 212.511719 71.066406 C 208.132812 68.648438 203.367188 67.667969 197.71875 67.667969 C 185.058594 67.667969 177.574219 74.96875 177.574219 85.386719 C 177.574219 92.589844 182.632812 96.183594 187.105469 99.113281 C 192.078125 102.421875 194.117188 104.273438 194.117188 107.09375 C 194.117188 111.28125 190.121094 112.648438 186.234375 112.648438 C 182.246094 112.648438 178.152344 111.179688 175.136719 109.132812 L 170.453125 119.257812 C 174.855469 121.890625 181.171875 122.765625 186.625 122.765625 C 196.835938 122.765625 207.261719 116.441406 207.261719 104.664062 C 207.261719 96.96875 201.621094 93.167969 196.742188 90.15625 C 194.019531 88.394531 190.230469 86.074219 190.230469 82.65625 C 190.230469 80.417969 191.976562 77.59375 197.519531 77.59375 C 201.523438 77.59375 205.222656 78.757812 208.035156 80.714844 Z M 82.160156 75.949219 C 80.070312 72.304688 76.417969 70.980469 72.277344 70.980469 C 66.175781 70.980469 60.902344 74.707031 60.902344 81.199219 C 60.902344 86.132812 63.945312 88.789062 68.71875 92.398438 C 69.996094 93.34375 71.28125 94.316406 72.519531 95.351562 C 73.753906 96.390625 74.949219 97.484375 75.980469 98.710938 C 78.066406 101.160156 79.511719 104.066406 79.511719 107.773438 C 79.511719 117.089844 71.304688 122.765625 62.964844 122.765625 C 57.632812 122.765625 52.175781 121.183594 49.023438 116.199219 L 48.761719 115.792969 L 51.777344 113.308594 L 52.097656 113.898438 C 54.300781 117.910156 58.507812 119.339844 62.964844 119.339844 C 69.542969 119.339844 75.488281 115.21875 75.488281 108.144531 C 75.488281 105.15625 74.496094 102.949219 72.859375 101.015625 C 72.03125 100.03125 71.054688 99.121094 69.933594 98.207031 C 68.808594 97.289062 67.597656 96.371094 66.316406 95.410156 C 61.777344 92.039062 56.992188 88.003906 56.992188 81.589844 C 56.992188 72.949219 64.597656 67.660156 72.277344 67.660156 C 77.199219 67.660156 82.28125 69.144531 85.144531 73.734375 L 85.40625 74.148438 L 82.492188 76.503906 Z M 132.347656 101.8125 L 146.605469 68.707031 L 152.808594 68.707031 L 129.210938 121.761719 L 122.835938 121.761719 L 120.746094 87.25 C 120.417969 83.070312 120.292969 79.214844 120.308594 76.746094 C 119.21875 79.234375 117.488281 83.109375 115.335938 87.394531 L 98.214844 121.761719 L 92.042969 121.761719 L 91.324219 68.707031 L 97.367188 68.707031 L 97.265625 101.972656 C 97.265625 106.289062 97.21875 110.792969 97.136719 113.40625 C 98.246094 110.792969 100.285156 106.265625 102.363281 101.996094 L 118.8125 68.707031 L 125.464844 68.707031 L 127.257812 102.046875 C 127.5 106.554688 127.609375 110.824219 127.644531 113.273438 C 128.585938 110.828125 130.273438 106.605469 132.347656 101.8125 M 170.539062 68.707031 L 161.414062 68.707031 L 150.1875 121.761719 L 159.308594 121.761719 Z M 175.40625 50.050781 C 175.40625 47.441406 173.398438 45.632812 170.695312 45.632812 C 166.984375 45.632812 163.964844 48.839844 163.964844 52.761719 C 163.964844 55.464844 166.078125 57.175781 168.695312 57.175781 C 172.386719 57.175781 175.40625 53.960938 175.40625 50.050781 "/><path fill-rule="evenodd" d="M 345.386719 121.761719 L 338.371094 102.910156 L 335.242188 107.226562 L 335.242188 121.761719 L 313.207031 121.761719 L 313.207031 47.636719 L 335.242188 47.636719 L 335.242188 86.179688 L 345.84375 67.660156 L 371.929688 67.660156 L 356.089844 89.648438 L 372.457031 121.761719 Z M 345.386719 121.761719 "/><path fill-rule="evenodd" d="M 263.796875 106.101562 C 267.375 107.441406 271.59375 108.394531 275.636719 108.394531 C 278.992188 108.394531 280.921875 107.144531 280.921875 105.222656 C 280.921875 102.972656 278.753906 102.046875 276.578125 101.390625 L 272.789062 100.1875 C 267.023438 98.355469 261.394531 93.890625 261.394531 85.902344 C 261.394531 74.730469 270.230469 66.664062 286.605469 66.664062 C 291.90625 66.664062 297.855469 67.386719 303.8125 68.675781 L 301.324219 82.386719 C 297.597656 81.210938 293.453125 80.324219 289.289062 80.324219 C 286.230469 80.324219 284.929688 81.453125 284.929688 83.203125 C 284.929688 84.828125 286.5625 85.683594 288.453125 86.335938 L 291.828125 87.441406 C 299.382812 89.921875 305.726562 93.34375 305.726562 102.335938 C 305.726562 115.832031 294.691406 122.765625 279.035156 122.765625 C 273.152344 122.765625 267.023438 122.128906 261.109375 120.679688 Z M 263.796875 106.101562 "/><path fill-rule="evenodd" d="M 391.445312 64.324219 C 383.878906 64.324219 378.914062 60.671875 378.914062 55.027344 C 378.914062 50.257812 382.8125 45.621094 391.445312 45.621094 C 399.394531 45.621094 403.773438 49.464844 403.773438 55.027344 C 403.773438 60.875 398.820312 64.324219 391.445312 64.324219 "/><path fill-rule="evenodd" d="M 403.347656 97.71875 L 403.347656 67.660156 L 379.328125 67.660156 L 379.328125 121.761719 L 403.347656 121.761719 L 403.347656 103.738281 L 400.351562 103.738281 L 400.351562 110.746094 L 394.339844 110.746094 L 394.339844 103.738281 L 387.328125 103.738281 L 387.328125 97.71875 L 394.339844 97.71875 L 394.339844 90.699219 L 400.351562 90.699219 L 400.351562 97.71875 Z M 403.347656 97.71875 "/></g></svg><b>Video-Lab</b><i>BETA</i></div>
+    <nav class="lp-nav"><a href="#lpFunk" data-jump="lpFunk"><span class="de">Funktionen</span><span class="fr">Fonctions</span><span class="en">Features</span></a><a href="#lpInst" data-jump="lpInst"><span class="de">Installation</span><span class="fr">Installation</span><span class="en">Installation</span></a></nav>
     <div class="lp-sp"></div>
     <span class="lp-lang" role="group" aria-label="Sprache"><button type="button" data-l="de">DE</button><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></span>
     <button type="button" class="btn" id="lpLogin" data-login><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>Login</button>
@@ -3878,7 +3903,10 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
       <div class="acts"><button type="button" class="btn" data-login><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>Login</button><a class="btn ghost" href="https://forms.monday.com/forms/7b377161451803ac632821aabd844dee?r=use1" target="_blank" rel="noopener"><span class="de">Schreib dich ein</span><span class="fr">Inscris-toi</span><span class="en">Sign up</span></a></div>
       <p class="have"><span class="de">Noch kein Zugang? Schreib dich ein, dann erhältst du dein Passwort per Mail.</span><span class="fr">Pas encore d’accès ? Inscris-toi et tu recevras ton mot de passe par e-mail.</span><span class="en">No access yet? Sign up and you will get your password by e-mail.</span></p>
     </div>
-    <figure class="shot"><img src="a/lp_sbs.jpg?v=f0f1b4725d" alt="Video-Lab: Side-by-Side"></figure>
+    <figure class="dev">
+      <div class="lap"><div class="lap-scr"><img src="a/lp_sbs.jpg?v=f0f1b4725d" alt="Video-Lab am Laptop: Side-by-Side"></div><div class="lap-base"></div></div>
+      <div class="ph"><div class="ph-scr"><img src="a/lp_mobile.jpg?v=6591bd5487" alt="Video-Lab am Handy"></div></div>
+    </figure>
   </div>
 
   <div class="lsec" id="lpFunk">
@@ -3910,7 +3938,7 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
     </div>
   </div>
 
-  <div class="lsec">
+  <div class="lsec" id="lpInst">
     <p class="eyebrow"><span class="de">Loslegen</span><span class="fr">Démarrer</span><span class="en">Get started</span></p>
     <h2><span class="de">Installation &amp; Hilfe</span><span class="fr">Installation &amp; aide</span><span class="en">Installation &amp; help</span></h2>
     <p class="sd"><span class="de">Als App auf Laptop und Handy, mit Anleitungen direkt im Tool.</span><span class="fr">Comme app sur ordinateur et téléphone, avec des tutoriels directement dans l’outil.</span><span class="en">As an app on laptop and phone, with tutorials right in the tool.</span></p>
@@ -3922,7 +3950,7 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
           <li><i>3</i><span><span class="de">Video-Lab startet aus Dock oder Startmenü im eigenen Fenster.</span><span class="fr">Video-Lab démarre depuis le Dock ou le menu Démarrer dans sa propre fenêtre.</span><span class="en">Video-Lab starts from the Dock or Start menu in its own window.</span></span></li>
         </ol><small><span class="de">Kein Installieren-Symbol in der Adresszeile? Oben rechts auf die drei Punkte klicken. In Chrome: «Streamen, speichern und teilen» › «Seite als App installieren». In Edge: «Apps» › «Diese Website als App installieren».</span><span class="fr">Pas d’icône d’installation dans la barre d’adresse ? Cliquer sur les trois points en haut à droite. Dans Chrome : «Caster, enregistrer et partager» › «Installer la page en tant qu’application». Dans Edge : «Applications» › «Installer ce site en tant qu’application».</span><span class="en">No install icon in the address bar? Click the three dots at the top right. In Chrome: “Cast, save and share” › “Install page as app”. In Edge: “Apps” › “Install this site as an app”.</span></small></div>
         <div class="inst-k"><p class="inst-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span class="de">Handy und Tablet</span><span class="fr">Téléphone et tablette</span><span class="en">Phone and tablet</span></p><ol>
-          <li><i>1</i><span><span class="de">iPhone und iPad in Safari, Android in Chrome öffnen und anmelden.</span><span class="fr">Ouvrir dans Safari sur iPhone et iPad, dans Chrome sur Android, et se connecter.</span><span class="en">Open in Safari on iPhone and iPad, in Chrome on Android, and sign in.</span></span></li>
+          <li><i>1</i><span><span class="de">iPhone und iPad in <strong>Safari</strong>, Android in <strong>Chrome</strong> öffnen und anmelden.</span><span class="fr">Ouvrir dans <strong>Safari</strong> sur iPhone et iPad, dans <strong>Chrome</strong> sur Android, et se connecter.</span><span class="en">Open in <strong>Safari</strong> on iPhone and iPad, in <strong>Chrome</strong> on Android, and sign in.</span></span></li>
           <li><i>2</i><span><span class="de">iPhone: Teilen › «Zum Home-Bildschirm». Android: Menü › «App installieren».</span><span class="fr">iPhone : Partager › «Sur l’écran d’accueil». Android : menu › «Installer l’application».</span><span class="en">iPhone: Share › “Add to Home Screen”. Android: menu › “Install app”.</span></span></li>
           <li><i>3</i><span><span class="de">Video-Lab startet vom Home-Bildschirm im Vollbild, auch offline.</span><span class="fr">Video-Lab démarre depuis l’écran d’accueil en plein écran, même hors ligne.</span><span class="en">Video-Lab starts from the home screen in full screen, even offline.</span></span></li>
         </ol></div>
@@ -4049,7 +4077,7 @@ function qFlush(){ if(qBusy||ENV==='local') return; var s=sess(), q=qGet(); if(!
     .catch(function(){}).then(function(){ qBusy=false; }); }
 window.vlabTrack=function(k,x){ if(!sess()) return; var q=qGet(); q.push({k:String(k).slice(0,20),a:APP,v:ENV,d:devId(),t:new Date().toISOString(),x:x==null?null:String(x).slice(0,40)}); qSet(q); clearTimeout(qT); qT=setTimeout(qFlush,2500); };
 window.addEventListener('online',qFlush);
-window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')){ if(e.key==='Escape'&&lpOff) lpOff(); e.stopImmediatePropagation(); } },true);
+window.addEventListener('keydown',function(e){ if(de.classList.contains('vgate')){ if(e.key==='Escape'){ var z=document.querySelector('#lp .lp-zoom.on'); if(z) z.classList.remove('on'); else if(lpOff) lpOff(); } e.stopImmediatePropagation(); } },true);
 var lpOff=null;
 if(sess()){ de.classList.remove('vgate'); window.vlabTrack('open'); setTimeout(function(){ var s0=sess(); if(s0) devClaim(s0.k).then(function(j){ if(j.err==='devices'||j.err==='auth'){ try{ localStorage.removeItem(K); sessionStorage.setItem('vlab:devmsg',devMsg(j)); if(j.kind==='all') sessionStorage.setItem('vlab:devlist',JSON.stringify(j.list||[])); }catch(e){} location.reload(); } }); },1500); return; } /* bestehende Anmeldung: Gerät melden (zählt mit) */
 de.classList.add('vgate');
@@ -4067,6 +4095,16 @@ de.classList.add('vgate');
   lp.querySelector('.lp-lang').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; if(window.vlabLang) vlabLang.set(b.getAttribute('data-l')); lang(); var gl=document.querySelector('#gate .g-lang'); if(gl&&gl._ui) gl._ui(); });
   if(!window.vlabLang) lp.querySelector('.lp-lang').style.display='none';
   var fl=lp.querySelector('.lp-float'), cb=lp.querySelector('.cta-band'); if(fl&&cb&&window.IntersectionObserver) new IntersectionObserver(function(e){ fl.classList.toggle('off',e[0].isIntersecting); },{root:g}).observe(cb);
+  /* Bilder per Klick gross, Sprunglinks, Kopfzeile beim Scrollen schmaler, sanftes Einblenden */
+  var zb=document.createElement('div'); zb.className='lp-zoom'; zb.innerHTML='<img alt="">'; lp.appendChild(zb);
+  zb.addEventListener('click',function(){ zb.classList.remove('on'); });
+  lp.addEventListener('click',function(e){ var i=e.target.closest('.lpf .f img,.tut img,.lap-scr img,.ph-scr img'); if(i){ var zi=zb.firstChild; zi.src=i.currentSrc||i.src; zi.alt=i.alt; zb.classList.add('on'); return; }
+    var j=e.target.closest('[data-jump]'); if(j){ e.preventDefault(); var t=$(j.getAttribute('data-jump')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); } });
+  var bar=lp.querySelector('.lp-bar'); if(bar) g.addEventListener('scroll',function(){ bar.classList.toggle('sc',g.scrollTop>30); },{passive:true});
+  var rm=false; try{ rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(x){}
+  if(!rm&&window.IntersectionObserver){ var rv=lp.querySelectorAll('.lsec>.eyebrow,.lsec>h2,.lsec>.sd,.lpf .f,.priv,.tools>div,.inst-k,.inst>small,.tut,.cta-band>*');
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px -8% 0px'});
+    [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*70+'ms'; el.classList.add('rv'); io.observe(el); }); }
   var dm=false; try{ dm=!!sessionStorage.getItem('vlab:devmsg')||!!JSON.parse(localStorage.getItem('vlab:lastEmail')||'""'); }catch(x){}
   if(dm||/[?&]login\b/.test(location.search)) on();
 })();
@@ -9071,7 +9109,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203190109'.startsWith('%%')?'dev':'20261203190109',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203191425'.startsWith('%%')?'dev':'20261203191425',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10563,7 +10601,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203190109'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203191425'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
