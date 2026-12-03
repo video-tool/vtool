@@ -298,6 +298,7 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 #lp .lpf .f .tx{padding:14px 0 0}
 #lp .lpf .f .tx b{display:flex;align-items:baseline;gap:12px;font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px;color:var(--ink)}
 #lp .lpf .f .tx b i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--red)}
+#lp .lpf .f .tx b span,#lp .steps .tx b span,#lp .tools b span,#lp .priv b span,#lp .tut-tx b span,#lp .inst>b span{font:inherit;color:inherit;line-height:inherit;letter-spacing:inherit}
 #lp .lpf .f .tx span{font-size:15px;color:var(--ink2);line-height:1.5}
 #lp .tools{display:grid;grid-template-columns:repeat(4,1fr)}
 #lp .tools>div{padding:4px 28px 24px 24px;border-left:1px solid var(--line)}
@@ -309,33 +310,45 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 #lp .steps img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:#0f1216;border-radius:4px}
 #lp .steps .ic{aspect-ratio:16/10;display:grid;place-items:center;background:radial-gradient(100% 120% at 80% 0%,#3E3E3E,#1b1c1e);border-radius:4px}
 #lp .steps .ic svg{width:64px;height:64px;color:#fff}
-#lp .steps .tx{display:grid;grid-template-columns:34px 1fr;gap:12px;padding-top:14px}
-#lp .steps .tx i{font-style:normal;font-size:30px;font-weight:900;line-height:1;color:var(--red)}
+#lp .steps .tx{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;padding-top:16px}
+#lp .steps div{padding:0;background:none;border-radius:0;font-size:inherit;color:inherit}
+#lp .steps .tx i,#lp .inst-g i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;margin:0;border-radius:50%;background:var(--red);color:#fff;font-size:16px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 6px 14px -6px rgba(226,0,26,.7)}
 #lp .steps .tx b{display:block;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+#lp .steps .tx>div{padding-top:6px}
 #lp .steps .tx span{font-size:14.5px;color:var(--ink2);line-height:1.5}
 #lp .inst{margin-top:44px;padding-top:28px;border-top:1px solid var(--line)}
+#lp .lsec>.inst:first-child{margin-top:0;padding-top:0;border-top:0}
 #lp .inst>b{display:block;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:16px}
 #lp .inst-g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 32px}
-#lp .inst-g>div{display:grid;grid-template-columns:34px 1fr;gap:12px}
-#lp .inst-g i{font-style:normal;font-size:30px;font-weight:900;line-height:1;color:var(--red)}
+#lp .inst-g>div{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center}
+
 #lp .inst-g span{font-size:14.5px;color:var(--ink2);line-height:1.5}
 #lp .inst p{margin:16px 0 0;font-size:13px;color:var(--ink2)}
+#lp .inst p.inst-h{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+#lp .inst p.inst-h svg{width:18px;height:18px;flex:none}
+#lp .inst p+p.inst-h{margin-top:32px}
 #lp .tut{display:grid;grid-template-columns:1fr 1.3fr;margin-top:32px;background:#f3f4f6;border-radius:4px;overflow:hidden;align-items:center}
 #lp .tut-tx{padding:32px 36px}
 #lp .tut-tx .eyebrow{margin-bottom:8px}
 #lp .tut-tx b{display:block;font-size:26px;line-height:1.1;font-weight:900;text-transform:uppercase;margin-bottom:10px;color:var(--ink)}
 #lp .tut-tx>span{font-size:15px;color:var(--ink2);line-height:1.5}
 #lp .tut img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top;min-height:260px}
-#lp .priv{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
-#lp .priv>div{border-top:3px solid var(--red);padding-top:16px}
-#lp .priv b{display:block;font-size:48px;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);margin-bottom:8px}
-#lp .priv span{font-size:15px;color:var(--ink2)}
+/* Datenschutz: diskreter Streifen, zwei Punkte mit Symbol */
+#lp .lsec.lsec-priv{border-top:0;margin-top:0;padding-top:28px}
+#lp .priv{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px 36px;align-items:center;background:#f6f7f8;border-radius:4px;padding:20px 26px}
+#lp .priv .eyebrow{margin:0;font-size:11px;color:var(--mut)}
+#lp .priv>div{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:start}
+#lp .priv>div>svg{width:20px;height:20px;color:var(--mut);margin-top:1px}
+#lp .priv b{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:2px}
+#lp .priv>div>span>span{font-size:13.5px;color:var(--ink2);line-height:1.45}
 #lp .cta-band{margin:56px 0 0;background:var(--dark);color:#fff;padding:52px 40px;display:grid;grid-template-columns:1.3fr auto;gap:28px;align-items:center;position:relative}
 #lp .cta-band::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
 #lp .cta-band .claim{margin-bottom:16px}
 #lp .cta-band h2{margin:0 0 10px;font-size:38px;line-height:1;font-weight:900;text-transform:uppercase;color:#fff}
 #lp .cta-band p{font-size:16px;color:rgba(255,255,255,.75);max-width:560px}
 #lp .cta-band .acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+/* gleiche Inhaltsbreite wie die Abschnitte */
+#lp .lp-bar,#lp .hero,#lp .cta-band{padding-left:max(40px,calc((100% - 1160px) / 2));padding-right:max(40px,calc((100% - 1160px) / 2))}
 #lp .lp-ft{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;padding:22px 24px max(40px,env(safe-area-inset-bottom))}
 #lp .lp-ft .ss-word{height:16px;width:auto;color:#d3001c}
 #lp .lp-ft span+span::before{content:"·";margin-right:18px;color:#c9cdd3}
@@ -346,9 +359,9 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 #lp .lp-float.off{animation:none}
 @keyframes lpPulse{0%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,.45)}70%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 14px rgba(27,28,30,0)}100%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,0)}}
 @media (prefers-reduced-motion:reduce){#lp .lp-float{animation:none}}
-@media (max-width:980px){#lp .hero,#lp .lpf,#lp .steps,#lp .priv,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
+@media (max-width:980px){#lp .priv{grid-template-columns:1fr;gap:14px}#lp .hero,#lp .lpf,#lp .steps,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
 @media (max-width:760px){#lp .lp-bar{padding-left:16px;padding-right:16px;gap:10px}#lp .lp-brand{gap:8px}#lp .lp-brand .ss-word{height:20px}#lp .lp-brand b{font-size:13px;letter-spacing:.08em;padding-left:8px}#lp .lp-brand i{display:none}#lp .lp-bar .btn{padding:10px 14px;font-size:13px}#lp .lp-bar .btn svg{display:none}
-#lp .hero{padding:30px 20px 36px}#lp .hero h1{font-size:33px}#lp .lsec,#lp .cta-band{padding-left:20px;padding-right:20px}#lp .lsec h2{font-size:27px}#lp .cta-band h2{font-size:30px}#lp .priv b{font-size:38px}#lp .hero .acts .btn{flex:1 1 auto}
+#lp .hero{padding:30px 20px 36px}#lp .hero h1{font-size:33px}#lp .lsec,#lp .cta-band{padding-left:20px;padding-right:20px}#lp .lsec h2{font-size:27px}#lp .cta-band h2{font-size:30px}#lp .hero .acts .btn{flex:1 1 auto}#lp .cta-band .acts .btn{flex:1 1 100%}#lp .lsec{padding-top:40px}#lp .lsec+.lsec{margin-top:36px}#lp .lsec.lsec-priv{margin-top:0;padding-top:8px}#lp .lp-ft{gap:10px;font-size:12px}#lp .lp-ft span+span::before{margin-right:10px}
 #lp .lp-float{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;padding:13px 20px}}
 @media (max-width:430px){#lp .lp-lang button{padding:5px 6px;font-size:10.5px}#lp .lp-brand b{display:none}}
 </style>
@@ -3879,34 +3892,31 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
   </div>
 
   <div class="lsec">
-    <p class="eyebrow"><span class="de">So funktioniert es</span><span class="fr">Comment ça marche</span><span class="en">How it works</span></p>
-    <h2><span class="de">Drei Schritte bis zur Besprechung</span><span class="fr">Trois étapes jusqu’au débriefing</span><span class="en">Three steps to the debrief</span></h2>
-    <p class="sd"><span class="de">Kein App-Store, kein Upload, kein Schnittprogramm.</span><span class="fr">Pas d’App Store, pas de téléversement, pas de logiciel de montage.</span><span class="en">No app store, no upload, no editing software.</span></p>
-    <div class="steps">
-      <div><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><rect x="14.5" y="9" width="6" height="11" rx="1.5" fill="#1b1c1e"/><path d="M17.5 17.5h.01"/></svg></div><div class="tx"><i>1</i><div><b><span class="de">Link öffnen und installieren</span><span class="fr">Ouvrir le lien et installer</span><span class="en">Open the link and install</span></b><span><span class="de">Video-Lab im Browser öffnen und zum Startbildschirm hinzufügen. Danach startet es wie eine App, auch offline. Am Mac am besten über Chrome installieren.</span><span class="fr">Ouvrir Video-Lab dans le navigateur et l’ajouter à l’écran d’accueil. Ensuite il démarre comme une app, même hors ligne. Sur Mac, installer de préférence avec Chrome.</span><span class="en">Open Video-Lab in the browser and add it to the home screen. It then starts like an app, even offline. On a Mac, install it via Chrome.</span></span></div></div></div>
-      <div><img loading="lazy" decoding="async" src="a/lp_single.jpg?v=b8f4d5c8e1" alt="Video wählen"><div class="tx"><i>2</i><div><b><span class="de">Video wählen</span><span class="fr">Choisir la vidéo</span><span class="en">Choose a video</span></b><span><span class="de">Eine Datei oder einen ganzen Ordner verbinden. Die Videos bleiben auf dem Gerät und werden nicht hochgeladen.</span><span class="fr">Relier un fichier ou un dossier entier. Les vidéos restent sur l’appareil et ne sont pas téléversées.</span><span class="en">Connect a file or a whole folder. The videos stay on the device and are not uploaded.</span></span></div></div></div>
-      <div><img loading="lazy" decoding="async" src="a/gate_strobo.jpg?v=2864d96537" alt="Analysieren"><div class="tx"><i>3</i><div><b><span class="de">Analysieren und teilen</span><span class="fr">Analyser et partager</span><span class="en">Analyse and share</span></b><span><span class="de">Zeitlupe, Vergleich, Zeichnen. Mit Stimme aufnehmen oder als Trainingsaktivität mit dem Team teilen.</span><span class="fr">Ralenti, comparaison, dessin. Enregistrer avec la voix ou partager avec l’équipe comme activité d’entraînement.</span><span class="en">Slow motion, comparison, drawing. Record with your voice or share with the team as a training activity.</span></span></div></div></div>
-    </div>
-    <div class="inst"><b><span class="de">Auf dem Laptop als App installieren</span><span class="fr">Installer comme app sur l’ordinateur portable</span><span class="en">Install as an app on the laptop</span></b>
+    <div class="inst"><b><span class="de">Auf dem Laptop und Handy als App installieren</span><span class="fr">Installer comme app sur l’ordinateur portable et le téléphone</span><span class="en">Install as an app on laptop and phone</span></b>
+      <p class="inst-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><span class="de">Laptop</span><span class="fr">Ordinateur portable</span><span class="en">Laptop</span></p>
       <div class="inst-g">
         <div><i>1</i><span><span class="de">Video-Lab in Chrome oder Edge öffnen und anmelden.</span><span class="fr">Ouvrir Video-Lab dans Chrome ou Edge et se connecter.</span><span class="en">Open Video-Lab in Chrome or Edge and sign in.</span></span></div>
         <div><i>2</i><span><span class="de">Rechts in der Adresszeile auf das Installieren-Symbol klicken und «Installieren» bestätigen.</span><span class="fr">À droite dans la barre d’adresse, cliquer sur l’icône d’installation et confirmer «Installer».</span><span class="en">Click the install icon on the right of the address bar and confirm “Install”.</span></span></div>
         <div><i>3</i><span><span class="de">Video-Lab liegt danach im Dock (Mac) oder im Startmenü (Windows) und öffnet sich in einem eigenen Fenster.</span><span class="fr">Video-Lab se trouve ensuite dans le Dock (Mac) ou le menu Démarrer (Windows) et s’ouvre dans sa propre fenêtre.</span><span class="en">Video-Lab then sits in the Dock (Mac) or the Start menu (Windows) and opens in its own window.</span></span></div>
       </div>
-      <p><span class="de">Kein Symbol sichtbar? Im Browser-Menü (drei Punkte) «Streamen, speichern und teilen» › «Seite als App installieren» wählen.</span><span class="fr">Pas d’icône? Dans le menu du navigateur (trois points), choisir «Caster, enregistrer et partager» › «Installer la page en tant qu’application».</span><span class="en">No icon visible? In the browser menu (three dots) choose “Cast, save and share” › “Install page as app”.</span></p></div>
+      <p><span class="de">Kein Symbol sichtbar? Im Browser-Menü (drei Punkte) «Streamen, speichern und teilen» › «Seite als App installieren» wählen.</span><span class="fr">Pas d’icône? Dans le menu du navigateur (trois points), choisir «Caster, enregistrer et partager» › «Installer la page en tant qu’application».</span><span class="en">No icon visible? In the browser menu (three dots) choose “Cast, save and share” › “Install page as app”.</span></p>
+      <p class="inst-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span class="de">Handy und Tablet</span><span class="fr">Téléphone et tablette</span><span class="en">Phone and tablet</span></p>
+      <div class="inst-g">
+        <div><i>1</i><span><span class="de">Video-Lab öffnen und anmelden: am iPhone und iPad in Safari, unter Android in Chrome.</span><span class="fr">Ouvrir Video-Lab et se connecter : sur iPhone et iPad dans Safari, sous Android dans Chrome.</span><span class="en">Open Video-Lab and sign in: on iPhone and iPad in Safari, on Android in Chrome.</span></span></div>
+        <div><i>2</i><span><span class="de">iPhone und iPad: Teilen-Symbol › «Zum Home-Bildschirm». Android: Menü (drei Punkte) › «App installieren» oder «Zum Startbildschirm hinzufügen».</span><span class="fr">iPhone et iPad : icône Partager › «Sur l’écran d’accueil». Android : menu (trois points) › «Installer l’application» ou «Ajouter à l’écran d’accueil».</span><span class="en">iPhone and iPad: Share icon › “Add to Home Screen”. Android: menu (three dots) › “Install app” or “Add to Home screen”.</span></span></div>
+        <div><i>3</i><span><span class="de">Video-Lab liegt danach auf dem Home-Bildschirm und startet wie eine App im Vollbild, auch offline.</span><span class="fr">Video-Lab se trouve ensuite sur l’écran d’accueil et démarre comme une app en plein écran, même hors ligne.</span><span class="en">Video-Lab then sits on the home screen and starts like an app in full screen, even offline.</span></span></div>
+      </div></div>
     <div class="tut">
       <div class="tut-tx"><p class="eyebrow"><span class="de">Eingebaute Hilfe</span><span class="fr">Aide intégrée</span><span class="en">Built-in help</span></p><b><span class="de">Tutorials auf jeder Seite, jederzeit abrufbar.</span><span class="fr">Des tutoriels sur chaque page, disponibles à tout moment.</span><span class="en">Tutorials on every page, available at any time.</span></b><span><span class="de">Kurze geführte Touren zeigen Schritt für Schritt, was wo liegt: Ein Video, Side-by-Side, Overlay, Training-Aktivität. Jede Tour lässt sich pausieren und später wieder starten.</span><span class="fr">De courtes visites guidées montrent pas à pas où se trouve quoi : une vidéo, Side-by-Side, Overlay, activité d’entraînement. Chaque visite peut être mise en pause et relancée plus tard.</span><span class="en">Short guided tours show step by step where everything is: one video, side-by-side, overlay, training activity. Each tour can be paused and restarted later.</span></span></div>
       <img loading="lazy" decoding="async" src="a/lp_tour.jpg?v=e5e0bf8d34" alt="Tutorial in Video-Lab">
     </div>
   </div>
 
-  <div class="lsec">
-    <p class="eyebrow"><span class="de">Datenschutz</span><span class="fr">Protection des données</span><span class="en">Privacy</span></p>
-    <h2><span class="de">Deine Videos bleiben bei dir</span><span class="fr">Tes vidéos restent chez toi</span><span class="en">Your videos stay with you</span></h2>
-    <p class="sd"><span class="de">Eingebaut, nicht angehängt.</span><span class="fr">Intégrée, pas ajoutée après coup.</span><span class="en">Built in, not bolted on.</span></p>
+  <div class="lsec lsec-priv">
     <div class="priv">
-      <div><b><span class="de">Lokal</span><span class="fr">Local</span><span class="en">Local</span></b><span><span class="de">Videos werden auf dem Gerät geöffnet, kein Upload.</span><span class="fr">Les vidéos sont ouvertes sur l’appareil, pas de téléversement.</span><span class="en">Videos are opened on the device, no upload.</span></span></div>
-      <div><b><span class="de">24 h</span><span class="fr">24 h</span><span class="en">24 h</span></b><span><span class="de">Geteilte Trainingsvideos werden danach automatisch gelöscht.</span><span class="fr">Les vidéos d’entraînement partagées sont ensuite supprimées automatiquement.</span><span class="en">Shared training videos are deleted automatically afterwards.</span></span></div>
+      <p class="eyebrow"><span class="de">Datenschutz</span><span class="fr">Protection des données</span><span class="en">Privacy</span></p>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b><span class="de">Videos bleiben auf deinem Gerät</span><span class="fr">Les vidéos restent sur ton appareil</span><span class="en">Videos stay on your device</span></b><span class="de">Sie werden im Browser geöffnet und nicht hochgeladen.</span><span class="fr">Elles sont ouvertes dans le navigateur et ne sont pas téléversées.</span><span class="en">They are opened in the browser and not uploaded.</span></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b><span class="de">Geteilte Videos nach 24 h gelöscht</span><span class="fr">Vidéos partagées supprimées après 24 h</span><span class="en">Shared videos deleted after 24 h</span></b><span class="de">Trainingsaktivitäten werden danach automatisch entfernt.</span><span class="fr">Les activités d’entraînement sont ensuite supprimées automatiquement.</span><span class="en">Training activities are removed automatically afterwards.</span></span></div>
     </div>
   </div>
 
@@ -9045,7 +9055,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203173323'.startsWith('%%')?'dev':'20261203173323',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203180803'.startsWith('%%')?'dev':'20261203180803',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10537,7 +10547,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203173323'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203180803'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
