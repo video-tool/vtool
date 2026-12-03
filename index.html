@@ -388,7 +388,28 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 #lp .lp-float.off{animation:none}
 @keyframes lpPulse{0%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,.45)}70%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 14px rgba(27,28,30,0)}100%{box-shadow:0 8px 24px rgba(0,0,0,.28),0 0 0 0 rgba(27,28,30,0)}}
 @media (prefers-reduced-motion:reduce){#lp .lp-float{animation:none}}
-@media (max-width:980px){#lp .dev{margin:8px 0 0 9%}#lp .lp-nav{display:none}#lp .inst-c{grid-template-columns:1fr}#lp .priv{grid-template-columns:1fr;gap:14px}#lp .hero,#lp .lpf,#lp .steps,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
+/* Hero-Laptop: Video wie Bild */
+#lp .lap-scr video{display:block;width:100%;height:auto;aspect-ratio:1200/716;border-radius:3px;background:#0f1216;cursor:zoom-in}
+/* Tour-Bild im Laptop */
+#lp .tut-dev{padding:34px 44px 30px 8px}
+#lp .tut .tut-dev img{height:auto;min-height:0;object-fit:fill}
+#lp .tut-dev .lap-scr{box-shadow:0 22px 44px -12px rgba(0,0,0,.35)}
+#lp .tut-dev .lap-base{box-shadow:0 10px 18px -8px rgba(0,0,0,.4)}
+/* Werkzeug-Symbole in roten Kacheln */
+#lp .tools svg{box-sizing:content-box;width:26px;height:26px;padding:12px;border-radius:14px;background:rgba(226,0,26,.08);margin-bottom:16px}
+/* hinterlegter Abschnitt über die ganze Breite */
+#lp .lsec.alt{background:#f4f5f7;box-shadow:0 0 0 100vmax #f4f5f7;clip-path:inset(0 -100vmax);padding-bottom:48px;border-top:0}
+#lp .lsec.alt+.lsec{border-top:0;margin-top:0}
+#lp .lsec.alt .tools>div{border-left-color:#e1e3e7}
+/* Abschlussband mit Pistenbild */
+#lp .cta-band{background:linear-gradient(90deg,rgba(22,23,24,.97) 0%,rgba(22,23,24,.86) 45%,rgba(22,23,24,.4) 100%),url(a/lp_cta.webp?v=c78eec6a67) center 40%/cover no-repeat,var(--dark)}
+/* Hover: Bilder heben sich leicht */
+@media (hover:hover){#lp .lpf .f img{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}#lp .lpf .f:hover img{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 22px 40px -18px rgba(0,0,0,.45)}#lp .tools>div svg{transition:transform .25s}#lp .tools>div:hover svg{transform:translateY(-2px)}}
+/* dunkle Fusszeile */
+#lp .lp-ft{background:#161718;color:rgba(255,255,255,.55);border-top:1px solid rgba(255,255,255,.08);padding-top:26px}
+#lp .lp-ft .ss-word{color:#fff;height:17px}
+#lp .lp-ft span+span::before{color:rgba(255,255,255,.25)}
+@media (max-width:980px){#lp .dev{margin:8px 0 0 9%}#lp .tut-dev{padding:0 22px 26px}#lp .lp-nav{display:none}#lp .inst-c{grid-template-columns:1fr}#lp .priv{grid-template-columns:1fr;gap:14px}#lp .hero,#lp .lpf,#lp .steps,#lp .cta-band,#lp .tut{grid-template-columns:1fr}#lp .lpf{gap:56px}#lp .lpf .f+.f,#lp .steps>div+div{border-top:1px solid var(--line);padding-top:40px}#lp .tut img{min-height:0;aspect-ratio:16/9}#lp .hero h1{font-size:40px}#lp .tools{grid-template-columns:1fr}#lp .tools>div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}#lp .tools>div:first-child{border-top:0;padding-top:4px}#lp .cta-band .acts{justify-content:flex-start}#lp .inst-g{grid-template-columns:1fr}}
 @media (max-width:760px){#lp .lp-bar{padding-left:16px;padding-right:16px;gap:10px}#lp .lp-brand{gap:8px}#lp .lp-brand .ss-word{height:20px}#lp .lp-brand b{font-size:13px;letter-spacing:.08em;padding-left:8px}#lp .lp-brand i{display:none}#lp .lp-bar .btn{padding:10px 14px;font-size:13px}#lp .lp-bar .btn svg{display:none}
 #lp .hero{padding:30px 20px 36px}#lp .hero h1{font-size:33px}#lp .lsec,#lp .cta-band{padding-left:20px;padding-right:20px}#lp .lsec h2{font-size:27px}#lp .cta-band h2{font-size:30px}#lp .hero .acts .btn{flex:1 1 auto}#lp .lpf{gap:36px}#lp .lpf .f+.f{padding-top:28px}#lp .tools>div{display:grid;grid-template-columns:26px 1fr;column-gap:14px;padding:16px 0}#lp .tools>div:first-child{padding-top:4px}#lp .tools svg{grid-row:span 2;width:24px;height:24px;margin:1px 0 0}#lp .tools b{margin-bottom:2px}#lp .tut-tx{padding:24px 22px}#lp .tut-tx b{font-size:22px}#lp .cta-band .acts .btn{flex:1 1 100%}#lp .lsec{padding-top:40px}#lp .lsec+.lsec{margin-top:36px}#lp .lp-ft{gap:10px;font-size:12px}#lp .lp-ft span+span::before{margin-right:10px}
 #lp .lp-float{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font-size:14px;padding:13px 20px}}
@@ -3912,7 +3933,7 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
       <p class="have"><span class="de">Noch kein Zugang? Schreib dich ein, dann erhältst du dein Passwort per Mail.</span><span class="fr">Pas encore d’accès ? Inscris-toi et tu recevras ton mot de passe par e-mail.</span><span class="en">No access yet? Sign up and you will get your password by e-mail.</span></p>
     </div>
     <figure class="dev">
-      <div class="lap"><div class="lap-scr"><img src="a/lp_sbs.webp?v=202838d34d" srcset="a/lp_sbs-s.webp?v=58fbac1633 800w, a/lp_sbs.webp?v=202838d34d 1400w" sizes="(max-width:980px) 92vw, 600px" alt="Video-Lab am Laptop: Side-by-Side"></div><div class="lap-base"></div></div>
+      <div class="lap"><div class="lap-scr"><video class="lap-vid" muted playsinline loop preload="none" poster="a/lp_sbs.webp?v=4ee047ca17" data-src="a/lp_sbs.mp4?v=9e8708eabf" aria-label="Video-Lab am Laptop: Side-by-Side"></video></div><div class="lap-base"></div></div>
       <div class="ph"><div class="ph-scr"><img src="a/lp_phone.webp?v=e0264a2283" srcset="a/lp_phone-s.webp?v=bdc168ca13 390w, a/lp_phone.webp?v=e0264a2283 780w" sizes="(max-width:980px) 24vw, 160px" alt="Video-Lab am Handy"></div></div>
     </figure>
   </div>
@@ -3923,8 +3944,8 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
     <p class="sd"><span class="de">Vom einzelnen Lauf bis zum Vergleich mit der Referenz, am Laptop und am Handy.</span><span class="fr">De la descente seule à la comparaison avec la référence, sur ordinateur et sur téléphone.</span><span class="en">From a single run to the comparison with a reference, on laptop and phone.</span></p>
     <div class="lpf">
       <div class="f"><img loading="lazy" decoding="async" src="a/lp_single.webp?v=e1648d74dd" srcset="a/lp_single-s.webp?v=b4a30334be 800w, a/lp_single.webp?v=e1648d74dd 1400w" sizes="(max-width:760px) 92vw, 560px" alt="Ein Video"><div class="tx"><b><i>01</i><span class="de">Ein Video</span><span class="fr">Une vidéo</span><span class="en">One video</span></b><span><span class="de">Zeitlupe bis 0.1×, Bild für Bild, Start und Ende setzen, Standbild im Clip. Die Basis für jede Besprechung.</span><span class="fr">Ralenti jusqu’à 0.1×, image par image, début et fin, arrêt sur image dans le clip. La base de chaque débriefing.</span><span class="en">Slow motion down to 0.1×, frame by frame, set start and end, freeze frame in the clip. The basis for every debrief.</span></span></div></div>
-      <div class="f"><img loading="lazy" decoding="async" src="a/lp_sbs.webp?v=202838d34d" srcset="a/lp_sbs-s.webp?v=58fbac1633 800w, a/lp_sbs.webp?v=202838d34d 1400w" sizes="(max-width:980px) 92vw, 600px" alt="Side-by-Side"><div class="tx"><b><i>02</i>Side-by-Side</b><span><span class="de">Zwei Läufe synchron mit gemeinsamer Zeitleiste. Schloss zum Einzelsteuern, Stoppuhr mit Messpunkten.</span><span class="fr">Deux descentes synchronisées sur une même ligne de temps. Verrou pour piloter séparément, chronomètre avec points de mesure.</span><span class="en">Two runs in sync on a shared timeline. Lock to control each one separately, stopwatch with split points.</span></span></div></div>
-      <div class="f"><img loading="lazy" decoding="async" src="a/gate_overlay.webp?v=a75b1ae43f" srcset="a/gate_overlay-s.webp?v=36613484bf 800w, a/gate_overlay.webp?v=a75b1ae43f 840w" sizes="(max-width:760px) 92vw, 560px" alt="Overlay"><div class="tx"><b><i>03</i>Overlay</b><span><span class="de">Zwei Läufe in einem Bild, automatisch ausgerichtet.</span><span class="fr">Deux descentes dans une seule image, alignées automatiquement.</span><span class="en">Two runs in one picture, aligned automatically.</span></span></div></div>
+      <div class="f"><img loading="lazy" decoding="async" src="a/lp_sbs.webp?v=4ee047ca17" srcset="a/lp_sbs-s.webp?v=f918907c61 800w, a/lp_sbs.webp?v=4ee047ca17 1200w" sizes="(max-width:980px) 92vw, 600px" alt="Side-by-Side"><div class="tx"><b><i>02</i>Side-by-Side</b><span><span class="de">Zwei Läufe synchron mit gemeinsamer Zeitleiste. Schloss zum Einzelsteuern, Stoppuhr mit Messpunkten.</span><span class="fr">Deux descentes synchronisées sur une même ligne de temps. Verrou pour piloter séparément, chronomètre avec points de mesure.</span><span class="en">Two runs in sync on a shared timeline. Lock to control each one separately, stopwatch with split points.</span></span></div></div>
+      <div class="f"><img loading="lazy" decoding="async" src="a/lp_overlay.webp?v=45e4ff42f2" srcset="a/lp_overlay-s.webp?v=50a7df367b 800w, a/lp_overlay.webp?v=45e4ff42f2 1400w" sizes="(max-width:760px) 92vw, 560px" alt="Overlay"><div class="tx"><b><i>03</i>Overlay</b><span><span class="de">Zwei Läufe in einem Bild, automatisch ausgerichtet.</span><span class="fr">Deux descentes dans une seule image, alignées automatiquement.</span><span class="en">Two runs in one picture, aligned automatically.</span></span></div></div>
       <div class="f"><img loading="lazy" decoding="async" src="a/lp_share.webp?v=29dc160325" srcset="a/lp_share-s.webp?v=4beb418995 800w, a/lp_share.webp?v=29dc160325 1600w" sizes="(max-width:760px) 92vw, 560px" alt="Trainingsaktivität: Link teilen, Videos ohne Login ansehen"><div class="tx"><b><i>04</i><span class="de">Trainingsaktivität live teilen</span><span class="fr">Partager l’entraînement en direct</span><span class="en">Share training live</span></b><span><span class="de">Videos im Training filmen und sofort per Link teilen, auch mit Personen ohne Login. Nach 24 Stunden automatisch gelöscht.</span><span class="fr">Filmer à l’entraînement et partager aussitôt par lien, aussi avec des personnes sans login. Suppression automatique après 24 heures.</span><span class="en">Film in training and share instantly via link, also with people who have no login. Deleted automatically after 24 hours.</span></span></div></div>
     </div>
     <div class="priv">
@@ -3934,7 +3955,7 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
     </div>
   </div>
 
-  <div class="lsec">
+  <div class="lsec alt">
     <p class="eyebrow"><span class="de">Weitere nützliche Tools</span><span class="fr">Autres outils utiles</span><span class="en">More useful tools</span></p>
     <h2><span class="de">Direkt im Video</span><span class="fr">Directement dans la vidéo</span><span class="en">Right in the video</span></h2>
     <p class="sd"><span class="de">Ohne Umweg über ein anderes Programm.</span><span class="fr">Sans passer par un autre programme.</span><span class="en">No detour through another program.</span></p>
@@ -3966,7 +3987,7 @@ body:not(.demo-on) .empty.start .st-demo{display:none!important}
     </div>
     <div class="tut">
       <div class="tut-tx"><p class="eyebrow"><span class="de">Eingebaute Hilfe</span><span class="fr">Aide intégrée</span><span class="en">Built-in help</span></p><b><span class="de">Tutorials auf jeder Seite, jederzeit abrufbar.</span><span class="fr">Des tutoriels sur chaque page, disponibles à tout moment.</span><span class="en">Tutorials on every page, available at any time.</span></b><span><span class="de">Kurze geführte Touren zeigen Schritt für Schritt, was wo liegt: Ein Video, Side-by-Side, Overlay, Training-Aktivität. Jede Tour lässt sich pausieren und später wieder starten.</span><span class="fr">De courtes visites guidées montrent pas à pas où se trouve quoi : une vidéo, Side-by-Side, Overlay, activité d’entraînement. Chaque visite peut être mise en pause et relancée plus tard.</span><span class="en">Short guided tours show step by step where everything is: one video, side-by-side, overlay, training activity. Each tour can be paused and restarted later.</span></span></div>
-      <img loading="lazy" decoding="async" src="a/lp_tour.webp?v=6c1bc9cf80" srcset="a/lp_tour-s.webp?v=03ae0678e3 800w, a/lp_tour.webp?v=6c1bc9cf80 1400w" sizes="(max-width:980px) 92vw, 640px" alt="Tutorial in Video-Lab">
+      <div class="tut-dev"><div class="lap-scr"><img loading="lazy" decoding="async" src="a/lp_tour.webp?v=6c1bc9cf80" srcset="a/lp_tour-s.webp?v=03ae0678e3 800w, a/lp_tour.webp?v=6c1bc9cf80 1400w" sizes="(max-width:980px) 92vw, 640px" alt="Tutorial in Video-Lab"></div><div class="lap-base"></div></div>
     </div>
   </div>
 
@@ -4106,11 +4127,14 @@ de.classList.add('vgate');
   /* Bilder per Klick gross, Sprunglinks, Kopfzeile beim Scrollen schmaler, sanftes Einblenden */
   var zb=document.createElement('div'); zb.className='lp-zoom'; zb.innerHTML='<img alt="">'; lp.appendChild(zb);
   zb.addEventListener('click',function(){ zb.classList.remove('on'); });
-  lp.addEventListener('click',function(e){ var i=e.target.closest('.lpf .f img,.tut img,.lap-scr img,.ph-scr img'); if(i){ var zi=zb.firstChild; zi.src=i.src; zi.alt=i.alt; zb.classList.add('on'); return; }
+  lp.addEventListener('click',function(e){ var i=e.target.closest('.lpf .f img,.tut img,.lap-scr img,.lap-scr video,.ph-scr img'); if(i){ var zi=zb.firstChild; zi.src=i.poster||i.src; zi.alt=i.alt||i.getAttribute('aria-label')||''; zb.classList.add('on'); return; }
     var j=e.target.closest('[data-jump]'); if(j){ e.preventDefault(); var t=$(j.getAttribute('data-jump')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); } });
   var bar=lp.querySelector('.lp-bar'), nav=[].slice.call(lp.querySelectorAll('.lp-nav [data-jump]')); if(bar) g.addEventListener('scroll',function(){ bar.classList.toggle('sc',g.scrollTop>30);
     var y=bar.getBoundingClientRect().bottom+40; nav.forEach(function(a){ var t=$(a.getAttribute('data-jump')), r=t&&t.getBoundingClientRect(); a.classList.toggle('on',!!r&&r.top<=y&&r.bottom>y); }); },{passive:true});
   var rm=false; try{ rm=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(x){}
+  /* Side-by-Side-Schleife im Laptop: erst nach dem Laden der Seite, nur sichtbar abspielen, bei «Bewegung reduzieren» Standbild */
+  var lv=lp.querySelector('.lap-vid'); if(lv&&!rm){ var lvGo=function(){ lv.src=lv.getAttribute('data-src'); if(window.IntersectionObserver) new IntersectionObserver(function(es){ if(es[0].isIntersecting){ var pr=lv.play(); if(pr&&pr.catch) pr.catch(function(){}); } else lv.pause(); },{root:g}).observe(lv); else lv.play(); };
+    if(document.readyState==='complete') setTimeout(lvGo,300); else window.addEventListener('load',function(){ setTimeout(lvGo,300); }); }
   if(!rm&&window.IntersectionObserver){ var rv=lp.querySelectorAll('.lsec>.eyebrow,.lsec>h2,.lsec>.sd,.lpf .f,.priv,.tools>div,.inst-k,.inst>small,.tut,.cta-band>*');
     var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px -8% 0px'});
     [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*70+'ms'; el.classList.add('rv'); io.observe(el); }); }
@@ -9118,7 +9142,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203202237'.startsWith('%%')?'dev':'20261203202237',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203203148'.startsWith('%%')?'dev':'20261203203148',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10621,7 +10645,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203202237'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203203148'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
