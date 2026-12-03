@@ -9071,7 +9071,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203184923'.startsWith('%%')?'dev':'20261203184923',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203185206'.startsWith('%%')?'dev':'20261203185206',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9280,7 +9280,7 @@ function admShow(title,u,pw){ const m=admShell('<div class="adm-done"><h4></h4><
   $('[data-b]',m).onclick=()=>admRender(); }
 function admNew(org,pre){ const D=ADM.d, pw=admPwGen(); /* pre = Anmeldung aus dem Formular: Name und E-Mail vorausgefüllt, nach dem Anlegen im Board als «Zugang erstellt» markiert */
   const opts=D.orgs.map(o=>'<option value="'+esc(o.id)+'"'+(o.id===org?' selected':'')+(admFull(o)?' disabled':'')+'>'+esc(o.name)+(admFull(o)?' (voll, '+admCnt(o)+'/'+o.max+')':o.max!=null?' ('+admCnt(o)+'/'+o.max+')':'')+'</option>').join('');
-  const m=admShell('<form class="adm-new"><label>Verband<select name="org" required><option value="">– wählen –</option>'+opts+'</select></label><label>Name<input name="n" autocomplete="off" placeholder="z. B. BOSV Coach oder Vorname Nachname"></label>'
+  const m=admShell('<form class="adm-new"><label>Verband<select name="org"><option value="">– ohne Verband –</option>'+opts+'</select></label><label>Name<input name="n" autocomplete="off" placeholder="z. B. BOSV Coach oder Vorname Nachname"></label>'
     +'<label>E-Mail<input name="e" type="email" inputmode="email" autocomplete="off" autocapitalize="off" required></label><label>Rolle<select name="r"><option value="coach">Coach</option><option value="athlete">Athlet:in</option></select></label>'
     +'<label>Startpasswort<input name="pw" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><span class="err"></span><div class="adm-btns"><button class="btn-pri" type="submit">Zugang anlegen</button><button type="button" data-b>Abbrechen</button></div></form>','Neuer Zugang');
   const f=$('form',m), er=$('.err',f), go=$('[type=submit]',f); f.pw.value=pw; if(pre){ f.n.value=pre.n||''; f.e.value=pre.e||''; } $('[data-b]',f).onclick=()=>pre?admReqView():admRender(); setTimeout(()=>(org?f.n:f.org).focus(),60);
@@ -9288,7 +9288,7 @@ function admNew(org,pre){ const D=ADM.d, pw=admPwGen(); /* pre = Anmeldung aus d
   f.onsubmit=async ev=>{ ev.preventDefault(); if(ADM.busy) return; const e=f.e.value.trim().toLowerCase(), p=f.pw.value.trim(); if(p.length<8){ er.textContent='Startpasswort: mindestens 8 Zeichen.'; return; }
     if(D.users.some(u=>u.e===e)){ er.textContent=ADMERR.exists; return; }
     ADM.busy=true; go.disabled=true; go.textContent='Wird angelegt …'; const h=await vlabAuth.hash(e,p);
-    const j=await admCall('vlab_adm_add',{p_e:e,p_n:f.n.value.trim(),p_org:f.org.value,p_r:f.r.value,p_h:h}); ADM.busy=false;
+    const j=await admCall('vlab_adm_add',{p_e:e,p_n:f.n.value.trim(),p_org:f.org.value||null,p_r:f.r.value,p_h:h}); ADM.busy=false;
     if(!j.ok){ er.textContent=ADMERR[j.err]||'Fehler.'; go.disabled=false; go.textContent='Zugang anlegen'; if(j.err==='denied'){ ADM.pw=null; admPwForm(ADMERR.denied); } return; }
     const u={e,n:f.n.value.trim()}; if(pre) await admReqSet(pre.id,'done'); await admLoad(); admShow('Zugang angelegt',u,p); }; }
 /* Anmeldungen der Verbände (monday-Formular, über die Cloud: api/req). Sie werden nur angezeigt – ein Zugang entsteht erst,
@@ -10563,7 +10563,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203184923'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203185206'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
