@@ -3714,8 +3714,6 @@ body #viewSingle .pbar #sTitle::after{font-size:12px}
   #admModal .adm:has(.adm-pw),#admModal .adm:has(.adm-done),#admModal .adm:has(.adm-new){height:100%;width:100%}
   #admModal .adm-btns button{flex:1 1 calc(50% - 4px)}
 }
-
-#admModal .adm-new .adm-odel{margin-left:auto}
 /* ---------- Feinschliff (Nov. 2026): Kopfzeile, Chips, Schrift in der Liste, Videofläche ---------- */
 
 /* Angaben neben dem Titel: nur ausblenden, wenn sie wirklich nicht passen (sonst wirkte «0:43» abgeschnitten) */
@@ -9017,7 +9015,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261203165839'.startsWith('%%')?'dev':'20261203165839',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261203165532'.startsWith('%%')?'dev':'20261203165532',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9079,7 +9077,7 @@ const ADMI={x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
   mob:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'};
 const ADMERR={denied:'Admin-Passwort falsch oder keine Admin-Rechte.',full:'Dieser Verband hat keinen freien Zugang mehr. Zuerst einen deaktivieren oder löschen.',
   exists:'Diese E-Mail hat schon einen Zugang.',gtg:'Diese E-Mail ist ein Gate-to-Gate-Konto und kann sich schon anmelden.',bad:'Bitte Angaben prüfen (E-Mail).',
-  org:'Verband unbekannt.',orgname:'Einen Verband mit diesem Namen gibt es schon.',self:'Den eigenen Zugang kann man nicht löschen.',gone:'Zugang nicht mehr vorhanden.',auth:'Bitte neu anmelden.',sql:'Server noch nicht eingerichtet (SQL fehlt).',fixed:'Swiss-Ski lässt sich nicht löschen.',net:'Keine Verbindung.'};
+  org:'Verband unbekannt.',orgname:'Einen Verband mit diesem Namen gibt es schon.',self:'Den eigenen Zugang kann man nicht löschen.',gone:'Zugang nicht mehr vorhanden.',auth:'Bitte neu anmelden.',sql:'Server noch nicht eingerichtet (SQL fehlt).',net:'Keine Verbindung.'};
 function admPwGen(){ const C='bdfgklmnprstvz', V='aeiou', r=new Uint32Array(8); crypto.getRandomValues(r); let s='';
   for(let i=0;i<6;i++) s+=(i%2?V:C)[r[i]%(i%2?V.length:C.length)]; return s[0].toUpperCase()+s.slice(1,3)+'-'+s.slice(3)+'-'+String(10+r[6]%90); }
 async function admCall(fn,body){ try{ const r=await vlabAuth.rpc(fn,Object.assign({p_t:vlabAuth.tok(),p_pw:ADM.pw},body||{})); if(r.status===404) return {ok:false,err:'sql'};
@@ -9259,21 +9257,14 @@ function admReqView(){ const L=admReqOpen(), D=ADM.d;
     const ok=$('[data-a=ok]',el); if(ok) ok.onclick=()=>admNew(o?o.id:'',{id:r.id,n:(r.vor+' '+r.nach).trim(),e:r.e});
     $('[data-a=no]',el).onclick=async e=>{ if(!confirm('Anmeldung von '+((r.vor+' '+r.nach).trim()||r.e)+' ablehnen? Im Board wird «Abgelehnt» gesetzt, es wird nichts gelöscht.')) return; e.target.disabled=true;
       if(await admReqSet(r.id,'no')) admReqView(); else { e.target.disabled=false; toast('Board nicht erreichbar.'); } }; }); }
-/* Swiss-Ski bleibt immer (kein Löschen-Knopf, der Server lehnt es auch ab) */
-const admOrgFix=o=>/^swiss-ski$/i.test(o.id||'')||/^swiss-ski$/i.test((o.name||'').trim());
 /* Verband anlegen (o = null) oder bearbeiten: Name, Typ (Überschrift in der Navigation) und höchstens aktive Zugänge (leer = unbegrenzt). Server: vlab_adm_org. */
 function admOrgForm(o){ const D=ADM.d, typs=[]; D.orgs.forEach(x=>{ if(x.typ&&!typs.includes(x.typ)) typs.push(x.typ); });
   const m=admShell('<form class="adm-new"><label>Name des Verbands<input name="n" autocomplete="off" maxlength="80" required></label>'
     +'<label>Typ<input name="t" list="admTyps" autocomplete="off" maxlength="40" required placeholder="z. B. Regionalverband"><datalist id="admTyps">'+typs.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></label>'
     +'<label>Höchstens aktive Zugänge<input name="mx" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="leer = unbegrenzt"></label>'
-    +'<span class="err"></span><div class="adm-btns"><button class="btn-pri" type="submit">'+(o?'Speichern':'Verband anlegen')+'</button><button type="button" data-b>Abbrechen</button>'+(o&&!admOrgFix(o)?'<button type="button" class="danger adm-odel" data-del>Verband löschen</button>':'')+'</div></form>',o?'Verband bearbeiten':'Neuer Verband');
+    +'<span class="err"></span><div class="adm-btns"><button class="btn-pri" type="submit">'+(o?'Speichern':'Verband anlegen')+'</button><button type="button" data-b>Abbrechen</button></div></form>',o?'Verband bearbeiten':'Neuer Verband');
   const f=$('form',m), er=$('.err',f), go=$('[type=submit]',f); if(o){ f.n.value=o.name; f.t.value=o.typ||''; f.mx.value=o.max==null?'':o.max; } else { f.t.value='Regionalverband'; f.mx.value=1; }
   $('[data-b]',f).onclick=()=>admRender(); setTimeout(()=>f.n.focus(),60);
-  const dl=$('[data-del]',f); if(dl) dl.onclick=async()=>{ if(ADM.busy) return; const n=D.users.filter(u=>u.org===o.id).length;
-    if(!confirm('Verband «'+o.name+'» löschen?'+(n?' '+n+(n===1?' Zugang kommt':' Zugänge kommen')+' zu «Ohne Verband».':'')+' Das lässt sich nicht rückgängig machen.')) return;
-    ADM.busy=true; dl.disabled=true; const j=await admCall('vlab_adm_org_del',{p_id:o.id}); ADM.busy=false;
-    if(!j.ok){ er.textContent=ADMERR[j.err]||'Fehler.'; dl.disabled=false; if(j.err==='denied'){ ADM.pw=null; admPwForm(ADMERR.denied); } return; }
-    ADM.v='all'; ADM.q=''; toast('Verband gelöscht.'); await admLoad(); };
   f.onsubmit=async ev=>{ ev.preventDefault(); if(ADM.busy) return; const n=f.n.value.trim(), t=f.t.value.trim(), mv=f.mx.value.trim(), mx=mv===''?null:Math.round(+mv);
     if(!n||!t){ er.textContent='Bitte Name und Typ angeben.'; return; } if(mx!=null&&!(mx>=1&&mx<=999)){ er.textContent='Anzahl Zugänge: 1 bis 999, oder leer für unbegrenzt.'; return; }
     if(D.orgs.some(x=>x.name.toLowerCase()===n.toLowerCase()&&(!o||x.id!==o.id))){ er.textContent=ADMERR.orgname; return; }
@@ -10497,7 +10488,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261203165839'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261203165532'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
