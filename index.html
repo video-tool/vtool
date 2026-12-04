@@ -2458,6 +2458,8 @@ body.touring .hang-chip:not(.load){display:none!important}
 .hang-chip.load button{display:none}
 .hang-chip.load i{background:#9aa3ae!important;box-shadow:none!important}
 .hang-chip.load small:empty{display:none}
+
+.hang-chip.load b{white-space:nowrap}
 /* ---- Overlay-Leiste: drei Zonen (links Schritt, Mitte kurzer Hinweis, rechts Knöpfe) ---- */
 #viewCmp .ov-panel{position:relative}
 .ov-zl{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
@@ -4934,7 +4936,10 @@ class ThumbGen{
     if(job==null){ while(this.bg.length){ const f=this.bg[0]; if(this.map.has(f)){ this.bg.shift(); continue; } if(act||(f===this.posterF&&!c.poster)){ job=f; bgJob=true; } break; } }
     if(job==null){ if(!act&&c.poster&&!this.idle&&!this.want.length){ this.idle=true; try{ this.v.removeAttribute('src'); this.v.load(); }catch(e){} } return; } /* fertig und nicht offen: Video freigeben */
     if(live&&(bgJob||!act)){ this.later(600); return; }
+    if(typeof exBusy==='function'&&exBusy()){ this.later(600); return; } /* Handy: solange ein Beispielvideo herunterlädt, keine Vorschaubilder übers Netz holen */
+    if(c.ex&&/^blob:/.test(c.url)&&!this.idle&&!/^blob:/.test(this.v.getAttribute('src')||'')){ const v0=this.v; v0.preload='auto'; v0.src=c.url; v0.addEventListener('loadeddata',()=>this.pump(),{once:true}); setTimeout(()=>this.pump(),1500); return; } /* heruntergeladen: Vorschaubilder aus der lokalen Kopie */
     if((TG.n||0)>=2){ this.later(120); return; }
+    if(typeof exHold==='function'&&exHold(c)){ this.later(600); return; } /* Beispielvideo am Handy: Vorschaubilder erst aus der heruntergeladenen Kopie */
     if(this.idle){ this.idle=false; const v0=this.v; v0.preload='auto'; v0.src=c.url; v0.addEventListener('loadeddata',()=>this.pump(),{once:true}); setTimeout(()=>this.pump(),1500); return; } /* wieder gebraucht: neu laden */
     if(act&&this.v.preload!=='auto') this.v.preload='auto';
     if(!bgJob) this.want.shift(); else this.bg.shift();
@@ -5144,10 +5149,14 @@ class Deck{
     this.stage.classList.toggle('has',!!c);
     if(!c){ this.v.removeAttribute('src'); try{this.v.load();}catch(e){} applyFx(this); this.dirty=this.annDirty=true; this.osd(); this.changed(); return; }
     this.stage.classList.add('busy');
-    this.v.src=c.url; this.v.playbackRate=this.rate; applyFx(this); fxUI(); if(typeof demoPrefetch==='function') demoPrefetch(c);
+    const hold=typeof exHold==='function'&&exHold(c); /* Beispielvideo am Handy: Quelle erst setzen, wenn es ganz heruntergeladen ist (demoSwap) */
+    if(hold){ this.v.removeAttribute('src'); try{this.v.load();}catch(e){} exNeed(this); } else this.v.src=c.url;
+    this.v.playbackRate=this.rate; applyFx(this); fxUI(); if(!hold&&typeof demoPrefetch==='function') demoPrefetch(c);
     const myc=c;
-    if(/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){ const v=this.v; v.addEventListener('loadeddata',()=>{ if(this.clip!==myc||!v.paused) return; const t=v.currentTime; const pr=v.play(); if(pr) pr.then(()=>{ v.pause(); v.currentTime=t; }).catch(()=>{}); },{once:true}); } /* iPhone zeigt nach dem Springen sonst kein neues Bild */
+    const IOS_T=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
+    if(IOS_T){ const v=this.v; v.addEventListener('loadeddata',()=>{ if(this.clip!==myc||!v.paused) return; const t=v.currentTime; const pr=v.play(); if(pr) pr.then(()=>{ v.pause(); v.currentTime=t; }).catch(()=>{}); },{once:true}); } /* iPhone zeigt nach dem Springen sonst kein neues Bild */
     this.v.addEventListener('loadedmetadata',()=>{
+      if(IOS_T){ const v=this.v; setTimeout(()=>{ if(this.clip!==myc||!v.paused||v.readyState>=2) return; const t=v.currentTime; const pr=v.play(); if(pr) pr.then(()=>{ v.pause(); v.currentTime=t; }).catch(()=>{}); },700); } /* iPhone: kommt kein Bild von selbst, kurz anspielen */
       c.whenFps.then(()=>{ if(this.clip!==myc) return; this.stage.classList.remove('busy'); if(c.err) return;
         this.ready=true; clipPT(c); requestAnimationFrame(()=>fsPos(this)); { const vw=this.v.videoWidth, vh=this.v.videoHeight, pt=vh>vw*1.05; this.stage.classList.toggle('portrait',pt); if(vw&&vh) this.stage.style.setProperty('--ar',vw+'/'+vh); if(pt) requestAnimationFrame(()=>{ this.dirty=true; this.annDirty=true; dispatchEvent(new Event('resize')); }); } /* Hochformat: Bild grösser zeigen */ this.fitDefault(); this.seekFrame(this.loop&&this.loop.on&&this.loop.a!=null?this.loop.a:0); this.annDirty=true; this.changed(); });
     },{once:true});
@@ -9305,7 +9314,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261204171306'.startsWith('%%')?'dev':'20261204171306',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261204205914'.startsWith('%%')?'dev':'20261204205914',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10677,7 +10686,7 @@ function hangWhy(d){ const v=d.v, t=v.currentTime; let ahead=0; try{ for(let i=0
 function hangReload(d){ const v=d.v, t=v.currentTime, pl=!v.paused; HANG.log.push({t:Date.now(),clip:d.clip&&d.clip.name,at:t,act:'neu laden'}); try{ v.load(); }catch(e){} v.addEventListener('loadedmetadata',()=>{ try{ v.currentTime=t; if(pl) v.play().catch(()=>{}); }catch(e){} },{once:true}); }
 setInterval(()=>{ const now=performance.now(); decks.forEach(d=>{ const v=d.v, st=d.stage; if(!v||!st) return; let el=st.querySelector(':scope>.hang-chip');
   if(!v._hrv&&v.requestVideoFrameCallback){ v._hrv=true; const cb=()=>{ d._lf=performance.now(); try{ v.requestVideoFrameCallback(cb); }catch(e){} }; try{ v.requestVideoFrameCallback(cb); }catch(e){} }
-  if(d.clip&&d._pic!==d.clip.id&&v.readyState>=2&&!v.seeking) d._pic=d.clip.id; const first=!!d.clip&&d._pic!==d.clip.id&&!d.clip.err; /* first: dieses Video hat noch kein Bild gezeigt → es lädt, kein Hänger */
+  exNeed(d); if(d.clip&&d._pic!==d.clip.id&&v.readyState>=2&&!v.seeking) d._pic=d.clip.id; const first=!!d.clip&&d._pic!==d.clip.id&&!d.clip.err; /* first: dieses Video hat noch kein Bild gezeigt → es lädt, kein Hänger */
   const want=!!d.clip&&(first?v.readyState<2&&!(d.clip._pf&&d.clip._pct<100):d.ready&&(!v.paused||(v.seeking&&v.readyState<3)))&&!document.hidden; /* angehalten und das Bild ist da: kein Hänger (iPhone meldet nach dem Spulen manchmal weiter «seeking») */ if(!want){ d._ws=null; if(el) el.classList.remove('on'); return; }
   if(d._ws==null) d._ws=now; const since=now-Math.max(d._ws,d._lf||0); if(since<2000){ if(el) el.classList.remove('on'); return; }
   const [h,t]=first?['Video lädt …','']:hangWhy(d); if(!el){ el=document.createElement('div'); el.className='hang-chip'; el.innerHTML='<i></i><span><b></b><small></small></span><button type="button">Neu laden</button>'; st.appendChild(el); $('button',el).addEventListener('click',e=>{ e.stopPropagation(); hangReload(d); }); ['pointerdown','click','dblclick'].forEach(k=>el.addEventListener(k,e=>e.stopPropagation())); }
@@ -10693,25 +10702,29 @@ if(location.hostname==='my.videolab.swiss-ski.ch'&&Date.now()<Date.UTC(2027,1,1)
 const REAL_DEMO=[];
 /* Beispielvideos auf Handy/Tablet: kleine Fassung, beim Wählen ganz herunterladen (mit %), danach lokal – Spulen und Abspielen ohne Warten */
 const DEMO_MOB=(()=>{ try{ return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<1100; }catch(e){ return false; } })();
-function demoPrefetch(c){ try{ if(!DEMO_MOB) return null; }catch(e){ return null; } if(!c||!c.demo||c.ex||/^blob:/.test(c.url)) return null; /* die kleinen Beispielvideos (3–5 MB) nicht zusätzlich im Voraus laden: sonst lädt das Handy jedes doppelt */ if(c._pf) return c._pf; c._pct=0; const prev=demoPrefetch.q||Promise.resolve(); /* eines nach dem anderen, in der Reihenfolge des Öffnens */
+function demoPrefetch(c){ try{ if(!DEMO_MOB) return null; }catch(e){ return null; } if(!c||!c.demo||/^blob:/.test(c.url)) return null; if(c._pf) return c._pf; c._pct=0; const prev=demoPrefetch.q||Promise.resolve(); /* eines nach dem anderen, in der Reihenfolge des Öffnens */
   demoPrefetch.q=c._pf=(async()=>{ try{ await prev; }catch(e){} try{ const r=await fetch(c.url); if(!r.ok||!r.body) throw 0; const tot=+r.headers.get('content-length')||c.size||0, rd=r.body.getReader(), parts=[]; let got=0;
       for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; if(tot) c._pct=Math.min(99,Math.round(got/tot*100)); demoPill(); }
       c.url=URL.createObjectURL(new Blob(parts,{type:'video/mp4'})); c._pct=100; decks.forEach(d=>{ if(d.clip===c) demoSwap(d,c); }); setTimeout(()=>clipPT(c),400); }
-    catch(e){ c._pct=100; } demoPill(); return c; })(); demoPill(); return c._pf; }
+    catch(e){ c._pct=100; c._pfail=true; decks.forEach(d=>{ if(d.clip===c&&!d.v.getAttribute('src')) demoSwap(d,c); }); /* Herunterladen ging nicht: direkt vom Netz zeigen */ } demoPill(); return c; })(); demoPill(); return c._pf; }
+/* Beispielvideos am Handy: erst ganz herunterladen, dann zeigen (iPhone lädt ein angehaltenes Netz-Video sonst erst beim Abspielen: schwarzes Bild, Spulen hängt). Nur für sichtbare Ansichten, eines nach dem anderen. */
+function exHold(c){ return !!c&&c.ex&&DEMO_MOB&&!c._pfail&&!/^blob:/.test(c.url); }
+function exNeed(d){ const c=d.clip; if(!exHold(c)||c._pf||!d.stage||d.stage.offsetParent===null) return; demoPrefetch(c); }
+function exBusy(){ return decks.some(d=>d.clip&&d.clip._pf&&d.clip._pct<100); }
 function demoSwap(d,c){ const v=d.v; if(!v.paused){ v.addEventListener('pause',()=>{ if(d.clip===c) demoSwap(d,c); },{once:true}); return; }
-  const t=v.currentTime; v.addEventListener('loadedmetadata',()=>{ if(d.clip!==c) return; try{ v.currentTime=t; }catch(e){} d.dirty=true; },{once:true}); v.src=c.url; v.playbackRate=d.rate; }
+  const t=v.currentTime; v.addEventListener('loadedmetadata',()=>{ if(d.clip!==c) return; try{ if(t>0) v.currentTime=t; }catch(e){} d.dirty=true; },{once:true}); v.src=c.url; v.playbackRate=d.rate; }
 function demoPill(){ decks.forEach(d=>{ const st=d.stage; if(!st) return; let p=$('.dl-pill',st); const c=d.clip, on=!!(c&&c._pf&&c._pct<100);
   if(!p){ if(!on) return; p=document.createElement('span'); p.className='dl-pill'; st.appendChild(p); } p.hidden=!on; if(on) p.textContent='Video lädt '+c._pct+' %'; }); }
 // Zeitpunkt im Video, an dem alle Läufe derselben Serie am gleichen Ort sind (gemessen)
 const DEMO_OFF={'boisset_vgh_dh_tr1_courchevel_260311.mp4':0.7,'kriechmayr_vgh_dh_tr1_courchevel_260311.mp4':0.3,'allegre_vgh_dh_tr1_courchevel_260311.mp4':0,'moltzan_wc_gs_l2_camGH_hafjell_260325.mp4':0,'rast_wc_gs_l2_camGH_hafjell_260325.mp4':2.0,'holdener_wc_sl_l1_camGH_hafjell_260324.mp4':0.7,'shiffrin_wc_sl_l1_camGH_hafjell_260324.mp4':0};
 /* Beispielvideos für alle (build.py EX, liegen in a/): oben in der Liste, Grundlage der Anleitungen. Eigene Videos haben Vorrang beim Öffnen. */
-const EX_CLIPS=[["Beispiel-A_Training_SL.mp4","a/Beispiel-A_Training_SL.mp4?v=06be499c3d",3272890],["Beispiel-B_Training_SL.mp4","a/Beispiel-B_Training_SL.mp4?v=3a83910757",2724153],["Beispiel-C_Training_SL.mp4","a/Beispiel-C_Training_SL.mp4?v=7b62f71e1d",5239196],["Beispiel-D_Training_SL.mp4","a/Beispiel-D_Training_SL.mp4?v=70a1a8a96d",5102644]];
+const EX_CLIPS=[["Beispiel-A_Training_SL.mp4","a/Beispiel-A_Training_SL.mp4?v=06be499c3d",3272890,{"d":14.11,"w":720,"h":1280,"f":28.987,"p":"a/Beispiel-A.jpg?v=f76de8c1f2"}],["Beispiel-B_Training_SL.mp4","a/Beispiel-B_Training_SL.mp4?v=3a83910757",2724153,{"d":11.796667,"w":720,"h":1280,"f":28.991,"p":"a/Beispiel-B.jpg?v=6d9432aa87"}],["Beispiel-C_Training_SL.mp4","a/Beispiel-C_Training_SL.mp4?v=7b62f71e1d",5239196,{"d":31.6,"w":1024,"h":576,"f":29.97,"p":"a/Beispiel-C.jpg?v=b08e3d121b"}],["Beispiel-D_Training_SL.mp4","a/Beispiel-D_Training_SL.mp4?v=70a1a8a96d",5102644,{"d":30.811667,"w":1024,"h":576,"f":30,"p":"a/Beispiel-D.jpg?v=777c445d0a"}]];
 window.exClips=()=>clips.filter(c=>c.ex).sort((a,b)=>a.exi-b.exi);
 /* Ausblenden (Etikett «Beispielvideo» im Bild, ×): LS vlab:exOff, gilt auch nach dem Neuladen. Zurück über «Beispiel öffnen» im leeren Startbild
    oder von selbst für die Pflicht-Anleitung. */
 const EX_OK=/^https?:/.test(location.protocol)&&EX_CLIPS.length>0;
 function exAdd(){ if(!EX_OK) return []; if(exClips().length) return exClips();
-  const L=EX_CLIPS.map(([n,u,sz],i)=>{ const c=addClip({name:n,size:sz,url:u,demo:true}); c.ex=true; c.exi=i; return c; });
+  const L=EX_CLIPS.map(([n,u,sz,me],i)=>{ const c=addClip({name:n,size:sz,url:u,demo:true,pre:me&&me.d?me:null}); c.ex=true; c.exi=i; return c; });
   L.slice().reverse().forEach(c=>{ const i=clips.indexOf(c); if(i>0){ clips.splice(i,1); clips.unshift(c); } });
   if(!S.clip) S.setClip(L[0]);
   if(!A.clip&&!B.clip&&L[1]){ const q=L[3]?2:0; A.setClip(L[q]); B.setClip(L[q+1]); } /* Vergleich: das Querformat-Paar C/D, wenn vorhanden */
@@ -10845,7 +10858,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261204171306'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261204205914'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
@@ -10945,7 +10958,7 @@ async function preOvLoad(ex){ if(ex){ if(PRE_OVX) return PRE_OVX; try{ const r=a
   const M='Meillard_Soelden_251026_GS_M_L1.mp4', Gz='Gratz_Soelden_251026_GS_M_L1.mp4';
   const BO='boisset_vgh_dh_tr1_courchevel_260311.mp4', KR='kriechmayr_vgh_dh_tr1_courchevel_260311.mp4';
   const exT=(d,t,f)=>TR.ex&&d.v.duration>0?d.v.duration*f:t;
-  const WELCOME={t:'Willkommen bei Video-Lab',p:'In einer Minute zeigt dir diese Anleitung an einem Beispielvideo, wie «Ein Video» geht.',f:null,run:async()=>{ await sleep(300); await waitPic([S],80); }}; /* «Weiter» wird frei, sobald das Beispielvideo sein Bild zeigt */
+  const WELCOME={t:'Willkommen bei Video-Lab',p:'In einer Minute zeigt dir diese Anleitung an einem Beispielvideo, wie «Ein Video» geht.',f:null,run:async()=>{ await sleep(300); await waitPic([S],120); }}; /* «Weiter» wird frei, sobald das Beispielvideo sein Bild zeigt */
   const STEPS={
     side:[
       {t:'Zwei Läufe wählen',p:'Oben Lauf A und Lauf B wählen – oder in der Liste auf «A» / «B» tippen.',po:'Oben Lauf A und Lauf B wählen – oder in der Liste auf «A» / «B» tippen. Am besten zwei Läufe vom gleichen Kamerastandort.',f:rectOf('.vchip[data-k="a"]','.vchip[data-k="b"]'),
