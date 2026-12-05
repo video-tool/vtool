@@ -3798,6 +3798,11 @@ body #viewSingle .pbar #sTitle::after{font-size:12px}
   #viewCmp .vc-top .op-wrap::before{width:12px!important;height:12px!important;margin-right:5px!important}
   #viewCmp .vc-top .op-wrap input.op{width:58px!important;height:28px!important;touch-action:none}
 }
+/* Handy, Overlay «Bereit»: Schalter (Ganzer Lauf, Namen, Rückstand, Tacho) in eigener Zeile unter dem Hinweis */
+#ovOpts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:2px 0 0}
+#ovOpts[hidden]{display:none!important}
+#viewCmp #ovOpts .ov-b{height:30px!important;width:auto!important;min-width:0!important;padding:0 9px!important;font-size:12px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important;gap:6px}
+#viewCmp #ovOpts .ov-b span{display:inline!important}
 
 /* Benutzerverwaltung (46_admin.js) – Computer: Fenster, Handy: ganzer Bildschirm */
 #admModal .adm{width:min(1560px,96vw);height:min(92vh,1040px);max-height:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -20px rgba(10,14,20,.45);padding:20px 22px 16px;display:flex;flex-direction:column;gap:14px;font-family:var(--font);overflow:hidden}
@@ -5259,15 +5264,15 @@ function annLabelAsk(d,a){ const st=d.stage, R=d.rect?d.rect():null; if(!R) retu
   el.addEventListener('blur',()=>done(true)); setTimeout(()=>el.focus({preventScroll:true}),0); }
 
 /* ---------- Deck: ein Video mit Bühne, Übersicht und Zeitleiste ---------- */
-/* Leeres Video-Feld: Lauf von oben nach unten, die Spur schwingt um drei Riesenslalom-Tore (zwei Stangen mit Tuch), die Zeitleiste läuft mit (bei «weniger Bewegung» still) */
+/* Leeres Video-Feld: Lauf von oben nach unten, die Spur schwingt aussen um drei Riesenslalom-Tore (zwei Stangen mit Tuch, je auf der Innenseite der Kurve), die Zeitleiste läuft mit (bei «weniger Bewegung» still) */
 const EMPTY_ANIM=(()=>{ const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const T='dur="7s" repeatCount="indefinite" keyTimes="0;.76;1" calcMode="spline" keySplines=".4 0 .4 1;0 0 1 1"';
   const P='M132 0 C104 8 80 18 80 34 C80 54 160 52 160 72 C160 92 80 90 80 110 C80 124 102 132 122 137';
   const an=(at,v)=>still?'':`<animate attributeName="${at}" values="${v}" ${T}/>`;
-  const gate=(x,y,c)=>`<g stroke="${c}"><line x1="${x}" y1="${y-13}" x2="${x}" y2="${y+9}"/><line x1="${x+18}" y1="${y-13}" x2="${x+18}" y2="${y+9}"/></g><rect x="${x}" y="${y-12}" width="18" height="9" fill="${c}" fill-opacity=".75"/>`;
+  const gate=(x,y,c)=>`<g stroke="${c}"><line x1="${x}" y1="${y-12}" x2="${x}" y2="${y+8}"/><line x1="${x+18}" y1="${y-12}" x2="${x+18}" y2="${y+8}"/></g><rect x="${x}" y="${y-11}" width="18" height="8" fill="${c}" fill-opacity=".75"/>`;
   return `<svg class="anim" viewBox="0 0 240 158" aria-hidden="true">
   <path d="${P}" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2" stroke-linecap="round"/>
-  <g stroke-width="1.4" stroke-linecap="round" opacity=".8">${gate(66,34,'#e5483c')}${gate(156,72,'#2f8fd8')}${gate(66,110,'#e5483c')}</g>
+  <g stroke-width="1.4" stroke-linecap="round" opacity=".8">${gate(92,34,'#e5483c')}${gate(130,72,'#2f8fd8')}${gate(92,110,'#e5483c')}</g>
   <rect x="20" y="152" width="200" height="2" rx="1" fill="#fff" fill-opacity=".1"/>
   <g>${still?'':'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.78;.93;1" dur="7s" repeatCount="indefinite"/>'}
   <path d="${P}" pathLength="1" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${still?.5:1}">${an('stroke-dashoffset','1;0;0')}</path>
@@ -6849,7 +6854,7 @@ function ovUI(){ vchipPlace();
   { const sd=st===1?1:(OV.follow&&(busy||done))?3:2; $$('#ovSteps li').forEach(li=>{ const n=+li.dataset.st; li.classList.toggle('on',n===sd&&!done); li.classList.toggle('nx',n===sd+1&&!done); li.classList.toggle('done',n<sd||done); $('i',li).innerHTML=(n<sd||done)?OVI.ok:n; }); } // drei Schritte: Gleicher Moment → Übereinanderlegen → Overlay
   const cut=(OV.cut.a!=null||OV.cut.b!=null)?`<span class="ov-chip">${OVI.cs}${OV.cut.a!=null?fmtS(OV.cut.a):'Anfang'} – ${OV.cut.b!=null?fmtS(OV.cut.b):'Ende'}<button data-ov="cutx" title="Start/Ende entfernen">${OVI.x}</button></span>`:'';
   const cutBtns=`<span class="ov-cutg">${ovBtn('cuta','Start',OVI.cs,'','Start des Overlays = aktuelles Bild')}${ovBtn('cutb','Ende',OVI.ce,'','Ende des Overlays = aktuelles Bild')}</span>`;
-  let ttl='', say='', tip='', chips='', acts='', dot=false;
+  let ttl='', say='', tip='', chips='', acts='', opts='', dot=false;
   const FI='<b class="ov-fixinfo" id="ovFixInfo"></b>', HT='Rechtsklick ziehen: drehen · Mausrad: Grösse · Pfeiltasten: fein.';
   if(!A.ready||!B.ready){ ttl='Läufe wählen'; say='<b>A</b> und <b>B</b> wählen – beide vom gleichen Standort gefilmt.'; }
   else if(busy&&OV.fix){ ttl='Korrigieren'; say='B auf die Tore ziehen '+FI; tip='Danach wird ab hier weitergerechnet. '+HT;
@@ -6864,7 +6869,9 @@ function ovUI(){ vchipPlace();
   else if(OV.nameQ&&OV.nameQ.length){ const it=OV.nameQ[0]; ttl='Namen'; say=`Im Bild auf <b>${it.n}</b> tippen`; acts=ovBtn('nameskip','Überspringen','','ghost')+ovBtn('namedone','Fertig',OVI.ok,'pri'); }
   else if(OV.conf&&!done){ const C=OV.conf, s0=ovRunStart(), canW=OV.cut.a==null&&C.t-s0>0.5, from=OV.cut.a!=null?OV.cut.a:(C.whole&&canW?s0:C.t), to=OV.cut.b!=null?fmtS(OV.cut.b):'Ende', nmOn=$('#viewCmp').classList.contains('ov-names'), on=b=>b?OVI.ok:'';
     ttl='Bereit'; say=`Rechnen von <b>${from<s0+0.05?'Anfang':fmtS(from)}</b> bis <b>${to}</b>`; tip='Kurz prüfen: welcher Teil gerechnet wird und was im Bild steht. «Ganzer Lauf» rechnet auch vor dem gleichen Moment. Alles lässt sich später noch ändern.';
-    acts=ovBtn('cfback','Zurück',OVI.back,'ghost')+(canW?ovBtn('cfrange',C.whole?'Ganzer Lauf':'Ab hier',on(C.whole),'ghost','Umschalten: ganzer Lauf oder erst ab dem aktuellen Bild'):'')+ovBtn('cfnames','Namen','','tog'+(nmOn?' on':''),'Namen im Bild ein / aus')+ovBtn('cfgap','Rückstand','','tog'+(OVGAP.on?' on':''),'Rückstand-Pille ein / aus')+(typeof ovGpsPair==='function'&&ovGpsPair()?ovBtn('cfgps','Tacho',on(OVG.on),'ghost','GPS-Tacho ein / aus'):'')+ovBtn('cfgo','Overlay rechnen',OVI.go,'pri'); }
+    const cfo=(canW?ovBtn('cfrange',C.whole?'Ganzer Lauf':'Ab hier',on(C.whole),'ghost','Umschalten: ganzer Lauf oder erst ab dem aktuellen Bild'):'')+ovBtn('cfnames','Namen','','tog'+(nmOn?' on':''),'Namen im Bild ein / aus')+ovBtn('cfgap','Rückstand','','tog'+(OVGAP.on?' on':''),'Rückstand-Pille ein / aus')+(typeof ovGpsPair==='function'&&ovGpsPair()?ovBtn('cfgps','Tacho',on(OVG.on),'ghost','GPS-Tacho ein / aus'):'');
+    if(OV_PHONE.matches){ opts=cfo; acts=ovBtn('cfback','Zurück',OVI.back,'ghost')+ovBtn('cfgo','Overlay rechnen',OVI.go,'pri'); } /* Handy: Schalter in eigener Zeile, sonst ragt die Leiste übers Bild hinaus */
+    else acts=ovBtn('cfback','Zurück',OVI.back,'ghost')+cfo+ovBtn('cfgo','Overlay rechnen',OVI.go,'pri'); }
   else if(OV.fix&&!done){ ttl='Übereinanderlegen'; chips=OV.HP.length?`<span class="ov-chip">${OVI.pin}${OV.HP.length} ${OV.HP.length>1?'Stellen':'Stelle'} gemerkt<button data-ov="hpx" title="Gemerkte Stellen entfernen">${OVI.x}</button></span>`:''; say='B auf A schieben '+FI; tip='Im Bild ziehen = verschieben. '+HT+' «Weitere Stelle» merkt diese Lage; dann an eine andere Stelle springen und B dort nochmals über A legen.';
     acts=ovBtn('edit','Zurück',OVI.back,'ghost','Gleichen Moment neu wählen')+ovMore([['pick','Referenzpunkte antippen',OVI.pin],['fixreset','Auf 0 setzen',OVI.reset]])+(ovBtn('hpadd','Weitere Stelle',OVI.plus,'ghost','Diese Lage merken, dann an einer anderen Stelle B nochmals über A legen'))+ovBtn('mkhand','Overlay erstellen',OVI.go,'pri','Mit dieser Lage rechnen – B folgt danach der Kamera'); }
   else if(OV.fix){ const near=OV.K.some(k=>Math.abs(k.e-ovE())<0.15); ttl='Korrigieren'; say='B auf die Tore ziehen '+FI; tip='Ab diesem Bild wird mit deiner Lage neu gerechnet, bis zur nächsten Korrektur – davor und danach bleibt alles. '+HT;
@@ -6888,7 +6895,8 @@ function ovUI(){ vchipPlace();
   const se=$('#ovSt'); if(se.hidden===dot){ se.hidden=!dot; se._k=null; } if(dot) ovStUpd();
   const t=chips+`<span class="ov-say">${say}</span>`+`<button class="ov-info" data-ovinfo aria-label="Hinweis anzeigen">${OVI.info}</button>`;
   OV.bubH=`<b>${ttl}</b> · ${say.replace(FI,'')}`+(tip?`<span class="ob-tip">${tip}</span>`:'');
-  if(OV_PHONE.matches&&!document.body.classList.contains('recording')&&!acts.includes('data-ov="more"')) acts=ovBtn('mtut','',OV_TUTI,'ico ghost ov-mtut','Anleitung')+ovBtn('mreset','',OVI.reset,'ico ghost ov-mreset','Zurücksetzen: A und B entfernen, gleichen Moment und Overlay zurücksetzen')+acts;
+  if(OV_PHONE.matches&&!document.body.classList.contains('recording')&&!OV.conf&&!acts.includes('data-ov="more"')) acts=ovBtn('mtut','',OV_TUTI,'ico ghost ov-mtut','Anleitung')+ovBtn('mreset','',OVI.reset,'ico ghost ov-mreset','Zurücksetzen: A und B entfernen, gleichen Moment und Overlay zurücksetzen')+acts;
+  { let oo=$('#ovOpts'); if(!oo&&opts){ oo=document.createElement('div'); oo.id='ovOpts'; oo.className='ov-opts'; $('#ovActs').parentNode.after(oo); } if(oo){ if(oo._h!==opts){ oo.innerHTML=opts; oo._h=opts; } oo.hidden=!opts; } }
   const tx=$('#ovTxt'), ac=$('#ovActs'); let ch=false; if(tx._h!==t){ tx.innerHTML=t; tx._h=t; tx.removeAttribute('title'); tx.classList.toggle('has-tip',!!tip); ch=true; } if(ac._h!==acts){ ac.innerHTML=acts; ac._h=acts; ch=true; }
   if(ch){ ovFit(); if(!$('#ovBub').hidden) ovBub(true); }
   requestAnimationFrame(()=>{ $$('#ovActs .ov-menu').forEach(m=>{ m.style.transform=''; const r=m.getBoundingClientRect(); if(r.left<8) m.style.transform=`translateX(${Math.round(8-r.left)}px)`; else if(r.right>innerWidth-8) m.style.transform=`translateX(${Math.round(innerWidth-8-r.right)}px)`; }); }); /* Menüs nie über den Rand */
@@ -9311,7 +9319,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205223510'.startsWith('%%')?'dev':'20261205223510',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205224203'.startsWith('%%')?'dev':'20261205224203',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10795,7 +10803,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205223510'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205224203'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
