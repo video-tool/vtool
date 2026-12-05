@@ -3249,7 +3249,7 @@ html body .btn-cam,html body header .btn-cam{display:none!important}
 .hdr-inv.on i{background:var(--good)}
 .hdr-inv.on{color:var(--good)}
 @media (max-width:600px){
-  header #btnTheme,header #btnHelp{display:none!important}
+  header #btnHelp{display:none!important}
   .hdr-more,.hdr-inv{display:inline-flex!important;align-items:center;justify-content:center}
   .hdr-inv svg{width:19px;height:19px}
   .hdr-more svg{width:18px;height:18px}
@@ -3461,7 +3461,7 @@ body.pfs .gps-sel,body.pfs .gps-foot,body.pfs #gpsChart,body.pfs #viewGps .ctl-l
   header .btn-add,header .hdr-ico{width:30px!important;height:30px!important;min-width:30px!important}
   header .btn-add{display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;color:#fff!important}
   header .btn-add svg{display:block!important;width:16px!important;height:16px!important;margin:0!important;flex:none}
-  #btnTheme,#btnHelp{display:none!important}
+  #btnHelp{display:none!important}
   #hdrMore{display:inline-flex!important}
   #sHost .stage,#gHost .stage{max-height:calc(100svh - 196px)!important}
   #cStages .stage,#viewCmp:not(.overlay) .stages .stage{max-height:calc(100svh - 206px)!important}
@@ -4600,7 +4600,6 @@ setTimeout(function(){ if(de.classList.contains('vgate')&&!$('lp')&&matchMedia('
     <a class="btn-cam" href="field/" title="Mit dem Handy filmen (Video-Lab Field)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/></svg><span>Filmen</span></a>
     <label class="btn-add" for="fileIn" title="Videos hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Videos</span></label>
     <input type="file" id="fileIn" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm,.csv,.gpx,.json" multiple hidden>
-    <button class="hdr-ico" id="btnTheme" title="Hell / Dunkel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="hdr-ico hdr-inv" id="hdrInv" aria-label="innove-Anmeldung" title="innove: GPS-Daten (anmelden)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><i></i></button>
     <button class="hdr-ico hdr-more" id="hdrMore" aria-label="Mehr" title="Mehr"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <button class="hdr-ico" id="btnHelp" title="Anleitung &amp; Tastenkürzel (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.3h.01"/></svg></button>
@@ -6044,7 +6043,6 @@ $('#helpModal').addEventListener('click',e=>{ if(e.target.id==='helpModal') e.cu
 /* Theme (hell ist Standard) */
 function applyTheme(t){ if(t==='dark') document.documentElement.dataset.theme='dark'; else delete document.documentElement.dataset.theme; }
 applyTheme(LS.get('theme','light'));
-$('#btnTheme').addEventListener('click',()=>{ const t=document.documentElement.dataset.theme==='dark'?'light':'dark'; applyTheme(t); LS.set('theme',t); });
 
 /* Render-Schleife */
 function tick(){
@@ -7909,7 +7907,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.VL
 
 /* Laptop: kein Kopfbalken – Seitenwechsel in die Video-Karte, Logo & Schalter in die Fusszeile der Seitenleiste */
 (()=>{ const mq=matchMedia('(min-width:861px) and (min-height:520px)'), hd=$('header .head-in'), nav=$('nav.tabs');
-  const mov=['.brand','.local-chip','#btnTheme','#btnHelp','#btnOut'].map(q=>$(q,hd)).filter(Boolean), add=$('.btn-add',hd);
+  const mov=['.brand','.local-chip','#btnHelp','#btnOut'].map(q=>$(q,hd)).filter(Boolean), add=$('.btn-add',hd);
   const ph=new Map(); [nav,add,...mov].forEach(el=>{ const m=document.createComment('ph'); el.after(m); ph.set(el,m); });
   const foot=$('#appFoot'), top=document.createElement('div'); top.className='side-top'; const st=$('#sideTabs'); st.before(top); top.appendChild(st);
   const sp=document.createElement('span'); sp.className='af-sp';
@@ -9562,7 +9560,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205220423'.startsWith('%%')?'dev':'20261205220423',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205221157'.startsWith('%%')?'dev':'20261205221157',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11111,7 +11109,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205220423'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205221157'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
