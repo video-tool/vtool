@@ -3832,6 +3832,12 @@ body #viewSingle .pbar #sTitle::after{font-size:12px}
   #viewCmp.overlay .m-more{display:none!important}
   #viewCmp .ov-b.ov-mreset{color:#ff8a7e!important;border-color:rgba(255,90,78,.45)!important;background:rgba(255,90,78,.12)!important}
 }
+/* Handy, Overlay: Deckkraft-Regler oben im Bild kompakter, Griff gut zu fassen */
+@media (max-width:600px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  #viewCmp .vc-top .op-wrap{height:28px!important;padding:0 8px 0 7px!important;border-radius:10px!important}
+  #viewCmp .vc-top .op-wrap::before{width:12px!important;height:12px!important;margin-right:5px!important}
+  #viewCmp .vc-top .op-wrap input.op{width:58px!important;height:28px!important;touch-action:none}
+}
 
 /* Benutzerverwaltung (46_admin.js) – Computer: Fenster, Handy: ganzer Bildschirm */
 #admModal .adm{width:min(1560px,96vw);height:min(92vh,1040px);max-height:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -20px rgba(10,14,20,.45);padding:20px 22px 16px;display:flex;flex-direction:column;gap:14px;font-family:var(--font);overflow:hidden}
@@ -5496,7 +5502,7 @@ class Deck{
     });
     /* iPhone: Wischen zusätzlich über Touch-Ereignisse (Safari bricht Zeiger-Ereignisse beim Scrollen ab) */
     let tsw=null;
-    st.addEventListener('touchstart',e=>{ if(!this.ready||e.touches.length!==1||DRAW.tool!=='none'||this.z.s>1||(this===A&&typeof OV!=='undefined'&&(OV.fix||OV.pick||OV.nameQ&&OV.nameQ.length||(typeof OVT!=='undefined'&&OVT.edit)))||e.target.closest('.empty,.rail,.st-fs,.vchip,button,.ov-tag,.trail-hint')){ tsw=null; return; } const t=e.touches[0]; tsw={x:t.clientX,y:t.clientY,f:this.frame,on:false}; },{passive:true});
+    st.addEventListener('touchstart',e=>{ if(!this.ready||e.touches.length!==1||DRAW.tool!=='none'||this.z.s>1||(this===A&&typeof OV!=='undefined'&&(OV.fix||OV.pick||OV.nameQ&&OV.nameQ.length||(typeof OVT!=='undefined'&&OVT.edit)))||e.target.closest('.empty,.rail,.st-fs,.vchip,button,.ov-tag,.trail-hint,.op-wrap,.ov-legend,input')){ tsw=null; return; } const t=e.touches[0]; tsw={x:t.clientX,y:t.clientY,f:this.frame,on:false}; },{passive:true});
     st.addEventListener('touchmove',e=>{ if(!tsw||e.touches.length!==1) return; const t=e.touches[0], dx=t.clientX-tsw.x, dy=t.clientY-tsw.y;
       if(tsw.vert){ e.preventDefault(); const sc=tsw.sc; if(sc===document.scrollingElement||!sc) window.scrollBy(0,tsw.ly-t.clientY); else sc.scrollTop+=tsw.ly-t.clientY; tsw.ly=t.clientY; return; }
       if(!tsw.on){ if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){ tsw.on=true; tsw.x=t.clientX; this.pause(); } else if(Math.abs(dy)>12){ /* senkrecht: Seite scrollen */ let el=st.parentElement; while(el&&el!==document.body&&!(el.scrollHeight>el.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))) el=el.parentElement; tsw.vert=true; tsw.sc=el&&el!==document.body?el:document.scrollingElement; tsw.ly=t.clientY; return; } }
@@ -7512,7 +7518,7 @@ function ovLegend(){ // Läufe an einem Ort: Chips A/B oben links (Auge bei B), 
     el.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); const d=e.target.closest('[data-lgdel]'); if(d){ layerDel(+d.dataset.lgdel); ovLegend(); return; }
       if(e.target.closest('[data-lgnames]')){ $('#ovNames').click(); ovLegend(); return; }
       const b=e.target.closest('[data-lg]'); if(!b) return; const L=LAY[+b.dataset.lg.slice(1)]; if(L) L.hide=!L.hide; A.dirty=true; ovLegend(); }); }
-  if(el.parentNode!==top||el.nextSibling) top.appendChild(el);
+  { const ol=$('#opRange')&&$('#opRange').closest('label'), nx=ol&&ol.parentNode===top?ol:null; if(el.parentNode!==top||el.nextSibling!==nx) top.insertBefore(el,nx); } /* Legende vor dem Deckkraft-Regler – nicht bei jedem Bild umhängen */
   const cb=$('.vchip[data-k="b"]'); let eye=cb&&cb.querySelector('.vc-eye');
   if(cb&&!eye){ eye=document.createElement('button'); eye.className='vc-eye'; cb.insertBefore(eye,cb.querySelector('.slot-flip'));
     eye.addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault(); OV.hideB=!OV.hideB; A.dirty=true; ovLegend(); }); }
@@ -7521,16 +7527,19 @@ function ovLegend(){ // Läufe an einem Ort: Chips A/B oben links (Auge bei B), 
   v.classList.toggle('ov-leg',!!on);
   if(cb){ cb.classList.toggle('has-eye',hasB); cb.classList.toggle('off',hasB&&!!OV.hideB);
     const eh=OV.hideB?EYE.off:EYE.on, et=OV.hideB?'Lauf B einblenden (gilt auch beim Speichern)':'Lauf B ausblenden (gilt auch beim Speichern)'; if(eye._h!==eh){ eye.innerHTML=eh; eye._h=eh; } eye.title=et; eye.setAttribute('aria-label',et); }
-  el.hidden=!on; if(!on){ opHome(); return; }
+  const opOn=on||(ovActive()&&A.ready&&!OV.pick&&!!OV.fix&&!v.classList.contains('ov-split')); /* Deckkraft schon beim Übereinanderlegen (Schritt 2) */
+  el.hidden=!on; if(opOn) opTop(top); else opHome(); if(!on) return;
   const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   const nm=v.classList.contains('ov-names'), tagsOk=ovFollowOK()||LAY.length>0;
   const h=runs.filter(r=>r.del).map(r=>`<button class="lg-it${r.hid?' off':''}" data-lg="${r.k}" title="Lauf ${r.let} ${r.hid?'einblenden':'ausblenden'} (gilt auch beim Speichern)"><i style="background:${r.col}"></i><b>${r.let}</b><span>${esc(r.n)}</span><span class="lg-x" data-lgdel="${r.i}" title="Lauf ${r.let} entfernen">${X}</span></button>`).join('')
     +(tagsOk?`<button class="lg-it lg-names${nm?' on':' off'}" data-lgnames title="Namen im Bild ${nm?'ausblenden':'einblenden'}"><span>Namen</span></button>`:'');
   if(el._h!==h){ el.innerHTML=h; el._h=h; }
+  } /* «Darstellung» direkt neben «Deckkraft» im Bild */
+function opTop(top){ /* Deckkraft-Regler oben im Bild, immer als letztes Element (nur umhängen, wenn nötig – ein umgehängter Regler verliert das Ziehen) */
   const op=$('#opRange').closest('label'); if(op&&(op.parentNode!==top||op.nextSibling)){ if(!OPHOME.p){ OPHOME.p=op.parentNode; OPHOME.n=op.nextSibling;
       ['pointerdown','pointerup','pointermove','dblclick','wheel','contextmenu','click'].forEach(t=>op.addEventListener(t,e=>e.stopPropagation())); op.title='Deckkraft von B, C und D'; }
     top.appendChild(op); }
-  } /* «Darstellung» direkt neben «Deckkraft» im Bild */
+}
 const OPHOME={p:null,n:null};
 function opHome(){ const op=$('#opRange')&&$('#opRange').closest('label'); if(op&&OPHOME.p&&op.parentNode!==OPHOME.p) OPHOME.p.insertBefore(op,OPHOME.n&&OPHOME.n.parentNode===OPHOME.p?OPHOME.n:null); }
 const EYE={on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -7705,7 +7714,7 @@ function renderOv(){
   const nrm=(x,y)=>{ const r=cvR(); return [(x-r.left)/r.width,(y-r.top)/r.width]; };
   const about=(q,f,a)=>{ const F=OV.fix, c=ovC(), co=Math.cos(a), si=Math.sin(a), vx=c[0]+F.dx-q[0], vy=c[1]+F.dy-q[1];
     F.dx=q[0]+f*(co*vx-si*vy)-c[0]; F.dy=q[1]+f*(si*vx+co*vy)-c[1]; F.s=clamp(F.s*f,0.5,2); F.r+=a; };
-  const fixOn=e=>OV.fix&&e.target.closest&&e.target.closest('.stage')===A.stage;
+  const fixOn=e=>OV.fix&&e.target.closest&&e.target.closest('.stage')===A.stage&&!e.target.closest('.op-wrap,.vc-top .vchip,.ov-legend'); // Regler und Chips oben im Bild schieben B nicht
   const two=()=>{ const [p,q]=[...P.values()]; return {m:[(p[0]+q[0])/2,(p[1]+q[1])/2],d:Math.hypot(q[0]-p[0],q[1]-p[1])||1,a:Math.atan2(q[1]-p[1],q[0]-p[0])}; };
   st.addEventListener('pointerdown',e=>{ if(!fixOn(e)) return; e.stopPropagation(); e.preventDefault(); try{ st.setPointerCapture(e.pointerId); }catch(_){}
     P.set(e.pointerId,nrm(e.clientX,e.clientY)); g0=P.size===2?two():null; A.stage.classList.add('ov-drag');
@@ -9453,7 +9462,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205222141'.startsWith('%%')?'dev':'20261205222141',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205222327'.startsWith('%%')?'dev':'20261205222327',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10944,7 +10953,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205222141'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205222327'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
