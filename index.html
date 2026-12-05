@@ -5311,16 +5311,22 @@ function annLabelAsk(d,a){ const st=d.stage, R=d.rect?d.rect():null; if(!R) retu
   el.addEventListener('blur',()=>done(true)); setTimeout(()=>el.focus({preventScroll:true}),0); }
 
 /* ---------- Deck: ein Video mit Bühne, Übersicht und Zeitleiste ---------- */
-const EMPTY_ANIM=`<svg class="anim" viewBox="0 0 300 120" aria-hidden="true">
-  <defs><linearGradient id="trailG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient></defs>
-  <path d="M10 92 C60 20 100 20 150 60 S240 100 290 30" fill="none" stroke="url(#trailG)" stroke-width="2.5" stroke-dasharray="4 5"/>
-  <g stroke-width="2.4"><line x1="62" y1="22" x2="62" y2="52" stroke="#e5483c"/><path d="M62 22h13v10H62z" fill="#e5483c"/>
-  <line x1="150" y1="44" x2="150" y2="74" stroke="#2f8fd8"/><path d="M150 44h13v10h-13z" fill="#2f8fd8"/>
-  <line x1="238" y1="32" x2="238" y2="62" stroke="#e5483c"/><path d="M238 32h13v10h-13z" fill="#e5483c"/></g>
-  <circle r="6" fill="#fff"><animateMotion dur="3.4s" repeatCount="indefinite" path="M10 92 C60 20 100 20 150 60 S240 100 290 30"/></circle>
-  <g transform="translate(20 104)"><rect width="260" height="10" rx="3" fill="#2a323d"/>
-  <g fill="#3a4452">${Array.from({length:26},(_,i)=>`<rect x="${i*10+1.5}" y="2" width="7" height="6" rx="1"/>`).join('')}</g>
-  <rect y="-3" width="2.5" height="16" rx="1" fill="#DA291C"><animate attributeName="x" dur="3.4s" values="0;257" repeatCount="indefinite"/></rect></g></svg>`;
+/* Leeres Video-Feld: ruhige Linie durch drei Tore, der Punkt zieht die Spur langsam nach, die Zeitleiste läuft mit (bei «weniger Bewegung» still) */
+const EMPTY_ANIM=(()=>{ const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T='dur="7s" repeatCount="indefinite" keyTimes="0;.74;1" calcMode="spline" keySplines=".45 0 .3 1;0 0 1 1"';
+  const P='M18 80 C70 26 108 26 150 54 S232 84 282 32';
+  const an=(at,v)=>still?'':`<animate attributeName="${at}" values="${v}" ${T}/>`;
+  return `<svg class="anim" viewBox="0 0 300 112" aria-hidden="true">
+  <path d="${P}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.2" stroke-linecap="round"/>
+  <g stroke-width="1.4" stroke-linecap="round" opacity=".75"><line x1="84" y1="22" x2="84" y2="44" stroke="#e5483c"/><path d="M84 22h8v5.5h-8z" fill="#e5483c"/>
+  <line x1="160" y1="60" x2="160" y2="82" stroke="#2f8fd8"/><path d="M160 60h8v5.5h-8z" fill="#2f8fd8"/>
+  <line x1="236" y1="34" x2="236" y2="56" stroke="#e5483c"/><path d="M236 34h8v5.5h-8z" fill="#e5483c"/></g>
+  <rect x="20" y="102" width="260" height="2" rx="1" fill="#fff" fill-opacity=".1"/>
+  <g>${still?'':'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.76;.92;1" dur="7s" repeatCount="indefinite"/>'}
+  <path d="${P}" pathLength="1" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${still?.45:1}">${an('stroke-dashoffset','1;0;0')}</path>
+  <g${still?' transform="translate(150 54)"':''}><circle r="8" fill="#fff" fill-opacity=".08"/><circle r="3.2" fill="#fff"/>${still?'':`<animateMotion path="${P}" keyPoints="0;1;1" ${T}/>`}</g>
+  <rect x="20" y="102" width="${still?117:0}" height="2" rx="1" fill="#fff" fill-opacity=".32">${an('width','0;260;260')}</rect>
+  <rect x="${still?136:19}" y="97" width="2" height="12" rx="1" fill="#DA291C">${an('x','19;279;279')}</rect></g></svg>`; })();
 const STAGE_HTML=(lab,col)=>`<div class="stage">
   <div class="zoomer"><video playsinline muted preload="auto" disablepictureinpicture></video><canvas class="ovb" hidden></canvas><canvas class="ann"></canvas></div>
   <div class="osd"><span class="pill of">F –</span><span class="pill ot">–</span></div>
@@ -9537,7 +9543,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205214402'.startsWith('%%')?'dev':'20261205214402',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205220317'.startsWith('%%')?'dev':'20261205220317',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11088,7 +11094,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205214402'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205220317'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
