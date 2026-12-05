@@ -3805,6 +3805,10 @@ body #viewSingle .pbar #sTitle::after{font-size:12px}
 #ovOpts[hidden]{display:none!important}
 #viewCmp #ovOpts .ov-b{height:30px!important;width:auto!important;min-width:0!important;padding:0 9px!important;font-size:12px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:10px!important;gap:6px}
 #viewCmp #ovOpts .ov-b span{display:inline!important}
+/* Handy: Tab-Leiste unten beim Seitenwechsel als eigene, stillstehende Ebene (Safari liess sie nach der View Transition sonst verschwinden) */
+@media (max-width:600px){ .tabs{view-transition-name:tabbar} }
+html.vt-mode::view-transition-group(tabbar),html.vt-mode::view-transition-old(tabbar),html.vt-mode::view-transition-new(tabbar){animation:none}
+html.vt-mode::view-transition-old(tabbar){display:none}
 
 /* Benutzerverwaltung (46_admin.js) – Computer: Fenster, Handy: ganzer Bildschirm */
 #admModal .adm{width:min(1560px,96vw);height:min(92vh,1040px);max-height:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -20px rgba(10,14,20,.45);padding:20px 22px 16px;display:flex;flex-direction:column;gap:14px;font-family:var(--font);overflow:hidden}
@@ -5930,11 +5934,13 @@ function setMode(m){
   if(m==='cmp'&&typeof cmpAutoLink==='function') cmpAutoLink(); /* gleich verbinden (sonst erst beim nächsten Takt: kurz zwei Zeitleisten) */
 }
 // Seitenwechsel: weicher Übergang in Richtung des Tabs (View Transitions, sonst Einblenden)
+/* iPhone (Safari): nach einer View Transition verschwand die feste Tab-Leiste unten, bis neu gezeichnet wurde – darum nach dem Übergang einmal neu zeichnen */
+function tabsRepaint(){ const tb=$('nav.tabs'); if(!tb||getComputedStyle(tb).position!=='fixed') return; tb.style.display='none'; void tb.offsetHeight; tb.style.display=''; }
 const MODES=GPS_ON?['single','cmp','gps']:['single','cmp'];
 function switchMode(m){ if(m===mode) return;
   const fwd=MODES.indexOf(m)>MODES.indexOf(mode), html=document.documentElement, calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(document.startViewTransition&&!calm){ html.classList.add('vt-mode',fwd?'vt-fwd':'vt-back');
-    const t=document.startViewTransition(()=>setMode(m)); t.finished.finally(()=>html.classList.remove('vt-mode','vt-fwd','vt-back')); return; }
+    const t=document.startViewTransition(()=>setMode(m)); t.finished.finally(()=>{ html.classList.remove('vt-mode','vt-fwd','vt-back'); tabsRepaint(); }); return; }
   setMode(m); if(calm) return; const v=$(m==='cmp'?'#viewCmp':m==='gps'?'#viewGps':'#viewSingle'); v.classList.remove('view-in'); void v.offsetWidth; v.classList.add('view-in');
   v.addEventListener('animationend',()=>v.classList.remove('view-in'),{once:true}); }
 function curLayout(){ return $('#viewCmp').classList.contains('overlay')?'overlay':'side'; }
@@ -9328,7 +9334,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205230226'.startsWith('%%')?'dev':'20261205230226',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205230621'.startsWith('%%')?'dev':'20261205230621',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10776,7 +10782,10 @@ setSideTab(LS.get('side',(DIR_OK||DIR_RO)?'tree':'open')); ftRestore();
 { const rd=LS.get('rateDef','last'); setRate(rd==='last'?LS.get('rate',1):rd); }
 setLayout(LS.get('layout','side')==='overlay'?'overlay':'side');
 $$('.ctl.play').forEach(b=>b.innerHTML=ICON.play);
-setMode(location.hash==='#vergleich'?'cmp':location.hash==='#gps'?'gps':location.hash==='#einzel'?'single':LS.get('mode','single'));
+{ /* Start: Handy immer «Ein Video» (ausser beim Neuladen, auch nach einem Update) – Computer: zuletzt benutzte Seite */
+  const ph=matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)').matches, nv=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0], re=(nv&&nv.type==='reload')||/[?&]v=/.test(location.search);
+  const hm=location.hash==='#vergleich'?'cmp':location.hash==='#gps'?'gps':location.hash==='#einzel'?'single':null;
+  setMode(ph&&!re?'single':(hm||LS.get('mode','single'))); }
 refreshSingleHead(); linkBtn(); updSync();
 requestAnimationFrame(tick);
 if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coarse)').matches?'Tipp: Tippen aufs Video = Abspielen · Zeitleiste wischen = Bild für Bild · «1×» = Zeitlupe':'Tipp: Leertaste = Abspielen · ← / → = Bild für Bild · Klick auf «1×» = Zeitlupe',7000); LS.set('hint1',1); },2500); }
@@ -10819,7 +10828,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205230226'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205230621'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
