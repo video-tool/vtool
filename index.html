@@ -5011,14 +5011,13 @@ function renderLib(){
   const srt=clips.slice().sort((a,b)=>tk(b)-tk(a)||b.id-a.id);
   const order=[]; srt.forEach(c=>{ const k=gk(c); if(!order.includes(k)) order.push(k); });
   let list=order.flatMap(k=>srt.filter(c=>gk(c)===k)); let lastG=null;
-  /* Ablage: nur die 3 zuletzt geöffneten (plus die gerade gezeigten), der Rest über «Alle zeigen»; bei einer Suche alle Treffer */
-  const isOn=c=>mode==='single'?S.clip===c:mode==='gps'?GD.clip===c:(A.clip===c||B.clip===c);
-  const own=clips.filter(c=>!c.demo), MAXN=3, more=!LIB.q&&!LIB.all&&own.length>MAXN;
-  if(more){ const keep=new Set(own.filter(isOn)); own.slice().sort((a,b)=>b.added-a.added||b.id-a.id).forEach(c=>{ if(keep.size<MAXN) keep.add(c); }); list=list.filter(c=>c.demo||keep.has(c)); }
+  /* Ablage (5.12.26): nur Videos, die in keinem verbundenen Ordner liegen (aus Fotos/Dateien geöffnet, neu erstellt …), flach ohne Rennen-Überschriften und ohne «Alle zeigen».
+     Videos aus dem Ordner stehen nur unten im Ordner (dort markiert). Keine solchen Videos: Ablage ausgeblendet (sideOpenUI) */
+  const inF=typeof clipInFolder==='function'?clipInFolder():()=>false;
   const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>';
   list.forEach(c=>{
-    if(!libMatch(c)||c.demo) return; // Beispiele stehen unten bei den Beispiel-Läufen
-    const g=gk(c); if(!NAMES&&g!==lastG&&order.length>1){ lastG=g; if(g!=='~'){ const m=c.meta||{}, h=document.createElement('div'); h.className='lib-grp'; /* ohne Überschrift «Weitere Videos» */
+    if(!libMatch(c)||c.demo||inF(c)) return; // Beispiele stehen unten bei den Beispiel-Läufen, Ordner-Videos im Ordner
+    const g=gk(c); if(false&&!NAMES&&g!==lastG&&order.length>1){ lastG=g; if(g!=='~'){ const m=c.meta||{}, h=document.createElement('div'); h.className='lib-grp'; /* ohne Überschrift «Weitere Videos» */
       h.textContent=[[m.place,m.date?m.date.slice(-4):''].filter(Boolean).join(' '),DISC_LONG[m.disc]||m.disc,m.cam].filter(Boolean).join(' · '); el.appendChild(h); } }
     const on=mode==='single'?S.clip===c:mode==='gps'?GD.clip===c:(A.clip===c||B.clip===c);
     const card=document.createElement('div'); card.className='clip row'+(on?' on':''); card.tabIndex=0; card.draggable=true; card.addEventListener('dragstart',e=>vdStart(e,{clip:c},card));
@@ -5030,7 +5029,7 @@ function renderLib(){
       +'<div class="ab"><button class="ba'+(A.clip===c?' on':'')+'" title="Als Video A">A</button><button class="bb'+(B.clip===c?' on':'')+'" title="Als Video B">B</button></div>'
       +'<button class="rn" title="Umbenennen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>'
       +'<button class="x" title="Aus «Ablage» nehmen – die Datei im Ordner bleibt unverändert">'+XI+'</button>';
-    const mm=c.meta, grouped=!NAMES&&order.length>1&&g!=='~'&&mm&&mm.ok;
+    const mm=c.meta, grouped=false;
     $('.nm',card).textContent=NAMES?dispName(c):grouped?mm.athlete:metaTitle(c); card.title=dispName(c)+(c.alias?' (Datei: '+c.name+')':'');
     $('.mt',card).textContent=grouped?[mm.run,mm.date].filter(Boolean).join(' · '):(c.demo?'Beispiel · ':'')+(metaLine(c)||[c.dur?fmtDur(c.dur):null,c.size?fmtMB(c.size):null].filter(Boolean).join(' · ')||'—');
     if(c.err){ card.classList.add('err'); $('.mt',card).textContent='Lässt sich hier nicht abspielen · als MP4 speichern oder Chrome nehmen'; card.title+='\n\nDieser Browser kann das Video nicht abspielen. Als MP4 (H.264) speichern oder in Chrome öffnen.'; }
@@ -5053,8 +5052,6 @@ function renderLib(){
     el.appendChild(card);
   });
   if(typeof trnStartUI==='function') trnStartUI(); /* Gruppe der laufenden Aktivität in der Videoliste nachführen */
-  if(more||LIB.all&&own.length>3&&!LIB.q){ const t=document.createElement('button'); t.type='button'; t.className='lib-more'; t.innerHTML=more?'<span>Alle zeigen</span><i>'+own.length+'</i>':'<span>Weniger zeigen</span>';
-    t.addEventListener('click',()=>{ LIB.all=!LIB.all; renderLib(); }); el.appendChild(t); }
   if(LIB.q&&!el.children.length){ const e0=document.createElement('div'); e0.className='lib-empty'; e0.textContent='Kein Video passt zu «'+LIB.q+'».'; el.appendChild(e0); }
   const add=document.createElement('label'); add.className='add-tile'; add.htmlFor='fileIn'; add.addEventListener('click',e=>{ if(FSA&&!FSA_BAD){ e.preventDefault(); pickVideos(); } else pickWatch($('#fileIn')); });
   add.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Videos hinzufügen<small>oder ins Fenster ziehen</small>';
@@ -9331,7 +9328,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205225750'.startsWith('%%')?'dev':'20261205225750',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205230226'.startsWith('%%')?'dev':'20261205230226',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10424,7 +10421,11 @@ function newDirDialog(parent){ dirSetupDialog(parent,null); }
 
 /* ---------- Bedienung ---------- */
 function setSideTab(t){ FT.tab='tree'; $('#sideTree').hidden=false; sideOpenUI(); ftRender(); } // eine Liste: «Ablage» oben, Ordner und Beispiele darunter
-function sideOpenUI(){ const n=clips.filter(c=>!c.demo).length, el=$('#sideOpen'); if(!el) return; el.hidden=!n; const k=$('#openN'); if(k) k.textContent=n; }
+/* Liegt ein Video in einem verbundenen Ordner? (geöffnet aus dem Ordner oder gleiche Datei im geladenen Baum) – solche Videos stehen nicht in der Ablage */
+function clipInFolder(){ const F=new Set(); const walk=n=>(n.children||[]).forEach(k=>{ if(k.kind==='file') F.add(k.name+'|'+(k.size==null?'':k.size)); else walk(k); }); FT.roots.forEach(walk);
+  return c=>!c.demo&&(!!c._node||F.has(c.name+'|'+c.size)||F.has(c.name+'|')); }
+function sideOpenUI(){ const inF=clipInFolder(), n=clips.filter(c=>!c.demo&&!inF(c)).length, el=$('#sideOpen'); if(!el) return; el.hidden=!n; const k=$('#openN'); if(k) k.textContent=n;
+  if(el._n!=null&&el._n!==n&&typeof renderLibSoon==='function') renderLibSoon(); el._n=n; } /* Ordner fertig geladen: Ablage nachführen */
 function ftWire(){
   $('#ftDemo').addEventListener('click',e=>{ const h=e.target.closest('.ft-demo-h');
     if(h){ const k=h.dataset.g, opened=h.getAttribute('aria-expanded')==='true', cs=clips.filter(c=>c.demo&&c.meta&&c.meta.ok&&(c.meta.place||'')+'|'+(c.meta.disc||'')+'|'+(c.meta.date||'')===k), active=cs.some(c=>mode==='single'?S.clip===c:mode==='gps'?GD.clip===c:(A.clip===c||B.clip===c));
@@ -10818,7 +10819,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205225750'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205230226'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
