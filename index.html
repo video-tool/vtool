@@ -3835,6 +3835,14 @@ body #viewSingle .pbar #sTitle::after{font-size:12px}
   body #viewSingle .pbar #sTitle{font-size:13px!important}
   body #viewSingle .pbar #sTitle::after{font-size:12px}
 }
+/* Tablet/Handy quer mit wenig Höhe: Kopfzeile des Vergleichs fehlt → Speichern und «…» (mit Zurücksetzen) unten in der Knopfleiste */
+@media (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  .m-more{display:inline-flex!important;align-items:center;justify-content:center}
+  .m-menu{position:fixed;z-index:400;right:10px;min-width:210px;display:flex;flex-direction:column;padding:5px;border-radius:14px;background:#1b2027;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+  .m-menu button{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:none;background:transparent;color:#eef1f5;font:600 14px var(--font);border-radius:10px;text-align:left}
+  .m-menu button:active{background:rgba(255,255,255,.1)}
+  .m-menu svg{width:18px;height:18px;flex:none;color:#aab4c0}
+}
 
 /* Benutzerverwaltung (46_admin.js) – Computer: Fenster, Handy: ganzer Bildschirm */
 #admModal .adm{width:min(1560px,96vw);height:min(92vh,1040px);max-height:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -20px rgba(10,14,20,.45);padding:20px 22px 16px;display:flex;flex-direction:column;gap:14px;font-family:var(--font);overflow:hidden}
@@ -9529,7 +9537,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205184434'.startsWith('%%')?'dev':'20261205184434',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205214402'.startsWith('%%')?'dev':'20261205214402',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11023,14 +11031,15 @@ setTimeout(fieldSync,600);
   // Vergleich: Speichern + «…» in die Knopfleiste
   const tools=$('#viewCmp .cmp-tools'), sv=tools&&$('.save-w',tools), rcb=tools&&$('[data-act="rec"]',tools), mb=document.createElement('button'); mb.className='ctl m-more'; mb.title='Mehr'; mb.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
   mb.addEventListener('click',e=>{ e.stopPropagation(); const ov=$('#viewCmp').classList.contains('overlay'); mMenu(mb,[
-    ['Videos wählen',I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/>'),()=>libOpen(true)],
+    MQ.matches?['Videos wählen',I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/>'),()=>libOpen(true)]:null,
     ['Anleitung',I('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'),()=>$('#tutBtn').click()],
     ['Zurücksetzen',I('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),()=>$('#cmpReset').click()]]); });
   const ph=document.createComment('save'); if(sv) sv.after(ph);
-  const place=()=>{ const m=MQ.matches, tb=$('#btnTools'), host=tb?tb.parentNode:$('#viewCmp .dock .dz-l');
+  const MQD=matchMedia('(max-width:600px), (max-height:500px) and (orientation:landscape) and (pointer:coarse)'); // auch Tablet/Handy quer mit wenig Höhe: dort fehlt die Kopfzeile des Vergleichs
+  const place=()=>{ const m=MQD.matches, tb=$('#btnTools'), host=tb?tb.parentNode:$('#viewCmp .dock .dz-l');
     if(m){ if(sv&&host&&sv.parentNode!==host){ host.appendChild(sv); sv.classList.add('up'); if(rcb) sv.after(rcb); } if(host&&mb.parentNode!==host) host.appendChild(mb); }
     else { if(sv&&ph.parentNode&&sv.parentNode!==ph.parentNode){ ph.before(sv); sv.classList.remove('up'); if(rcb) sv.after(rcb); } mb.remove(); libOpen(false); } };
-  try{ MQ.addEventListener('change',place); }catch(e){ MQ.addListener(place); } setTimeout(place,0);
+  try{ MQD.addEventListener('change',place); }catch(e){ MQD.addListener(place); } setTimeout(place,0);
 })();
 setSideTab(LS.get('side',(DIR_OK||DIR_RO)?'tree':'open')); ftRestore();
 { const rd=LS.get('rateDef','last'); setRate(rd==='last'?LS.get('rate',1):rd); }
@@ -11079,7 +11088,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205184434'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205214402'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
