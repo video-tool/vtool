@@ -9529,7 +9529,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205162251'.startsWith('%%')?'dev':'20261205162251',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205184434'.startsWith('%%')?'dev':'20261205184434',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9788,7 +9788,10 @@ async function admReqLoad(){ const j=await admReqApi(''), k0=ADM.req?admReqOpen(
   if(ADM.req&&ADM.d) for(const r of ADM.req) if(r.st==='Code gesendet'){ const u=ADM.d.users.find(x=>x.e===r.e); if(u&&!u.code) admReqSet(r.id,'active'); }
   if((ADM.req?admReqOpen().length:-1)!==k0&&$('#admModal .adm-main')) admRender(); } /* Eintrag «Anmeldungen» in der Navigation erscheint, sobald die Cloud das Board liefert */
 async function admReqSet(id,s){ const j=await admReqApi('/'+encodeURIComponent(id),{method:'POST',body:JSON.stringify({s})}); if(j&&j.ok&&ADM.req){ const r=ADM.req.find(x=>x.id===id); if(r) r.st=ADMRST[s]; } return !!(j&&j.ok); }
+/* Kürzel aus dem monday-Anmeldeformular → Verband (Kennung in vlab_orgs); SVAL hiess im Formular bis 5. Dez. 2026 AVCS */
+const ADM_ORG_ALIAS={sval:'valais',avcs:'valais','ski valais':'valais',fssi:'tiski',nws:'smn',ossv:'ig-ssw',ssw:'ig-ssw',bsv:'bsv'};
 function admReqOrg(t){ const n=String(t||'').toLowerCase().replace(/[^a-z0-9äöüéèàç]+/g,' ').trim(); if(!n) return null; const O=ADM.d.orgs.filter(o=>o.max!=null), nm=o=>o.name.toLowerCase().replace(/[^a-z0-9äöüéèàç]+/g,' ').trim();
+  { const al=ADM_ORG_ALIAS[n], o=al&&O.find(x=>x.id===al); if(o) return o; }
   return O.find(o=>nm(o)===n)||O.find(o=>nm(o).length>2&&(n.includes(nm(o))||nm(o).includes(n)))||null; }
 function admReqView(){ const L=admReqOpen(), D=ADM.d;
   const rows=L.map((r,i)=>{ const o=admReqOrg(r.org), has=D.users.some(u=>u.e===r.e);
@@ -11076,7 +11079,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205162251'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205184434'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
