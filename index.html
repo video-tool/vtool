@@ -2461,6 +2461,14 @@ body.touring .hang-chip:not(.load){display:none!important}
 .hang-chip.load small:empty{display:none}
 
 .hang-chip.load b{white-space:nowrap}
+
+/* Schalter «Namen» / «Rückstand» vor dem Erstellen des Overlays: als Schalter erkennbar (Kästchen, Rahmen), eingeschaltet grün */
+.ov-b.tog{gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:#fff}
+.ov-b.tog::before{content:'';flex:none;width:15px;height:15px;border-radius:5px;border:1.5px solid rgba(255,255,255,.65);box-sizing:border-box}
+.ov-b.tog:hover{background:rgba(255,255,255,.14)}
+.ov-b.tog.on{background:rgba(34,197,94,.16);border-color:#22c55e}
+.ov-b.tog.on::before{border-color:#22c55e;background:#22c55e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
+.ov-b.tog span{display:inline!important}
 /* ---- Overlay-Leiste: drei Zonen (links Schritt, Mitte kurzer Hinweis, rechts Knöpfe) ---- */
 #viewCmp .ov-panel{position:relative}
 .ov-zl{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
@@ -6688,7 +6696,7 @@ function ovUI(){ vchipPlace();
   else if(OV.nameQ&&OV.nameQ.length){ const it=OV.nameQ[0]; ttl='Namen'; say=`Im Bild auf <b>${it.n}</b> tippen`; acts=ovBtn('nameskip','Überspringen','','ghost')+ovBtn('namedone','Fertig',OVI.ok,'pri'); }
   else if(OV.conf&&!done){ const C=OV.conf, s0=ovRunStart(), canW=OV.cut.a==null&&C.t-s0>0.5, from=OV.cut.a!=null?OV.cut.a:(C.whole&&canW?s0:C.t), to=OV.cut.b!=null?fmtS(OV.cut.b):'Ende', nmOn=$('#viewCmp').classList.contains('ov-names'), on=b=>b?OVI.ok:'';
     ttl='Bereit'; say=`Rechnen von <b>${from<s0+0.05?'Anfang':fmtS(from)}</b> bis <b>${to}</b>`; tip='Kurz prüfen: welcher Teil gerechnet wird und was im Bild steht. «Ganzer Lauf» rechnet auch vor dem gleichen Moment. Alles lässt sich später noch ändern.';
-    acts=ovBtn('cfback','Zurück',OVI.back,'ghost')+(canW?ovBtn('cfrange',C.whole?'Ganzer Lauf':'Ab hier',on(C.whole),'ghost','Umschalten: ganzer Lauf oder erst ab dem aktuellen Bild'):'')+ovBtn('cfnames','Namen',on(nmOn),'ghost','Namen im Bild ein / aus')+ovBtn('cfgap','Rückstand',on(OVGAP.on),'ghost','Rückstand-Pille ein / aus')+(typeof ovGpsPair==='function'&&ovGpsPair()?ovBtn('cfgps','Tacho',on(OVG.on),'ghost','GPS-Tacho ein / aus'):'')+ovBtn('cfgo','Overlay rechnen',OVI.go,'pri'); }
+    acts=ovBtn('cfback','Zurück',OVI.back,'ghost')+(canW?ovBtn('cfrange',C.whole?'Ganzer Lauf':'Ab hier',on(C.whole),'ghost','Umschalten: ganzer Lauf oder erst ab dem aktuellen Bild'):'')+ovBtn('cfnames','Namen','','tog'+(nmOn?' on':''),'Namen im Bild ein / aus')+ovBtn('cfgap','Rückstand','','tog'+(OVGAP.on?' on':''),'Rückstand-Pille ein / aus')+(typeof ovGpsPair==='function'&&ovGpsPair()?ovBtn('cfgps','Tacho',on(OVG.on),'ghost','GPS-Tacho ein / aus'):'')+ovBtn('cfgo','Overlay rechnen',OVI.go,'pri'); }
   else if(OV.fix&&!done){ ttl='Übereinanderlegen'; chips=OV.HP.length?`<span class="ov-chip">${OVI.pin}${OV.HP.length} ${OV.HP.length>1?'Stellen':'Stelle'} gemerkt<button data-ov="hpx" title="Gemerkte Stellen entfernen">${OVI.x}</button></span>`:''; say=(OV.auto==='busy'?'B wird automatisch über A gelegt …':OV.auto==='ok'?'B liegt automatisch über A – prüfen, sonst ziehen':OV.auto==='no'?'Nicht automatisch gefunden – B schieben oder zwei Punkte setzen':'B auf A schieben')+' '+FI; tip='Im Bild ziehen = verschieben. '+HT+' «Weitere Stelle» merkt diese Lage; dann an eine andere Stelle springen und B dort nochmals über A legen. Ohne Schieben: «Automatisch» – die App legt B selbst über A.';
     acts=ovBtn('edit','Zurück',OVI.back,'ghost','Gleichen Moment neu wählen')+ovMore([matchMedia('(max-width:760px)').matches?['automk','Automatisch übereinanderlegen',OVI.go]:null,['pick','Referenzpunkte antippen',OVI.pin],['fixreset','Auf 0 setzen',OVI.reset]])+(matchMedia('(max-width:760px)').matches?'':ovBtn('automk','Automatisch','','ghost','Ohne Schieben – B selbst über A legen und rechnen'))+(OV.auto==='busy'?'':ovBtn('hpadd','Weitere Stelle',OVI.plus,'ghost','Diese Lage merken, dann an einer anderen Stelle B nochmals über A legen'))+ovBtn('mkhand','Overlay erstellen',OVI.go,'pri','Mit dieser Lage rechnen – B folgt danach der Kamera'); }
   else if(OV.fix){ const near=OV.K.some(k=>Math.abs(k.e-ovE())<0.15); ttl='Korrigieren'; say='B auf die Tore ziehen '+FI; tip='Ab diesem Bild wird mit deiner Lage neu gerechnet, bis zur nächsten Korrektur – davor und danach bleibt alles. '+HT;
@@ -7018,7 +7026,7 @@ const OVT_READY=true;
    die App verfolgt nur dazwischen (vorwärts und rückwärts, Abweichung am Schlüsselbild ausgeglichen) → keine grosse Drift.
    Verfolgung: Vorlagenvergleich (Helligkeit + Farbe), dazu Bewegung gegenüber 2 Bildern vorher (Kameraschwenk grob ausgeglichen). */
 /* ---------- Rückstand im Overlay: wie viel später B an der Stelle ist, wo A gerade ist ---------- */
-const OVGAP={on:LS.get('ovGap',1)!==0,v:null};
+const OVGAP={on:LS.get('ovGap',0)!==0,v:null}; /* Vorgabe aus (5. Dez. 2026): Rückstand und Namen schaltet man bewusst ein */
 function ovGapVal(){ /* laufender Rückstand aus der Verfolgung (GH.gapE), leicht geglättet */ OVGAP.src=null; if(!OVGAP.on||(typeof OVG!=='undefined'&&OVG.on&&typeof ovGpsPair==='function'&&ovGpsPair())||!ovFollowOK()||OV.hideB) return null;
   const t=ovTA(); if(!GH.gapE||!GH.gapE.length) return null; const e=t-(GH.t0||0); if(e<0||e>GH.eEnd) return null; let s=0,w=0; for(let k=-3;k<=3;k++){ const g=gapAt(e+k*0.06); if(g==null) continue; const ww=4-Math.abs(k); s+=g*ww; w+=ww; } if(w) OVGAP.src='ca.'; return w?s/w:null; }
 function ovNamesOn(){ return $('#viewCmp').classList.contains('ov-names'); } /* Schalter «Namen»: aus → in Pillen und Tacho nur der Buchstabe */
@@ -7668,7 +7676,7 @@ function resApply(d,kind){
 setInterval(resTry,800);
 
 (()=>{ const b=$('#ovNames'), set=v=>{ $('#viewCmp').classList.toggle('ov-names',v); b.classList.toggle('on',v); LS.set('ovnames',v?1:0); };
-  set(LS.get('ovnames',1)!==0); b.addEventListener('click',()=>{ const on=!b.classList.contains('on'); set(on); if(!on&&OV.nameQ) nameSetEnd(); if(on) setTimeout(ovAutoKeys,0); }); })();
+  set(LS.get('ovnames',0)!==0); b.addEventListener('click',()=>{ const on=!b.classList.contains('on'); set(on); if(!on&&OV.nameQ) nameSetEnd(); if(on) setTimeout(ovAutoKeys,0); }); })();
 
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.VLAB_ENV) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); /* Staging: ohne Offline-Speicher, immer frisch */
 
@@ -9315,7 +9323,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261204223747'.startsWith('%%')?'dev':'20261204223747',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205000812'.startsWith('%%')?'dev':'20261205000812',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10859,7 +10867,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261204223747'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205000812'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
