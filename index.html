@@ -9343,7 +9343,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261205010651'.startsWith('%%')?'dev':'20261205010651',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261205143714'.startsWith('%%')?'dev':'20261205143714',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10890,7 +10890,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261205010651'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261205143714'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
@@ -10930,9 +10930,9 @@ async function preOvLoad(ex){ if(ex){ if(PRE_OVX) return PRE_OVX; try{ const r=a
   const sleep=async ms=>{ let t=0; while(t<ms){ await new Promise(q=>setTimeout(q,40)); if(TR.abort||!TR.on) return; if(!TR.paused) t+=40; } };
   const stopped=()=>TR.abort||!TR.on;
   const demo=n=>clips.find(c=>c.name===n), vis=sel=>{ for(const e of document.querySelectorAll(sel)){ const r=e.getBoundingClientRect(); if(r.width>2&&r.height>2&&getComputedStyle(e).visibility!=='hidden') return e; } return null; }, rv=(...sels)=>()=>{ for(const q of sels){ const e=vis(q); if(e) return e.getBoundingClientRect(); } return null; };
-  const waitReady=async()=>{ for(let k=0;k<200&&!(A.ready&&B.ready);k++) await sleep(100); };
+  const waitReady=async()=>{ for(let k=0;k<200&&!(A.ready&&B.ready)&&!stopped();k++) await sleep(100); };
   /* Beispielvideos am Handy/langsamen Netz: warten, bis fertig geladen und ein Bild da ist (höchstens max/10 s) */
-  const waitPic=async(ds,max=120)=>{ if(!TR.ex) return; for(let k=0;k<max&&TR.on&&!TR.abort;k++){ if(ds.every(d=>!d.clip||((!d.clip._pf||d.clip._pct>=100)&&d.v.readyState>=2&&!d.v.seeking))) return; await sleep(100); } };
+  const waitPic=async(ds,max=120)=>{ if(!TR.ex) return; for(let k=0;k<max&&TR.on&&!TR.abort;k++){ if(ds.every(d=>!d.clip||((!d.clip._pf||d.clip._pct>=100)&&d.v.readyState>=2&&(!d.v.seeking||k>=10)))) return; /* iPhone meldet nach dem Spulen manchmal dauerhaft «seeking»: nach 1 s genügt, dass ein Bild da ist */ await sleep(100); } };
   // Spotlight
   function focus(target,pad=8,depth=0){
     let r=null; try{ if(typeof target==='function') r=target(); else if(target){ const e=typeof target==='string'?$(target):target; r=e?e.getBoundingClientRect():null; } }catch(err){ r=null; }
@@ -10985,7 +10985,7 @@ async function preOvLoad(ex){ if(ex){ if(PRE_OVX) return PRE_OVX; try{ const r=a
     const r=d.cv.getBoundingClientRect(); const y=r.top+r.height/2, x0=r.left+r.width*0.62; await moveTo(x0,y,500); if(stopped()) return;
     cur.classList.add('drag'); const t0=d.time(), n=Math.max(6,Math.round(ms/160));
     for(let k=1;k<=n&&!stopped();k++){ const f=k/n, e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2; d.seekTime(t0+(t-t0)*e); if(d.onUserSeek&&G.linked) d.onUserSeek(d); cur.style.transition='none'; cur.style.left=(x0-r.width*0.22*e)+'px'; await sleep(ms/n); }
-    d.seekTime(t); if(d.onUserSeek&&G.linked) d.onUserSeek(d); cur.classList.remove('drag'); await sleep(400); await waitPic([d],60); } /* langsames Netz: auf das Bild an der neuen Stelle warten */
+    d.seekTime(t); if(d.onUserSeek&&G.linked) d.onUserSeek(d); cur.classList.remove('drag'); await sleep(400); await waitPic([d],25); } /* langsames Netz: auf das Bild an der neuen Stelle warten */
     const stage='#cStages', tlA=()=>A.cv, tlB=()=>B.cv;
   const rectOf=(...els)=>()=>{ const rs=els.map(f=>(typeof f==='function'?f():$(f))).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(q=>q.width>2&&q.height>2); if(!rs.length) return null; /* unsichtbare Teile nicht mitrechnen */
     const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),R=Math.max(...rs.map(r=>r.right)),b=Math.max(...rs.map(r=>r.bottom)); return {left:l,top:t,right:R,bottom:b,width:R-l,height:b-t}; };
@@ -11011,7 +11011,7 @@ async function preOvLoad(ex){ if(ex){ if(PRE_OVX) return PRE_OVX; try{ const r=a
     ],
     single:[
       {t:'Video wählen',p:'Video in der Liste antippen oder mit «+» eigene öffnen. Deine Videos bleiben auf deinem Gerät.',f:rv('.libcard .ft-row.file.on','.libcard','header .btn-add','#sHost .stage'),
-       run:async()=>{ const c=TR.c1; if(S.clip!==c){ S.setClip(c); renderLib(); if(typeof refreshSingleHead==='function') refreshSingleHead(); } for(let k=0;k<200&&!S.ready;k++) await sleep(100); S.pause(); S.seekTime(0); await sleep(700); }},
+       run:async()=>{ const c=TR.c1; if(S.clip!==c){ S.setClip(c); renderLib(); if(typeof refreshSingleHead==='function') refreshSingleHead(); } for(let k=0;k<200&&!S.ready&&!stopped();k++) await sleep(100); S.pause(); S.seekTime(0); await sleep(700); }},
       {t:'Abspielen und Tempo',p:'Der rote Knopf spielt ab und hält an. «1×» schaltet auf Zeitlupe bis 0.1×.',f:rectOf('#viewSingle [data-act="play"]','#viewSingle [data-act="rate"]'),
        run:async()=>{ await clickEl('#viewSingle [data-act="play"]'); await sleep(2600); if(!S.v.paused) S.pause(); },ro:async()=>{ if(!S.ready) return point('#viewSingle [data-act="play"]'); await clickEl('#viewSingle [data-act="play"]'); await sleep(2600); if(!S.v.paused) S.pause(); }},
       {t:'Zeitleiste und Bild für Bild',p:'In der Zeitleiste zur gewünschten Stelle ziehen. Die Pfeile gehen ein Bild zurück oder vor.',f:rectOf(()=>S.cv,()=>$$('#viewSingle [data-act="step"]')[0],()=>$$('#viewSingle [data-act="step"]')[1]),
@@ -11055,14 +11055,15 @@ async function preOvLoad(ex){ if(ex){ if(PRE_OVX) return PRE_OVX; try{ const r=a
   function preloadOv(){ const P=TR.P; GH.t0=P.t0; GH.off=P.off; GH.step=P.step; GH.eEnd=P.eEnd; GH.W0=P.W0; GH.hA=P.hA; GH.hB=P.hB;
     GH.S=P.S.map(([e,p,ok,pa,pb,ca,cb,q,ma,mb])=>({e,p,ok:!!ok,pa:pa||null,pb:pb||null,ca:ca||null,cb:cb||null,q:q||[1,0,0,0,1,0],ma:ma||null,mb:mb||null})); GH.gapE=P.gapE||[]; GH.gapV=P.gapV||[]; GH.seeds={}; tracksBuild(); GH.state='ready'; GH.key=ghostKey(); GH.dirty=true; }
   async function show(i){
+    const my=TR.seq=(TR.seq||0)+1; TR.abort=true; if(TR.runP){ try{ await TR.runP; }catch(e){} } if(my!==TR.seq||!TR.on) return; /* «Zurück»/«Weiter» mitten im Schritt: erst den laufenden Schritt beenden, sonst spielen zwei gleichzeitig am Video (Anleitung blieb hängen) */
     const L=TR.steps; TR.i=clamp(i,0,L.length-1); const s=L[TR.i]; TR.abort=false; clearTimeout(TR.timer); TR.left=6000; TR.t0=0; if(TR.paused) setPause(false);
     $('.tour-n',el).textContent=(TR.i+1)+' / '+L.length; $('.tour-t',el).textContent=s.t; $('.tour-p',el).textContent=TR.ex&&s.pe||TR.own&&s.po||s.p;
     $('[data-tr="prev"]',el).disabled=TR.i===0; const nx=$('[data-tr="next"]',el); nx.textContent=TR.i===L.length-1?(TR.must?'Los geht\u2019s':'Selbst ausprobieren'):'Weiter'; nx.classList.remove('ready'); nx.disabled=TR.must; /* Pflicht-Anleitung: weiter erst, wenn der Schritt fertig gezeigt ist */
-    clearTimeout(TR.gate); if(TR.must){ const i0=TR.i; TR.gate=setTimeout(()=>{ if(TR.on&&TR.i===i0) nx.disabled=false; },LS.get('tourWait',15)*1000); } /* Notausgang: hängt ein Schritt (Video lädt nicht), geht es nach 15 s trotzdem weiter */
+    clearTimeout(TR.gate); if(TR.must){ const i0=TR.i; TR.gate=setTimeout(()=>{ if(TR.on&&TR.i===i0) nx.disabled=false; },LS.get('tourWait',10)*1000); } /* Notausgang: hängt ein Schritt (Video lädt nicht), geht es nach 10 s trotzdem weiter */
     const bar=$('.tour-bar i',el); bar.style.transition='none'; bar.style.width='0';
     focus(s.f); TR.busy=true; el.classList.add('busy');
     if(TR.must) LS.set('tourAt',TR.i);
-    try{ if(TR.pre){ const f=TR.pre; TR.pre=null; await f(); } await (TR.own?(s.ro||(()=>point(s.f)))():s.run()); }catch(e){ console.error(e); }
+    TR.runP=(async()=>{ try{ if(TR.pre){ const f=TR.pre; TR.pre=null; await f(); } await (TR.own?(s.ro||(()=>point(s.f)))():s.run()); }catch(e){ console.error(e); } })(); await TR.runP; if(my!==TR.seq) return;
     TR.busy=false; el.classList.remove('busy'); if(!TR.on) return; focus(s.f); nx.classList.add('ready'); nx.disabled=false;
     if(TR.i<L.length-1) autoNext();
   }
@@ -11086,7 +11087,7 @@ async function preOvLoad(ex){ if(ex){ if(PRE_OVX) return PRE_OVX; try{ const r=a
     if(kind==='single'){ TR.own=!TR.c1; if(mode!=='single') setMode('single'); TR.kind=kind; TR.steps=TR.must?[WELCOME,...STEPS.single]:STEPS.single; TR.saved=null; TR.on=true; el.hidden=false; document.body.classList.add('touring'); card.style.left=card.style.top=''; TR.fresh=true; setTimeout(()=>{ TR.fresh=false; },700); requestAnimationFrame(()=>el.classList.add('on')); cur.style.opacity='0';
       /* Pflicht-Anleitung unterbrochen (App geschlossen): beim gemerkten Schritt weitermachen statt von vorn. Das Beispielvideo zuerst wieder öffnen und laden lassen. */
       const at=TR.must&&!TR.own?clamp(+LS.get('tourAt',0)||0,0,TR.steps.length-1):0; TR.pre=null;
-      if(at>1) TR.pre=async()=>{ const c=TR.c1; if(S.clip!==c){ S.setClip(c); renderLib(); if(typeof refreshSingleHead==='function') refreshSingleHead(); } for(let k=0;k<200&&!S.ready;k++) await sleep(100); await waitPic([S],120); S.pause(); };
+      if(at>1) TR.pre=async()=>{ const c=TR.c1; if(S.clip!==c){ S.setClip(c); renderLib(); if(typeof refreshSingleHead==='function') refreshSingleHead(); } for(let k=0;k<200&&!S.ready&&!stopped();k++) await sleep(100); await waitPic([S],120); S.pause(); };
       show(at); return; }
     if(kind==='overlay'){ TR.ex=!!P2&&!!(await preOvLoad(true)); TR.c1=TR.ex?P2[0]:demo(BO); TR.c2=TR.ex?P2[1]:demo(KR); TR.P=TR.ex?PRE_OVX:await preOvLoad();
       if(TR.ex){ const v=$('#viewCmp'), b=$('#ovNames'); TR.nm=v.classList.contains('ov-names'); v.classList.remove('ov-names'); if(b) b.classList.remove('on'); } } /* Beispielvideos: ohne Namens-Pillen (beide heissen «Beispiel»), danach wie eingestellt */
