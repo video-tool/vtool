@@ -1700,15 +1700,7 @@ body.m-cmp .lib.list .clip.row:hover .abtag{display:none}
 .lib-view button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(13,16,20,.12)}
 #sideOpen .lib-top{margin-bottom:10px}
 /* nur Dateinamen */
-.lib.list.names{gap:0!important}
 .lib.list .clip.row .ndur{display:none}
-.lib.list.names .clip.row .ndur{display:block;color:var(--muted)}
-.lib.list.names .clip.row{grid-template-columns:minmax(0,1fr) auto auto auto auto;border-radius:10px}
-.lib.list.names .clip.row .thumb{display:none}
-.lib.list.names .clip.row .mt{display:none}
-.lib.list.names .clip.row .nm{font-family:var(--font);letter-spacing:-.005em;white-space:nowrap;overflow-x:auto;overflow-y:hidden;text-overflow:clip;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);padding-right:14px!important}
-.lib.list.names .clip.row .nm::-webkit-scrollbar{display:none}
-.lib.list.names .clip.row .ndur{font-family:var(--font)!important;font-variant-numeric:tabular-nums}
 .side-hint{margin:2px 4px 10px;font-size:12px;line-height:1.45;color:var(--muted)}
 .side-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .side-tabs button svg{width:15px;height:15px;flex:none;opacity:.85}
@@ -1841,13 +1833,6 @@ html.vt-mode::view-transition-new(v-single),html.vt-mode::view-transition-new(v-
 .side-hrow{display:flex;align-items:flex-start;gap:10px}
 .side-hrow .side-hint{flex:1;min-width:0}
 .side-hrow .lib-view{margin-top:2px}
-#sideTree.names .ft-th{display:none}
-#sideTree.names .ft-row.file{padding-top:2px;padding-bottom:2px}
-#sideTree.names .ft-tx{flex-direction:row;align-items:baseline;gap:8px;overflow:hidden}
-#sideTree.names .ft-nm{flex:0 1 auto}
-#sideTree.names .ft-sub{flex:0 0 auto}
-#sideTree.names .ft-row.file::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--line2);margin:0 2px 0 4px}
-#sideTree.names .ft-row.file.on::before{background:var(--red)}
 /* Segment-Schalter: kein harter Fokusrahmen */
 .seg button:focus-visible,.lib-view button:focus-visible{outline:none!important;box-shadow:0 0 0 2px rgba(218,41,28,.28)!important}
 #viewCmp .stage.ov-fixstage.ov-rot{cursor:ew-resize}
@@ -2076,13 +2061,6 @@ body.no-hdr .gps-sel>label.ctl[for="gpsIn"]{height:40px!important;padding:0 12px
   #viewCmp .ov-acts [data-ov="cuta"],#viewCmp .ov-acts [data-ov="cutb"]{justify-content:center}
 }
 /* Namensliste: kleinere Schrift */
-.lib.list.names .clip.row{padding:3px 8px!important;gap:6px!important;min-height:0!important;margin:0!important}
-.lib.list.names .clip.row .nm{font-size:11px!important;font-weight:500!important;line-height:1.5!important}
-.lib.list.names .clip.row.on .nm{font-weight:650!important}
-.lib.list.names .clip.row .ndur{font-size:10px!important}
-.lib.list.names .clip.row .abtag span{width:16px!important;height:16px!important;font-size:9px!important;border-radius:6px!important}
-#sideTree.names .ft-sub{font-size:10px!important}
-#sideTree.names .ft-row.file{min-height:26px!important}
 #viewCmp.ov-nameset .stage:first-child{cursor:crosshair;box-shadow:0 0 0 2px rgba(255,209,102,.8)}
 .slot-flip{display:inline-grid!important;place-items:center!important;padding:0!important;line-height:0}
 .slot-flip svg{display:block;margin:0!important}
@@ -2161,12 +2139,6 @@ body.recording .rec-btn svg circle:last-child{color:#fff}
 .ft-sub i{font-style:normal}
 .ft-sub i+i:not(:empty)::before{content:" · "}
 .ft-sub i:empty+i::before{content:none}
-#sideTree.names .ft-row.file .ft-tx{display:grid!important;grid-template-columns:minmax(0,1fr) 68px 74px;align-items:baseline;column-gap:8px}
-#sideTree.names .ft-row.file .ft-sub{display:contents}
-#sideTree.names .ft-row.file .ft-sub i{font:500 11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sideTree.names .ft-row.file .ft-sub i::before{content:none!important}
-#sideTree.names .ft-row.file .ft-sub .c1{text-align:right}
-#sideTree.names .ft-row.file .ft-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbs-btn{display:none!important}
 /* Side-by-Side nur noch über die Modus-Leiste oben */
 @media (max-width:1100px){
@@ -2261,7 +2233,6 @@ body.recording .rec-btn svg circle:last-child{color:#fff}
 .ft-demo-h .ab-tags{margin-left:0;flex:none}
 .ft-demo-h .ab-tags em{width:15px;height:15px;font-size:9px;border-radius:6px}
 .ft-demo-h[aria-expanded="true"]+.demo-row{margin-top:0}
-#sideTree.names .ft-demo .ft-row.file{min-height:24px!important;padding-top:0;padding-bottom:0}
 .demo-cams{display:inline-flex;gap:3px;justify-content:flex-end;overflow:visible!important}
 .demo-cam{width:20px;height:18px;padding:0;border:1px solid var(--line2);border-radius:6px;background:none;color:var(--muted);font:600 10px var(--mono);cursor:pointer}
 .demo-cam:hover{color:var(--ink);border-color:var(--ink2)}
@@ -2287,9 +2258,7 @@ body.recording .rec-btn svg circle:last-child{color:#fff}
 .demo-cam.tb{background:var(--b);border-color:var(--b);color:#fff}
 @media (max-width:760px),(pointer:coarse){
   .ft-demo-h{min-height:40px}
-  #sideTree.names .ft-demo .ft-row.file{min-height:38px!important}
   .demo-cam{width:30px;height:30px;font-size:11px}
-  #sideTree.names .ft-row.file.demo-row .ft-tx{grid-template-columns:minmax(0,1fr) 56px 100px}
 }
 .vl-pop .vp-use:disabled,.m-menu button:disabled{opacity:.4;cursor:default;background:none}
 @media (prefers-reduced-motion:reduce){
@@ -2391,12 +2360,6 @@ body .player .dock .ctl.io-btn:not(.on){color:#ffe08a!important;background:rgba(
 #viewCmp .dz-more .rail .rail-tg,#viewCmp .dz-more .rail .rail-sep0{display:none!important}
 #viewCmp .dz-more .rail.h{background:rgba(255,255,255,.05)!important;border-radius:12px}
 #viewCmp .dz-more .rail.h button{width:30px;height:30px}
-.tools-btn{position:relative;gap:7px;padding:0 12px!important}
-.tools-btn svg{width:17px;height:17px}
-.tools-btn .tb-car{width:13px!important;height:13px!important;opacity:.6;transition:transform .25s var(--ease-out)}
-.tools-btn.on .tb-car{transform:rotate(180deg)}
-.tools-btn .tb-dot{display:none;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px #14181f}
-.tools-btn.act:not(.on) .tb-dot{display:block}
 /* Speichern-Menü */
 .save-hid{display:none!important}
 body.recording .rec-btn.save-hid{display:inline-flex!important}
@@ -2511,6 +2474,10 @@ body.side-nothumb #sideOpen .lib.list .clip.row .thumb{display:none!important}
 body #sideTree .ft-row.dir .ft-nm{font-size:11.5px!important}
 body #sideOpen .lib.list .clip.row .nm{font-size:11.5px!important}
 body.side-nothumb #ftree .ft-row.file,body.side-nothumb .ft-demo .ft-row.file{min-height:24px!important}
+/* kompakte Liste: Startzeit rechts neben dem Namen */
+body.side-nothumb #sideTree .ft-row.file .ft-tx{flex-direction:row;align-items:baseline;gap:8px}
+body.side-nothumb #sideTree .ft-row.file .ft-nm{flex:0 1 auto}
+body.side-nothumb #sideTree .ft-row.file .ft-sub{flex:0 1 auto;margin-left:auto;max-width:60%;color:var(--muted)}
 
 /* ---- Overlay-Leiste: drei Zonen (links Schritt, Mitte kurzer Hinweis, rechts Knöpfe) ---- */
 #viewCmp .ov-panel{position:relative}
@@ -2656,7 +2623,7 @@ body:not(.recording) #viewCmp.overlay [data-act="rec"]{display:none!important} /
 .ov-svmenu b{font-size:13px;font-weight:700;color:#eef2f6}
 .ov-svmenu small{font-size:11px;font-weight:500;color:rgba(255,255,255,.55)}
 .ov-svmenu svg.ic{width:19px!important;height:19px!important}
-#viewCmp.overlay #btnTools,#viewCmp.overlay #cmpMore{display:none!important}
+#viewCmp.overlay #cmpMore{display:none!important}
 /* ---- Videoliste einklappen ---- */
 .side-col-btn{display:none;flex:none;width:36px;height:36px;padding:0;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,.08));background:transparent;color:inherit;cursor:pointer;place-items:center;opacity:.75;transition:opacity .2s,background .2s}
 .side-col-btn:hover{opacity:1;background:rgba(127,127,127,.12)}
@@ -3364,9 +3331,6 @@ html body .btn-cam,html body header .btn-cam{display:none!important}
   #viewCmp .dz-c .ctl:not(.play){width:32px!important;min-width:32px!important;height:32px!important;padding:0!important}
   #viewCmp .dz-c .rate-btn{width:auto!important;min-width:32px!important;padding:0 6px!important;font-size:12px!important}
   #viewCmp .dock .ctl.play{width:40px!important;height:40px!important;min-width:40px!important}
-  #viewCmp #btnTools{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;justify-content:center;gap:0!important}
-  #viewCmp #btnTools>span,#viewCmp #btnTools .tb-car{display:none!important}
-  #viewCmp #btnTools .tb-dot{position:absolute;top:3px;right:3px}
   #viewCmp .dz-l .save-w>.ctl,#viewCmp .dz-l .save-w>button,#viewCmp .dz-l .m-more{width:32px!important;min-width:32px!important;height:32px!important;padding:0!important}
   #viewCmp .dz-l svg{width:15px!important;height:15px!important}
   .vchip{height:26px!important;min-width:0!important;border-radius:8px!important}
@@ -4058,7 +4022,7 @@ html.vt-mode::view-transition-old(tabbar){display:none}
 /* Chips in der Kopfzeile neutral: Rot bleibt der aktiven Auswahl vorbehalten */
 .player .chip.meta{background:rgba(255,255,255,.08);color:#d5d9e0}
 /* Liste: Lauf, Kamera und Datum in der normalen Schrift, etwas grösser; Monospace nur noch für Zeiten (Dauer im Vorschaubild) */
-.ft-sub,.ft-sub i,#sideTree.names .ft-row.file .ft-sub i{font-family:var(--font)!important;font-weight:500;font-size:11px!important;font-variant-numeric:tabular-nums}
+.ft-sub,.ft-sub i{font-family:var(--font)!important;font-weight:500;font-size:11px!important;font-variant-numeric:tabular-nums}
 .ft-demo-h .dh-d,.ft-demo-h .dh-n{font:500 11px var(--font);font-variant-numeric:tabular-nums}
 /* «Ein Video» am Desktop: die Videofläche hat das Seitenverhältnis des Videos und steht in der Mitte –
    statt schwarzer Balken oben und unten (bzw. links und rechts) bleibt der Hintergrund des Players sichtbar */
@@ -4121,7 +4085,6 @@ body:not(.demo-on):not(.ex-on) .empty.start .st-demo{display:none!important}
 .ft-row{min-height:24px;gap:6px;padding-top:1px;padding-bottom:1px}
 .ft-row.file{min-height:30px!important}
 .ft-nm{font-size:12px!important}
-#sideTree.names .ft-nm{font-size:11px!important}
 .ft-sub,.ft-sub i{font-size:10px!important}
 .ft-th{width:40px!important;height:23px!important;border-radius:4px!important}
 .ft-th i{font-size:8px!important;padding:0 2px!important}
@@ -5022,6 +4985,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('#ftView [data-f
 ftViewUI();
 function renderLibSoon(){ if(renderLibSoon.q) return; renderLibSoon.q=true; queueMicrotask(()=>{ renderLibSoon.q=false; renderLib(); }); } /* viele Videos auf einmal hinzufügen → nur einmal zeichnen */
 function renderLib(){
+  if(typeof noteDecks==='function') noteDecks(); /* welche Videos in den Ansichten sind, für den nächsten Start */
   const el=$('#lib'); el.innerHTML=''; $('#libCount').textContent=clips.length; if(typeof sideOpenUI==='function') sideOpenUI(); if(typeof renderDemoList==='function') setTimeout(renderDemoList,0);
   el.classList.add('list'); const NAMES=false; /* Vorschaubilder blendet body.side-nothumb aus (Einstellungen) */ el.classList.toggle('names',NAMES); $$('#libView button').forEach(b=>b.classList.toggle('on',b.dataset.lv===(NAMES?'names':'thumbs')));
   // nach Rennen/Training gruppieren (Ort · Disziplin · Datum), Reihenfolge wie geöffnet
@@ -5035,6 +4999,11 @@ function renderLib(){
      Videos aus dem Ordner stehen nur unten im Ordner (dort markiert). Keine solchen Videos: Ablage ausgeblendet (sideOpenUI) */
   const inF=typeof clipInFolder==='function'?clipInFolder():()=>false;
   const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>';
+  /* Startzeit: Zeitcode/Field-App, sonst Erstellzeit im MP4, sonst Dateidatum; gleich beschriftete Videos auseinanderhalten (Sekunden, sonst Nummer) */
+  const ct=c=>{ let v=null; try{ v=vidStart(c); }catch(e){} if(v) return v*1000; if(c.t0===undefined&&c.file&&!c.t0q&&typeof mp4Created==='function'){ c.t0q=true; mp4Created(c.file).then(t=>{ c.t0=t||c.mod||null; if(c.t0) renderLibSoon(); }); } return c.t0||null; };
+  const shown=list.filter(c=>libMatch(c)&&!(c.demo&&!exInUse(c))&&!inF(c)), ttlOf=new Map(shown.map(c=>[c,metaTitle(c)]));
+  const tsOf=c=>{ const t=ct(c); if(!t) return {ts:'',nr:''}; const sib=shown.filter(k=>ttlOf.get(k)===ttlOf.get(c)); if(sib.length<2) return {ts:hms(t,false),nr:''};
+    const ts=hms(t,true), same=sib.filter(k=>{ const u=ct(k); return u&&hms(u,true)===ts; }).length>1; return {ts,nr:same?' ('+(sib.indexOf(c)+1)+')':''}; };
   list.forEach(c=>{
     if(!libMatch(c)||(c.demo&&!exInUse(c))||inF(c)) return; // Beispiel-Läufe stehen unten, Ordner-Videos im Ordner; Beispielvideos A–D nur, solange sie geöffnet sind (sonst stünden sie nirgends)
     const g=gk(c); if(false&&!NAMES&&g!==lastG&&order.length>1){ lastG=g; if(g!=='~'){ const m=c.meta||{}, h=document.createElement('div'); h.className='lib-grp'; /* ohne Überschrift «Weitere Videos» */
@@ -5050,8 +5019,8 @@ function renderLib(){
       +(c.ex?'':'<button class="rn" title="Umbenennen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>')
       +(c.ex?'':'<button class="x" title="Aus «Ablage» nehmen – die Datei im Ordner bleibt unverändert">'+XI+'</button>');
     const mm=c.meta, grouped=false;
-    $('.nm',card).textContent=grouped?mm.athlete:metaTitle(c); card.title=dispName(c)+(c.alias?' (Datei: '+c.name+')':'');
-    $('.mt',card).textContent=c.ex?'Wird nicht gespeichert':grouped?[mm.run,mm.date].filter(Boolean).join(' · '):(c.demo?'Beispiel · ':'')+(metaLine(c)||[c.dur?fmtDur(c.dur):null,c.size?fmtMB(c.size):null].filter(Boolean).join(' · ')||'—');
+    const TS=c.ex?{ts:'',nr:''}:tsOf(c); $('.nm',card).textContent=(grouped?mm.athlete:metaTitle(c))+TS.nr; card.title=dispName(c)+(c.alias?' (Datei: '+c.name+')':'');
+    $('.mt',card).textContent=c.ex?'Wird nicht gespeichert':grouped?[mm.run,mm.date].filter(Boolean).join(' · '):(c.demo?'Beispiel · ':'')+[metaLine(c),TS.ts?'Start '+TS.ts:null].filter(Boolean).join(' · ')||'—';
     if(c.err){ card.classList.add('err'); $('.mt',card).textContent='Lässt sich hier nicht abspielen · als MP4 speichern oder Chrome nehmen'; card.title+='\n\nDieser Browser kann das Video nicht abspielen. Als MP4 (H.264) speichern oder in Chrome öffnen.'; }
     if(typeof trnLibWho==='function') trnLibWho(card,c); /* läuft eine Training-Aktivität: Athlet:in direkt in der Liste zuordnen */
     if(false&&c.markers.length){ const mk=document.createElement('span'); mk.className='mk-count'; mk.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 9-7 9-7-9z"/></svg>'+c.markers.length; $('.thumb',card).appendChild(mk); }
@@ -7224,7 +7193,7 @@ function endCard(x,ox,oy,w,h,top){ const k=h/540, ff='Geist,-apple-system,Segoe 
   row(cy+64*k,'#8B5CF6','B',nB,g==null?null:{t:(ca?'≈ ':'')+(g>0?'+':g<0?'−':'±')+Math.abs(g).toFixed(2)+' s',c:Math.abs(g)<0.005?'#c9d1db':g>0?'#ff6b5c':'#34c77b'},true);
   x.restore(); return ch; }
 function secDrawTo(x,ox,oy,w,h){ /* Export: Abschlusskarte (Namen, Rückstand im Ziel) über dem letzten Bild */ if(!ovFollowOK()) return false; const k=h/540;
-  x.save(); x.fillStyle='rgba(6,8,12,.55)'; x.fillRect(ox,oy,w,h); x.restore(); if(B.clip) endCard(x,ox,oy,w,h,oy+Math.max(16*k,(h-92*k)/2)); return true; }
+  x.save(); x.fillStyle='rgba(6,8,12,.55)'; x.fillRect(ox,oy,w,h); x.restore(); if(B.clip) lay(x,()=>endCard(x,ox,oy,w,h,oy+Math.max(16*k,(h-92*k)/2))); return true; } /* lay: saubere Textausrichtung (40_coach) */
 function layGap(L){ /* Rückstand von Lauf C (D …) gegenüber A an der Stelle von A, laufend */
   const t=ovTA(), e=t-L.t0; if(e<0||e>L.eEnd) return null; let s2=0,w=0; for(let k=-3;k<=3;k++){ const g=gapAt(e+k*0.06,L); if(g==null) continue; const ww=4-Math.abs(k); s2+=g*ww; w+=ww; } return w?{g:s2/w,src:'ca.'}:null; }
 function layGapRender(){ const on=OVGAP.on&&ovActive()&&!OV.fix&&!$('#viewCmp').classList.contains('ov-split'); const hasB=!!$('.gap-pill.on:not(.lay)',A.stage);
@@ -7973,8 +7942,8 @@ function recDrawDeck(x,d,ox,oy,W,H){ const st=d.stage, sw=st.clientWidth, sh=st.
   x.restore();
   const g=$('canvas.gpsov',st); if(g&&!g.hidden&&g.width) x.drawImage(g,dx,dy,sw*k,sh*k);
   if(d.ready){ const vx=dx+(z.x+R.x*z.s)*k, vy=dy+(z.y+R.y*z.s)*k, vw=R.w*z.s*k, vh=R.h*z.s*k;
-    if(mode==='cmp'&&d===A&&$('#viewCmp').classList.contains('overlay')&&typeof tagsDrawTo==='function') tagsDrawTo(x,vx,vy,vw,vh);
-    if(mode==='cmp'&&typeof timDrawTo==='function'){ timDrawTo(x,d,vx,vy,vw,vh); gateDrawTo(x,d,vx,vy,vw,vh); } } }
+    if(mode==='cmp'&&d===A&&$('#viewCmp').classList.contains('overlay')&&typeof tagsDrawTo==='function') lay(x,()=>tagsDrawTo(x,vx,vy,vw,vh));
+    if(mode==='cmp'&&typeof timDrawTo==='function'){ lay(x,()=>timDrawTo(x,d,vx,vy,vw,vh)); lay(x,()=>gateDrawTo(x,d,vx,vy,vw,vh)); } } }
 async function recStart(){
   const ds=recDecks(); if(ds.some(d=>!d.ready)){ toast(mode==='cmp'?'Zuerst Video A und B wählen.':'Zuerst ein Video öffnen.'); return; }
   if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){ toast('Aufnahme wird in diesem Browser nicht unterstützt.',3500); return; }
@@ -9015,7 +8984,16 @@ const PENDING=[];
 let LAST_GONE=[];
 function noteOpen(cs){ if(FSA) return; const L=LS.get('lastOpen',[]); cs.forEach(c=>{ if(c&&!c.demo&&!c.field&&!c.cloud&&!L.some(x=>x.n===c.name&&x.s===c.size)) L.push({n:c.name,s:c.size}); }); LS.set('lastOpen',L.slice(-30)); }
 function noteClose(c){ if(FSA||!c) return; LS.set('lastOpen',LS.get('lastOpen',[]).filter(x=>!(x.n===c.name&&x.s===c.size))); }
-async function restoreSession(){
+/* Export/Aufnahme: jede Ebene beginnt mit sauberer Text-, Schatten- und Strich-Einstellung (sonst erbte z. B. die Zeit-Pille die Ausrichtung der Ebene davor) */
+function lay(x,fn){ x.save(); x.textAlign='left'; x.textBaseline='alphabetic'; x.shadowColor='transparent'; x.shadowBlur=0; x.shadowOffsetX=0; x.shadowOffsetY=0; if(x.setLineDash) x.setLineDash([]); try{ fn(); } finally{ x.restore(); } }
+/* Start: zuletzt benutzte eigene Videos wieder in «Ein Video», A und B (LS lastDecks, Schlüssel wie die gemerkten Dateien) */
+let RS_DONE=false;
+function noteDecks(){ if(!RS_DONE||!FSA) return; const k=d=>d.clip&&!d.clip.demo?clipKey(d.clip):null; const v={s:k(S),a:k(A),b:k(B)}; if(v.s||v.a||v.b) LS.set('lastDecks',v); }
+/* Eigene Videos da (geöffnet oder verbundener Ordner): Beispielvideos nicht mehr in den Ansichten */
+function exYield(){ if(typeof TR!=='undefined'&&TR.on) return; if(!(clips.some(c=>!c.demo)||(typeof FT!=='undefined'&&FT.roots.some(r=>r.ok)))) return;
+  let ch=false; [S,A,B].forEach(d=>{ if(d.clip&&d.clip.ex){ d.setClip(null); ch=true; } }); if(ch){ syncSelects(); refreshSingleHead(); renderLib(); } }
+async function restoreSession(){ try{ await restoreSession0(); } finally{ RS_DONE=true; exYield(); } }
+async function restoreSession0(){
   if(!FSA){ LAST_GONE=LS.get('lastOpen',[]).filter(x=>!clips.some(c=>c.name===x.n&&c.size===x.s)); LS.set('lastOpen',[]); restoreUI(); return; }
   const all=await idbAll(); if(!all.length) return;
   all.sort((a,b)=>(b[1].at||0)-(a[1].at||0));
@@ -9023,7 +9001,8 @@ async function restoreSession(){
   for(const [k,v] of all){ if(k.startsWith('root:')) continue; if(clips.some(c=>clipKey(c)===k)) continue; let p='prompt'; try{ p=await v.h.queryPermission({mode:'read'}); }catch(e){}
     if(p==='granted'){ try{ const f=await v.h.getFile(); const c=addClip({name:f.name,size:f.size,mod:f.lastModified,url:URL.createObjectURL(f),file:f}); c.handle=v.h; ok.push(c); }catch(e){ idbDel(k); gone.push(v.name||k); } }
     else PENDING.push([k,v]); }
-  if(ok.length){ if(!S.clip||S.clip.demo){ S.setClip(ok[0]); refreshSingleHead(); } renderLib(); syncSelects(); gpsSelects(); toast(ok.length===1?'Video der letzten Sitzung geöffnet':ok.length+' Videos der letzten Sitzung geöffnet'); }
+  if(ok.length){ const L=LS.get('lastDecks',{}), put=(d,k)=>{ const c=k&&clips.find(x=>!x.demo&&clipKey(x)===k); if(c&&(!d.clip||d.clip.demo)) d.setClip(c); }; put(S,L.s); put(A,L.a); put(B,L.b); if(A.clip&&B.clip&&!A.clip.demo&&!B.clip.demo) unlink();
+    if(!S.clip||S.clip.demo){ S.setClip(ok[0]); refreshSingleHead(); } renderLib(); syncSelects(); gpsSelects(); toast(ok.length===1?'Video der letzten Sitzung geöffnet':ok.length+' Videos der letzten Sitzung geöffnet'); }
   goneToast(gone);
   restoreUI();
 }
@@ -9232,9 +9211,9 @@ function exportFrame(){
   const E=EXP; if(!E.live||!E.started) return; E.lastCb=performance.now(); const {x,W,H,bar,ws,gap,opt,ds,D}=E;
   x.fillStyle='#0d1116'; x.fillRect(0,0,W,H+bar);
   let ox=0;
-  (E.ovl?[A]:ds).forEach((d,i)=>{ const w=ws[i]; drawVid(x,d,ox,0,w,H); if(E.ovl){ ovDrawB(x,ox,0,w,H); ovTrailDraw(x,ox,0,w,H); if(ovFollowOK()) ovStabRegion(x,ox,0,w,H); ovGapDraw(x,ox,0,w,H); if(opt.legend) legendDrawTo(x,ox,0,w,H); if(opt.gps&&!$('#expGps').hidden) drawOvGps({x,R:{x:ox,y:0,w,h:H}}); } else if(mode==='cmp'){ timDrawTo(x,d,ox,0,w,H); gateDrawTo(x,d,ox,0,w,H); } const R=d.rect();
-    const AL=annList(d); if(opt.ann&&AL.length) drawAnns(x,{x:ox,y:0,w,h:H},AL,w/Math.max(1,R.w));
-    if(mode==='gps'&&opt.gps) drawGpsOverlay({x,R:{x:ox,y:0,w,h:H}});
+  (E.ovl?[A]:ds).forEach((d,i)=>{ const w=ws[i]; drawVid(x,d,ox,0,w,H); if(E.ovl){ lay(x,()=>ovDrawB(x,ox,0,w,H)); lay(x,()=>ovTrailDraw(x,ox,0,w,H)); if(ovFollowOK()) lay(x,()=>ovStabRegion(x,ox,0,w,H)); lay(x,()=>ovGapDraw(x,ox,0,w,H)); if(opt.legend) lay(x,()=>legendDrawTo(x,ox,0,w,H)); if(opt.gps&&!$('#expGps').hidden) lay(x,()=>drawOvGps({x,R:{x:ox,y:0,w,h:H}})); } else if(mode==='cmp'){ lay(x,()=>timDrawTo(x,d,ox,0,w,H)); lay(x,()=>gateDrawTo(x,d,ox,0,w,H)); } const R=d.rect();
+    const AL=annList(d); if(opt.ann&&AL.length) lay(x,()=>drawAnns(x,{x:ox,y:0,w,h:H},AL,w/Math.max(1,R.w)));
+    if(mode==='gps'&&opt.gps) lay(x,()=>drawGpsOverlay({x,R:{x:ox,y:0,w,h:H}}));
     if(ds.length>1&&!E.ovl){ const k=H/540; x.fillStyle=i?'#8B5CF6':'#FFC21A'; x.beginPath(); (x.roundRect?x.roundRect(ox+14*k,14*k,30*k,30*k,7*k):x.rect(ox+14*k,14*k,30*k,30*k)); x.fill(); x.fillStyle=i?'#fff':'#1d1600'; x.font=`800 ${17*k}px Geist,-apple-system,Segoe UI,Arial,sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(i?'B':'A',ox+29*k,30*k); }
     ox+=w+gap; });
   const k=H/540, ff='Geist,-apple-system,Segoe UI,Roboto,Arial,sans-serif';
@@ -9357,7 +9336,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206003252'.startsWith('%%')?'dev':'20261206003252',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206005559'.startsWith('%%')?'dev':'20261206005559',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10170,9 +10149,9 @@ async function ftRestore(){
   if(!DIR_OK){ ftRender(); return; }
   const all=await idbAll();
   for(const [k,v] of all){ if(!k.startsWith('root:')||!v||!v.h) continue; const r=ftNode(v.h,null); r.root=true; r.key=k; r.open=true; r.ok=await ftPerm(v.h,false); FT.roots.push(r); if(r.ok){ try{ await ftLoad(r); }catch(e){ r.ok=false; } } }
-  ftRender();
+  ftRender(); if(typeof exYield==='function') exYield();
 }
-async function ftUnlock(r){ if(await ftPerm(r.h,true)){ r.ok=true; await ftLoad(r); ftRender(); } }
+async function ftUnlock(r){ if(await ftPerm(r.h,true)){ r.ok=true; await ftLoad(r); ftRender(); if(typeof exYield==='function') exYield(); } }
 function ftRemoveRoot(r){ FT.roots=FT.roots.filter(x=>x!==r); if(r.key) idbDel(r.key); ftRender(); toast('Ordner «'+r.name+'» getrennt (Dateien bleiben unverändert).'); }
 function ftFind(pred,nodes=FT.roots){ for(const n of nodes){ if(pred(n)) return n; if(n.children){ const r=ftFind(pred,n.children); if(r) return r; } } return null; }
 
@@ -10228,6 +10207,26 @@ async function ftPump(){
 /* ---------- Darstellung ---------- */
 function ftMatch(n){ if(!FT.q) return true; if(n.kind==='directory') return ftHasMatch(n); const m=n.meta||{}; return [n.name,m.athlete,m.place,m.date,m.disc,m.run].filter(Boolean).join(' ').toLowerCase().includes(FT.q); }
 function ftHasMatch(n){ if(!n.children) return false; return n.children.some(k=>k.kind==='directory'?ftHasMatch(k):ftMatch(k)); }
+/* ---------- Startzeit eines Videos (Liste links): Zeitcode im Dateinamen, sonst Erstellzeit im MP4 (mvhd), sonst Dateidatum ---------- */
+async function mp4Created(f){ try{ let o=0;
+  for(let i=0;i<60&&o+8<=f.size;i++){ const h=new DataView(await f.slice(o,o+16).arrayBuffer()); if(h.byteLength<8) return null; let sz=h.getUint32(0); const ty=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+    if(sz===1&&h.byteLength>=16) sz=Number(h.getBigUint64(8)); else if(sz===0) sz=f.size-o; if(sz<8) return null;
+    if(ty==='moov'){ const d=new DataView(await f.slice(o,o+Math.min(sz,65536)).arrayBuffer()); let p=8;
+      while(p+24<=d.byteLength){ const s=d.getUint32(p), t=String.fromCharCode(d.getUint8(p+4),d.getUint8(p+5),d.getUint8(p+6),d.getUint8(p+7));
+        if(t==='mvhd'){ const sec=d.getUint8(p+8)===1?Number(d.getBigUint64(p+12)):d.getUint32(p+12), ms=(sec-2082844800)*1000; return ms>Date.UTC(2005,0,1)&&ms<Date.now()+864e5?ms:null; } /* Sekunden seit 1904 */
+        if(s<8) break; p+=s; } return null; }
+    o+=sz; } }catch(e){} return null; }
+function ftT0(n){ if(n.t0!==undefined||n.t0q||!n.h||!n.h.getFile) return; n.t0q=true; (FT.t0q||(FT.t0q=[])).push(n); ftT0Pump(); }
+async function ftT0Pump(){ if(FT.t0busy) return; FT.t0busy=true; let any=false;
+  try{ while(FT.t0q&&FT.t0q.length){ const n=FT.t0q.shift(); let t=null; try{ t=await mp4Created(await n.h.getFile()); }catch(e){} n.t0=t||n.mod||null; if(n.t0) any=true; } }finally{ FT.t0busy=false; }
+  if(any){ clearTimeout(FT.t0r); FT.t0r=setTimeout(ftRender,150); } }
+function hms(ms,sec){ const d=new Date(ms); return [d.getHours(),d.getMinutes()].concat(sec?[d.getSeconds()]:[]).map(x=>String(x).padStart(2,'0')).join(':'); }
+function ftTime(n,sec){ const m=n.meta; if(m&&m.time) return sec?m.time:m.time.slice(0,5); return n.t0?hms(n.t0,sec):''; }
+function ftTitle(n){ const m=VID_RE.test(n.name)?n.meta:null, todo=m&&!m.ok&&!m.athlete&&n.parent&&n.parent.fm;
+  return todo?'Athlet:in fehlt':m&&m.ok?(FT.grp==='ath'&&!FT.q&&m.place?m.place:m.athlete+(m.place&&FT.grp==='dir'?' · '+m.place:'')):n.name.replace(/\.[^.]+$/,''); }
+/* Gleich beschriftete Videos im selben Ordner: Startzeit mit Sekunden, sonst fortlaufende Nummer */
+function ftDup(n,ttl){ const sib=(n.parent&&n.parent.children||[]).filter(k=>k.kind==='file'&&ftTitle(k)===ttl); if(sib.length<2) return {ts:ftTime(n,false),nr:''};
+  const ts=ftTime(n,true), same=!ts||sib.filter(k=>ftTime(k,true)===ts).length>1; return {ts,nr:same?' ('+(sib.indexOf(n)+1)+')':''}; }
 function ftRender(){
   const el=$('#ftree'); if(!el) return; el.innerHTML='';
   $('#ftEmpty').hidden=!!FT.roots.length||!(DIR_OK||DIR_RO); $('#ftNote').hidden=DIR_OK||DIR_RO||matchMedia('(pointer:coarse)').matches; /* Handy: der Hinweis zum Ordnerzugriff am Computer hilft dort nicht */ $('#ftRo').hidden=!FT.roots.some(r=>r.ro); $('#ftTools').hidden=false; $('#ftTools').classList.toggle('noroot',!FT.roots.length); $('#sideTree').classList.toggle('has-roots',!!FT.roots.length);
@@ -10247,7 +10246,8 @@ function ftRender(){
       r.innerHTML=(isV?`<span class="ft-th${th?' has':''}" data-tid="${n.id}" style="${th?`background-image:url(${th})`:''}"><i>${n.dur?fmtDur(n.dur):''}</i></span>`:`<span class="ft-ic gps">${ICN.gps}</span>`)
         +`<span class="ft-tx"><span class="ft-nm"></span><span class="ft-sub"></span></span>`
         +`<span class="ft-acts">${mode==='cmp'&&isV?'<button data-a="a" class="ab-a" title="Als Video A">A</button><button data-a="b" class="ab-b" title="Als Video B">B</button>':''}${n.ro?'':`<button data-a="ren" title="Umbenennen">${ICN.pen}</button><button data-a="label" title="Beschriften nach Schema (Athlet, Ort, Datum …)">${ICN.tag}</button><button data-a="move" title="Verschieben">${ICN.move}</button>`}</span>`;
-      $('.ft-nm',r).textContent=ttl; if(todo){ r.classList.add('todo'); subCols($('.ft-sub',r),[m.nr?'Nr. '+String(m.nr).padStart(2,'0'):null,m.date]); } else if(m&&m.ok) subCols($('.ft-sub',r),[m.run,m.date]); else $('.ft-sub',r).textContent=sub; r.title=n.name+(n.size?' · '+fmtMB(n.size):'');
+      if(isV) ftT0(n); const dp=isV?ftDup(n,ftTitle(n)):{ts:'',nr:''}; /* Startzeit rechts; gleich beschriftete Videos auseinanderhalten */
+      $('.ft-nm',r).textContent=ttl+dp.nr; if(todo){ r.classList.add('todo'); subCols($('.ft-sub',r),[m.nr?'Nr. '+String(m.nr).padStart(2,'0'):null,m.date,dp.ts]); } else if(m&&m.ok) subCols($('.ft-sub',r),[m.run,m.date,dp.ts]); else subCols($('.ft-sub',r),[sub,dp.ts]); r.title=n.name+(n.size?' · '+fmtMB(n.size):'')+(dp.ts?' · Start '+dp.ts:'');
       if(isV&&!th) ftThumb(n);
     }
     el.appendChild(r);
@@ -10719,7 +10719,7 @@ function exAdd(){ if(!EX_OK) return []; if(exClips().length) return exClips();
   const L=EX_CLIPS.map(([n,u,sz,me],i)=>{ const c=addClip({name:n,size:sz,url:u,demo:true,pre:me&&me.d?me:null}); c.ex=true; c.exi=i; return c; });
   L.slice().reverse().forEach(c=>{ const i=clips.indexOf(c); if(i>0){ clips.splice(i,1); clips.unshift(c); } });
   if(!S.clip) S.setClip(L[0]);
-  if(!A.clip&&!B.clip&&L[1]){ const q=L[3]?2:0; A.setClip(L[q]); B.setClip(L[q+1]); } /* Vergleich: das Querformat-Paar C/D, wenn vorhanden */
+  if(!A.clip&&!B.clip&&L[1]&&!clips.some(c=>!c.demo)&&!FT.roots.some(r=>r.ok)){ /* eigene Videos da: keine Beispiele in A/B */ const q=L[3]?2:0; A.setClip(L[q]); B.setClip(L[q+1]); } /* Vergleich: das Querformat-Paar C/D, wenn vorhanden */
   syncSelects(); renderLib(); if(typeof refreshSingleHead==='function') refreshSingleHead(); return L; }
 window.exShow=()=>{ LS.set('exOff',false); return exAdd(); };
 window.exHide=()=>{ exClips().forEach(c=>removeClip(c,true)); LS.set('exOff',true); toast('Beispielvideos ausgeblendet. Mit «Beispiel öffnen» holst du sie zurück.',4500); };
@@ -10855,7 +10855,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206003252'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206005559'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
