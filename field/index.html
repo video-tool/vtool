@@ -791,8 +791,8 @@ de.classList.add('vgate');
   var lv=lp.querySelector('.lap-vid'); if(lv&&!rm){ var lvGo=function(){ lv.src=lv.getAttribute('data-src'); if(window.IntersectionObserver) new IntersectionObserver(function(es){ if(es[0].isIntersecting){ var pr=lv.play(); if(pr&&pr.catch) pr.catch(function(){}); } else lv.pause(); },{root:g}).observe(lv); else lv.play(); };
     if(document.readyState==='complete') setTimeout(lvGo,300); else window.addEventListener('load',function(){ setTimeout(lvGo,300); }); }
   if(!rm&&window.IntersectionObserver){ var rv=lp.querySelectorAll('.lsec>.eyebrow,.lsec>h2,.lsec>.sd,.lpf .f,.priv,.tools>div,.inst-k,.inst>small,.tut,.cta-band>*');
-    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px -8% 0px'});
-    [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*70+'ms'; el.classList.add('rv'); io.observe(el); }); }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px 35% 0px'}); /* schon vor dem Sichtbereich einblenden */
+    [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*35+'ms'; el.classList.add('rv'); io.observe(el); }); }
   var dm=false; try{ dm=!!sessionStorage.getItem('vlab:devmsg')||!!JSON.parse(localStorage.getItem('vlab:lastEmail')||'""'); }catch(x){}
   if(dm||/[?&]login\b/.test(location.search)) on();
 })();

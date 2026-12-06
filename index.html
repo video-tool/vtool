@@ -341,7 +341,7 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 @media (max-width:760px){#lp .lp-zoom{padding:64px 12px 84px}#lp .lp-zoom .zp,#lp .lp-zoom .zn{top:auto;bottom:max(18px,env(safe-area-inset-bottom));margin-top:0;width:46px;height:46px}#lp .lp-zoom figcaption{white-space:normal}}
 @keyframes lpFade{from{opacity:0}}
 /* sanftes Einblenden beim Scrollen (nur mit Skript, nicht bei «Bewegung reduzieren») */
-#lp .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+#lp .rv{opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1)} /* kürzer und früher (6. Dez. 2026): beim Scrollen blieb sonst zeitweise ein leerer Bildschirm */
 #lp .rv.in{opacity:1;transform:none}
 /* Kopfzeile: Sprunglinks, beim Scrollen schmaler mit Schatten */
 #lp .lp-bar{transition:padding .2s ease,box-shadow .2s ease}
@@ -463,7 +463,7 @@ html.vgate #gate.has-lp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrol
 <meta property="og:title" content="Swiss-Ski Video-Lab">
 <meta property="og:description" content="Sehen, was zählt. Videoanalyse wie im Weltcup, für jedes Training: Zeitlupe, Bild für Bild, Side-by-Side und Overlay im Browser. Die Videos bleiben auf dem Gerät.">
 <meta property="og:url" content="https://my.videolab.swiss-ski.ch/">
-<meta property="og:image" content="https://my.videolab.swiss-ski.ch/a/lp_sbs.jpg?v=f0f1b4725d">
+<meta property="og:image" content="https://my.videolab.swiss-ski.ch/a/lp_sbs.jpg?v=35b5dc041a">
 <meta property="og:image:width" content="1400">
 <meta property="og:image:height" content="836">
 <meta name="twitter:card" content="summary_large_image">
@@ -3158,6 +3158,9 @@ body .player .dock .ctl.io-btn.hold-btn.on,body .player .dock .ctl.io-btn.hold-b
 .coach button:hover{background:rgba(255,255,255,.28)!important}
 .hold-pop .hp-t small+small{font-weight:700;opacity:1}
 .hold-pop .hp-t small+small::first-letter{text-transform:uppercase}
+/* «BETA» überall türkis wie auf der Startseite (Entscheid 6. Dez. 2026) */
+.dev-tag,:root[data-theme="dark"] .dev-tag,.mode-slot .dev-tag{background:#39C3D4!important;color:#14181f!important}
+.brand-beta{border:none!important;background:#39C3D4;color:#14181f;opacity:1!important;padding:1px 5px!important;border-radius:3px!important;font-weight:700}
 
 /* ---- Handy: feste Leisten oben und unten, nichts scrollt dahinter · Bedienung in zwei Zeilen ---- */
 @media (max-width:600px){
@@ -4281,8 +4284,8 @@ body.recording .rail button.rail-rec{background:var(--red-l)!important;color:#ff
       <p class="have"><span class="de">Noch kein Zugang? Schreib dich ein, du erhältst einen Code per Mail.</span><span class="fr">Pas encore d’accès ? Inscris-toi, tu recevras un code par e-mail.</span><span class="en">No access yet? Sign up and get a code by e-mail.</span></p>
     </div>
     <figure class="dev">
-      <div class="lap"><div class="lap-scr"><video class="lap-vid" data-cap="Side-by-Side" muted playsinline loop preload="none" poster="a/lp_sbs.webp?v=9e0b3b01b6" data-src="a/lp_sbs.mp4?v=a83cd79deb" aria-label="Video-Lab am Laptop: Side-by-Side"></video></div><div class="lap-base"></div></div>
-      <div class="ph"><div class="ph-scr"><img data-cap="Video-Lab" src="a/lp_phone.webp?v=e0264a2283" srcset="a/lp_phone-s.webp?v=bdc168ca13 390w, a/lp_phone.webp?v=e0264a2283 780w" sizes="(max-width:980px) 24vw, 160px" alt="Video-Lab am Handy"></div></div>
+      <div class="lap"><div class="lap-scr"><video class="lap-vid" data-cap="Side-by-Side" muted playsinline loop preload="none" poster="a/lp_sbs.webp?v=50c251a083" data-src="a/lp_sbs.mp4?v=59eb17a7ce" aria-label="Video-Lab am Laptop: Side-by-Side"></video></div><div class="lap-base"></div></div>
+      <div class="ph"><div class="ph-scr"><img data-cap="Video-Lab" src="a/lp_phone.webp?v=c7ec0716d0" srcset="a/lp_phone-s.webp?v=44b5b0be03 390w, a/lp_phone.webp?v=c7ec0716d0 780w" sizes="(max-width:980px) 24vw, 160px" alt="Video-Lab am Handy"></div></div>
     </figure>
   </div>
 
@@ -4291,9 +4294,9 @@ body.recording .rail button.rail-rec{background:var(--red-l)!important;color:#ff
     <h2><span class="de">Alles für die Analyse im Training</span><span class="fr">Tout pour l’analyse à l’entraînement</span><span class="en">Everything for analysis in training</span></h2>
     <p class="sd"><span class="de">Vom einzelnen Lauf bis zum Vergleich mit der Referenz, am Laptop und am Handy.</span><span class="fr">De la descente seule à la comparaison avec la référence, sur ordinateur et sur téléphone.</span><span class="en">From a single run to the comparison with a reference, on laptop and phone.</span></p>
     <div class="lpf">
-      <div class="f"><img loading="lazy" decoding="async" src="a/lp_single.webp?v=3b815c1baa" srcset="a/lp_single-s.webp?v=f62784db3d 800w, a/lp_single.webp?v=3b815c1baa 1400w" sizes="(max-width:760px) 92vw, 560px" alt="Ein Video"><div class="tx"><b><i>01</i><span class="de">Ein Video</span><span class="fr">Une vidéo</span><span class="en">One video</span></b><span><span class="de">Zeitlupe bis 0.1×, Bild für Bild, Start und Ende setzen, Standbild im Clip. Die Basis für jede Besprechung.</span><span class="fr">Ralenti jusqu’à 0.1×, image par image, début et fin, arrêt sur image dans le clip. La base de chaque débriefing.</span><span class="en">Slow motion down to 0.1×, frame by frame, set start and end, freeze frame in the clip. The basis for every debrief.</span></span></div></div>
-      <div class="f"><img loading="lazy" decoding="async" src="a/lp_sbs.webp?v=9e0b3b01b6" srcset="a/lp_sbs-s.webp?v=16ce138d1a 800w, a/lp_sbs.webp?v=9e0b3b01b6 1200w" sizes="(max-width:980px) 92vw, 600px" alt="Side-by-Side"><div class="tx"><b><i>02</i>Side-by-Side</b><span><span class="de">Zwei Läufe synchron mit gemeinsamer Zeitleiste. Schloss zum Einzelsteuern, Stoppuhr mit Messpunkten.</span><span class="fr">Deux descentes synchronisées sur une même ligne de temps. Verrou pour piloter séparément, chronomètre avec points de mesure.</span><span class="en">Two runs in sync on a shared timeline. Lock to control each one separately, stopwatch with split points.</span></span></div></div>
-      <div class="f"><img loading="lazy" decoding="async" src="a/lp_overlay.webp?v=918a98d71f" srcset="a/lp_overlay-s.webp?v=6713fa71bb 800w, a/lp_overlay.webp?v=918a98d71f 1400w" sizes="(max-width:760px) 92vw, 560px" alt="Overlay"><div class="tx"><b><i>03</i>Overlay</b><span><span class="de">Zwei Läufe in einem Bild, automatisch ausgerichtet.</span><span class="fr">Deux descentes dans une seule image, alignées automatiquement.</span><span class="en">Two runs in one picture, aligned automatically.</span></span></div></div>
+      <div class="f"><img loading="lazy" decoding="async" src="a/lp_single.webp?v=79cd7b9459" srcset="a/lp_single-s.webp?v=803dd7eb2c 800w, a/lp_single.webp?v=79cd7b9459 1400w" sizes="(max-width:760px) 92vw, 560px" alt="Ein Video"><div class="tx"><b><i>01</i><span class="de">Ein Video</span><span class="fr">Une vidéo</span><span class="en">One video</span></b><span><span class="de">Zeitlupe bis 0.1×, Bild für Bild, Start und Ende setzen, Standbild im Clip. Die Basis für jede Besprechung.</span><span class="fr">Ralenti jusqu’à 0.1×, image par image, début et fin, arrêt sur image dans le clip. La base de chaque débriefing.</span><span class="en">Slow motion down to 0.1×, frame by frame, set start and end, freeze frame in the clip. The basis for every debrief.</span></span></div></div>
+      <div class="f"><img loading="lazy" decoding="async" src="a/lp_sbs.webp?v=50c251a083" srcset="a/lp_sbs-s.webp?v=038aa76621 800w, a/lp_sbs.webp?v=50c251a083 1200w" sizes="(max-width:980px) 92vw, 600px" alt="Side-by-Side"><div class="tx"><b><i>02</i>Side-by-Side</b><span><span class="de">Zwei Läufe synchron mit gemeinsamer Zeitleiste. Schloss zum Einzelsteuern, Stoppuhr mit Messpunkten.</span><span class="fr">Deux descentes synchronisées sur une même ligne de temps. Verrou pour piloter séparément, chronomètre avec points de mesure.</span><span class="en">Two runs in sync on a shared timeline. Lock to control each one separately, stopwatch with split points.</span></span></div></div>
+      <div class="f"><img loading="lazy" decoding="async" src="a/lp_overlay.webp?v=507b845e3a" srcset="a/lp_overlay-s.webp?v=4c8f3690a4 800w, a/lp_overlay.webp?v=507b845e3a 1400w" sizes="(max-width:760px) 92vw, 560px" alt="Overlay"><div class="tx"><b><i>03</i>Overlay</b><span><span class="de">Zwei Läufe in einem Bild, automatisch ausgerichtet.</span><span class="fr">Deux descentes dans une seule image, alignées automatiquement.</span><span class="en">Two runs in one picture, aligned automatically.</span></span></div></div>
       <div class="f"><img loading="lazy" decoding="async" src="a/lp_share.webp?v=29dc160325" srcset="a/lp_share-s.webp?v=4beb418995 800w, a/lp_share.webp?v=29dc160325 1600w" sizes="(max-width:760px) 92vw, 560px" alt="Trainingsaktivität: Link teilen, Videos ohne Login ansehen"><div class="tx"><b><i>04</i><span class="de">Trainingsaktivität live teilen</span><span class="fr">Partager l’entraînement en direct</span><span class="en">Share training live</span></b><span><span class="de">Videos im Training filmen und sofort per Link teilen, auch mit Personen ohne Login. Nach 24 Stunden automatisch gelöscht.</span><span class="fr">Filmer à l’entraînement et partager aussitôt par lien, aussi avec des personnes sans login. Suppression automatique après 24 heures.</span><span class="en">Film in training and share instantly via link, also with people who have no login. Deleted automatically after 24 hours.</span></span></div></div>
     </div>
     <div class="priv">
@@ -4335,7 +4338,7 @@ body.recording .rail button.rail-rec{background:var(--red-l)!important;color:#ff
     </div>
     <div class="tut">
       <div class="tut-tx"><p class="eyebrow"><span class="de">Eingebaute Hilfe</span><span class="fr">Aide intégrée</span><span class="en">Built-in help</span></p><b><span class="de">Tutorials auf jeder Seite, jederzeit abrufbar.</span><span class="fr">Des tutoriels sur chaque page, disponibles à tout moment.</span><span class="en">Tutorials on every page, available at any time.</span></b><span><span class="de">Kurze geführte Touren zeigen Schritt für Schritt, was wo liegt: Ein Video, Side-by-Side, Overlay, Training-Aktivität. Jede Tour lässt sich pausieren und später wieder starten.</span><span class="fr">De courtes visites guidées montrent pas à pas où se trouve quoi : une vidéo, Side-by-Side, Overlay, activité d’entraînement. Chaque visite peut être mise en pause et relancée plus tard.</span><span class="en">Short guided tours show step by step where everything is: one video, side-by-side, overlay, training activity. Each tour can be paused and restarted later.</span></span></div>
-      <div class="tut-dev"><div class="lap-scr"><img loading="lazy" decoding="async" src="a/lp_tour.webp?v=ed2e16803c" srcset="a/lp_tour-s.webp?v=cd9d325d4f 800w, a/lp_tour.webp?v=ed2e16803c 1394w" sizes="(max-width:980px) 92vw, 640px" alt="Tutorial in Video-Lab"></div><div class="lap-base"></div></div>
+      <div class="tut-dev"><div class="lap-scr"><img loading="lazy" decoding="async" src="a/lp_tour.webp?v=26a5a6a691" srcset="a/lp_tour-s.webp?v=b037b06a5b 800w, a/lp_tour.webp?v=26a5a6a691 1394w" sizes="(max-width:980px) 92vw, 640px" alt="Tutorial in Video-Lab"></div><div class="lap-base"></div></div>
     </div>
   </div>
 
@@ -4531,8 +4534,8 @@ de.classList.add('vgate');
   var lv=lp.querySelector('.lap-vid'); if(lv&&!rm){ var lvGo=function(){ lv.src=lv.getAttribute('data-src'); if(window.IntersectionObserver) new IntersectionObserver(function(es){ if(es[0].isIntersecting){ var pr=lv.play(); if(pr&&pr.catch) pr.catch(function(){}); } else lv.pause(); },{root:g}).observe(lv); else lv.play(); };
     if(document.readyState==='complete') setTimeout(lvGo,300); else window.addEventListener('load',function(){ setTimeout(lvGo,300); }); }
   if(!rm&&window.IntersectionObserver){ var rv=lp.querySelectorAll('.lsec>.eyebrow,.lsec>h2,.lsec>.sd,.lpf .f,.priv,.tools>div,.inst-k,.inst>small,.tut,.cta-band>*');
-    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px -8% 0px'});
-    [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*70+'ms'; el.classList.add('rv'); io.observe(el); }); }
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{root:g,rootMargin:'0px 0px 35% 0px'}); /* schon vor dem Sichtbereich einblenden */
+    [].forEach.call(rv,function(el){ var sib=el.parentNode?[].indexOf.call(el.parentNode.children,el):0; el.style.transitionDelay=Math.min(sib,4)*35+'ms'; el.classList.add('rv'); io.observe(el); }); }
   var dm=false; try{ dm=!!sessionStorage.getItem('vlab:devmsg')||!!JSON.parse(localStorage.getItem('vlab:lastEmail')||'""'); }catch(x){}
   if(dm||/[?&]login\b/.test(location.search)) on();
 })();
@@ -6025,7 +6028,7 @@ function setMode(m){
   if(m==='gps'){ gpsSelects(); if(typeof invAuto==='function') setTimeout(invAuto,0); } GPS.dirty=true;
   setRateUI(); renderLib(); syncSelects(); updSync(); splitsUI(); fxUI(); if(typeof ftRender==='function') ftRender();
   decks.forEach(d=>{ d.dirty=true; d.annDirty=true; }); LS.set('mode',m); if(window.placeChrome) placeChrome(); setTimeout(()=>window.pfsFit&&pfsFit(),80);
-  try{ history.replaceState(null,'',m==='cmp'?'#vergleich':m==='gps'?'#gps':'#einzel'); }catch(e){}
+  try{ if(!document.documentElement.classList.contains('vgate')) history.replaceState(null,'',m==='cmp'?'#vergleich':m==='gps'?'#gps':'#einzel'); }catch(e){} /* auf der Startseite (nicht angemeldet) bleibt die Adresse ohne Anker */
   if(m==='cmp'&&typeof cmpAutoLink==='function') cmpAutoLink(); /* gleich verbinden (sonst erst beim nächsten Takt: kurz zwei Zeitleisten) */
 }
 // Seitenwechsel: weicher Übergang in Richtung des Tabs (View Transitions, sonst Einblenden)
@@ -9515,7 +9518,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206135115'.startsWith('%%')?'dev':'20261206135115',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206142050'.startsWith('%%')?'dev':'20261206142050',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11036,7 +11039,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206135115'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206142050'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
