@@ -17,6 +17,7 @@ var RXL={fr:[
  [/^Fähnchen gesetzt \((\d+)\)\. Weitere Stellen abgleichen oder «Neu rechnen»\.$/,'Fanion posé ($1). Ajuster d\'autres endroits ou «Recalculer».'],
  [/^Wird ab ([\d.]+) s neu berechnet – (?:das Fähnchen gilt|die (\d+) Fähnchen gelten) als feste Punkte\.$/,function(m,t,n){ return 'Recalcul à partir de '+t+' s – '+(n?'les '+n+' fanions servent':'le fanion sert')+' de points fixes.'; }],
  [/^(\d+) Fähnchen$/,function(m,n){ return n+' fanion'+(n==='1'?'':'s'); }],
+ [/^Ab ([\d.]+) s neu · (\d+) % · (.+)$/,function(m,t,p,r){ return 'Recalcul dès '+t+' s · '+p+' % · '+tr(r); }],
  [/^(\d+) Fähnchen sind noch nicht gerechnet und gehen verloren\. Trotzdem fortfahren\?$/,'$1 fanions ne sont pas encore calculés et seront perdus. Continuer quand même ?'],
  [/^Lauf ([A-Z]) entfernen$/,'Retirer la manche $1'],
  [/^Lauf ([A-Z]) einblenden \(gilt auch beim Speichern\)$/,'Afficher la manche $1 (vaut aussi à l\'enregistrement)'],
@@ -28,6 +29,7 @@ var RXL={fr:[
  [/^Fähnchen gesetzt \((\d+)\)\. Weitere Stellen abgleichen oder «Neu rechnen»\.$/,'Flag set ($1). Adjust more spots or «Recalculate».'],
  [/^Wird ab ([\d.]+) s neu berechnet – (?:das Fähnchen gilt|die (\d+) Fähnchen gelten) als feste Punkte\.$/,function(m,t,n){ return 'Recalculating from '+t+' s – '+(n?'the '+n+' flags are':'the flag is')+' used as fixed points.'; }],
  [/^(\d+) Fähnchen$/,function(m,n){ return n+' flag'+(n==='1'?'':'s'); }],
+ [/^Ab ([\d.]+) s neu · (\d+) % · (.+)$/,function(m,t,p,r){ return 'Recalculating from '+t+' s · '+p+' % · '+tr(r); }],
  [/^(\d+) Fähnchen sind noch nicht gerechnet und gehen verloren\. Trotzdem fortfahren\?$/,'$1 flags have not been calculated yet and will be lost. Continue anyway?'],
  [/^Lauf ([A-Z]) entfernen$/,'Remove run $1'],
  [/^Lauf ([A-Z]) einblenden \(gilt auch beim Speichern\)$/,'Show run $1 (also applies when saving)'],
@@ -3110,6 +3112,9 @@ html body .btn-cam,html body header .btn-cam{display:none!important}
 @keyframes ovCutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,74,.0)}50%{box-shadow:0 0 0 4px rgba(255,210,74,.45),0 0 14px 2px rgba(255,210,74,.35)}}
 body.ov-st1 #viewCmp.overlay .sbs-cut .io-btn:not(.on){animation:ovCutPulse 1.5s ease-in-out infinite;border-color:rgba(255,210,74,.7)!important;color:var(--warn)!important}
 @media (prefers-reduced-motion:reduce){ body.ov-st1 #viewCmp.overlay .sbs-cut .io-btn:not(.on){animation:none} }
+/* Schritt 1 auf schmalen Laptops: Namen/Rückstand/Tacho wandern ins «…» */
+#ovPanel:not(.tightm) .ov-morew.ov-tgm{display:none!important}
+#ovPanel.tightm .ov-acts .ov-b.tog,#ovPanel.tightm .ov-acts [data-ov="cfgps"]:not(.ov-menu *){display:none!important}
 
 /* ---- Handy: feste Leisten oben und unten, nichts scrollt dahinter · Bedienung in zwei Zeilen ---- */
 @media (max-width:600px){
@@ -5362,7 +5367,8 @@ class Deck{
   tOf(n){ const P=this.clip&&this.clip.pt; if(P&&P.length>1){ if(n<0) return 0; if(n<P.length-1) return P[n]+(P[n+1]-P[n])*0.45; return P[P.length-1]+0.45/this.fps; } return (n+0.5)/this.fps; }
   fOf(t){ const P=this.clip&&this.clip.pt; if(P&&P.length>1){ let lo=0,hi=P.length-1; if(t<P[0]) return 0; while(lo<hi){ const m=(lo+hi+1)>>1; if(P[m]<=t+1e-4) lo=m; else hi=m-1; } return lo; } return Math.floor(t*this.fps+1e-6); }
   get loop(){ if(this.loopOv) return this.loopOv; return this.useLoop&&this.clip?this.clip.loop:null; }
-  cutHit(e){ const L=this.useLoop&&this.clip&&this.clip.loop; if(!L||!this.ready) return null; const r=this.cv.getBoundingClientRect(), x=e.clientX-r.left, cx=r.width/2, vc=this.vc(), X=f=>cx+(f-vc)*this.ppf;
+  cutL(){ if(this.loopOv) return typeof ovCutEditable==='function'&&ovCutEditable(this)?this.loopOv:null; return this.useLoop&&this.clip&&this.clip.loop||null; } /* ziehbare Start/Ende-Marken: eigener Clip oder Overlay/Side-by-Side (nur Schritt 1) */
+  cutHit(e){ const L=this.cutL(); if(!L||!this.ready) return null; const r=this.cv.getBoundingClientRect(), x=e.clientX-r.left, cx=r.width/2, vc=this.vc(), X=f=>cx+(f-vc)*this.ppf;
     if(L.a!=null&&Math.abs(x-X(L.a-0.5))<9) return 'a'; if(L.b!=null&&Math.abs(x-X(L.b+0.5))<9) return 'b'; return null; }
   time(){ return this.frame/this.fps; }
   setClip(c){
@@ -5521,9 +5527,10 @@ class Deck{
       cv.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; tp.set(e.pointerId,e.clientX); if(tp.size===2){ const [a,b]=[...tp.values()]; pz={d:Math.max(20,Math.abs(a-b)),p:this.ppf}; drag=null; e.stopImmediatePropagation(); } },true);
       cv.addEventListener('pointermove',e=>{ if(!tp.has(e.pointerId)) return; tp.set(e.pointerId,e.clientX); if(pz&&tp.size===2){ const [a,b]=[...tp.values()]; this.setPpf(pz.p*Math.max(20,Math.abs(a-b))/pz.d); e.stopImmediatePropagation(); } },true);
       const tu=e=>{ tp.delete(e.pointerId); if(tp.size<2){ if(pz) e.stopImmediatePropagation(); pz=null; } }; cv.addEventListener('pointerup',tu,true); cv.addEventListener('pointercancel',tu,true); }
-    cv.addEventListener('pointerdown',e=>{ if(!this.ready) return; cv.setPointerCapture(e.pointerId); this.pause(); const hit=this.cutHit?this.cutHit(e):null; drag={x:e.clientX,f:this.frame,moved:false,cut:hit,cf:hit?this.clip.loop[hit]:0,hold:!hit&&typeof holdHit==='function'?holdHit(this,e):null}; cv.focus({preventScroll:true}); this.vcLock=this.vc(); if(!hit){ this._tl=performance.now(); this.seekFrame(this.fAt(e.clientX),true); } $('#hov').classList.remove('on'); });
+    cv.addEventListener('pointerdown',e=>{ if(!this.ready) return; cv.setPointerCapture(e.pointerId); this.pause(); const hit=this.cutHit?this.cutHit(e):null; drag={x:e.clientX,f:this.frame,moved:false,cut:hit,cf:hit?this.cutL()[hit]:0,hold:!hit&&typeof holdHit==='function'?holdHit(this,e):null}; cv.focus({preventScroll:true}); this.vcLock=this.vc(); if(!hit){ this._tl=performance.now(); this.seekFrame(this.fAt(e.clientX),true); } $('#hov').classList.remove('on'); });
     cv.addEventListener('pointermove',e=>{ if(!drag){ if(this.cutHit) cv.style.cursor=this.cutHit(e)?'ew-resize':''; if(this.ready&&e.pointerType!=='touch') showHov(this,this.fAt(e.clientX),e.clientX,cv.getBoundingClientRect().top); return; }
       { const r=cv.getBoundingClientRect(), ex=e.clientX-r.left, half=(r.width/2-8)/this.ppf; if(this.nF>2*half&&(ex<24||ex>r.width-24)){ this.vcLock=clamp(this.vcLock+(ex<24?-1:1)*Math.max(1,6/this.ppf),half-0.5,this.nF-0.5-half); } } const dx=e.clientX-drag.x; if(Math.abs(dx)>3) drag.moved=true;
+      if(drag.cut&&drag.moved&&this.loopOv){ const nf=clamp(Math.round(drag.cf+dx/this.ppf),0,this.nF-1); if(typeof ovCutDrag==='function') ovCutDrag(this,drag.cut,nf); this.seekFrame(nf,true); this.dirty=true; return; }
       if(drag.cut&&drag.moved){ const L=this.clip.loop, nf=clamp(Math.round(drag.cf+dx/this.ppf),0,this.nF-1); if(drag.cut==='a'&&(L.b==null||nf<L.b)) L.a=nf; if(drag.cut==='b'&&(L.a==null||nf>L.a)) L.b=nf; this.seekFrame(nf,true); saveClip(this.clip); this.dirty=true; return; }
       if(drag.moved){ this._tl=performance.now(); this.seekFrame(this.fAt(e.clientX),true); } });
     cv.addEventListener('pointerleave',()=>{ if(!drag) $('#hov').classList.remove('on'); });
@@ -6501,7 +6508,8 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
     x.globalAlpha=+$('#opRange').value||0.5; x.setTransform(k*Mi[0],k*Mi[3],k*Mi[1],k*Mi[4],k*Mi[2],k*Mi[5]); x.drawImage(lbB,0,0,W0,hB); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; };
   const cuts={a:0,b:0}; if(!bg) GH.cuts=cuts; let cutWarn=false; let i=0, mvHist=[]; const jobs=[]; const old=GH.S, resume=!!(opt&&opt.resume&&old&&old.length);
   let jNext=-1; /* nächste spätere Handkorrektur: bis dorthin neu rechnen, ab dort bleibt das Bisherige */
-  if(resume){ const j=clamp(opt.j,0,Math.min(old.length,n)-1); for(let k=0;k<j;k++) S.push(old[k]);
+  let rsJ=-1; /* Neuberechnung ab einer Korrektur: Fortschritt nur über den neu gerechneten Teil */
+  if(resume){ const j=clamp(opt.j,0,Math.min(old.length,n)-1); rsJ=j; for(let k=0;k<j;k++) S.push(old[k]);
     const FX=(opt.flags||[]).filter(f=>f.j>j&&f.j<n), jL=FX.length?Math.max(...FX.map(f=>f.j)):j; /* weitere Fähnchen: feste Punkte unterwegs, gerechnet wird bis nach dem letzten */
     FX.forEach(f=>HF.push({e:f.j*step,p:f.p.slice()})); for(let k=j+1;k<=jL&&k<old.length;k++) if(old[k].hand&&!FX.some(f=>f.j===k)) HF.push({e:old[k].e,p:old[k].p.slice()}); /* frühere Handkorrekturen dazwischen bleiben fest */
     for(let k=jL+1;k<old.length&&k<n;k++) if(old[k].hand){ jNext=k; break; }
@@ -6564,7 +6572,7 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
     prev={p,M}; prevPA=PA; prevPB=PB;
     if(!bg){ GH.curLen=S.length; drawLive(M); }
     if(!bg&&!cutWarn&&cuts.a+cuts.b>=2){ cutWarn=true; toast('Achtung: '+(cuts.a&&cuts.b?'A und B haben':cuts.a?'Video A hat':'Video B hat')+' Kameraschnitte (TV-Bild) – Overlay braucht eine durchgehende Kamera vom gleichen Standort.',6000); }
-    if(bg){ GH.bg.p=(i+1)/n; { const nw=performance.now(); if(!GH.bgUi||nw-GH.bgUi>700){ GH.bgUi=nw; if(ovActive()) ovUI(); } } await new Promise(r=>setTimeout(r,0)); while(EXP.live&&!stop()) await new Promise(r=>setTimeout(r,300)); } /* beim Speichern pausieren */ else { ghostProgress((i+1)/n,'Schritt 2 von 3 · Kamera verfolgen · '+ovEta(i,n)); await new Promise(r=>setTimeout(r,0)); }
+    if(bg){ GH.bg.p=(i+1)/n; { const nw=performance.now(); if(!GH.bgUi||nw-GH.bgUi>700){ GH.bgUi=nw; if(ovActive()) ovUI(); } } await new Promise(r=>setTimeout(r,0)); while(EXP.live&&!stop()) await new Promise(r=>setTimeout(r,300)); } /* beim Speichern pausieren */ else if(rsJ>=0){ const e=jNext>0?Math.min(jNext,n):n, f=clamp((i+1-rsJ)/Math.max(1,e-rsJ),0,1); ghostProgress(f,'Ab '+fmtS(GH.t0+rsJ*step)+' neu · '+Math.round(f*100)+' % · '+ovEta(i-rsJ,e-rsJ)); await new Promise(r=>setTimeout(r,0)); } else { ghostProgress((i+1)/n,'Schritt 2 von 3 · Kamera verfolgen · '+ovEta(i,n)); await new Promise(r=>setTimeout(r,0)); }
     let Mv=M; while(!bg&&GH.paused&&!GH.abort){ // angehalten: Vorschau zeigen, Korrektur übernehmen
       await new Promise(r=>setTimeout(r,60));
       if(GH.peek!=null){ /* Klick in die Zeitleiste: Stelle nur ansehen, die Berechnung bleibt erhalten */ const j=clamp(GH.peek,0,S.length-1); GH.peek=null; if(pend){ await pend; pend=null; } GH.peekI=j; await seekPair(j*step); grab(); Mv=simToAff(S[j].p,W0,hA,W0,hB); }
@@ -6847,6 +6855,10 @@ function ovApplyCut(){ // Ausschnitt als Loop in beiden Zeitleisten anzeigen (Ov
   const mk=(d,sh)=>{ if(!on||!d.ready){ d.loopOv=null; d.dirty=true; return; } const a=OV.cut.a!=null?OV.cut.a:0, b=OV.cut.b!=null?OV.cut.b:A.dur;
     d.loopOv={a:clamp(Math.round((a+sh)*d.fps),0,d.nF-1),b:clamp(Math.round((b+sh)*d.fps),0,d.nF-1),on:true}; d.dirty=true; };
   mk(A,0); if(G.linked) mk(B,G.off); else { B.loopOv=null; B.dirty=true; } }
+/* Start/Ende direkt in der Zeitleiste ziehen: Side-by-Side immer, Overlay nur in Schritt 1 */
+function ovCutEditable(d){ return mode==='cmp'&&A.ready&&(d===A||(d===B&&G.linked))&&!document.body.classList.contains('touring')&&(!ovActive()||ovStep()===1); }
+function ovCutDrag(d,w,nf){ const t=nf/d.fps-(d===B?G.off:0); if(w==='a'){ if(OV.cut.b!=null&&t>=OV.cut.b-0.1) return; OV.cut.a=Math.max(0,t); } else { if(OV.cut.a!=null&&t<=OV.cut.a+0.1) return; OV.cut.b=Math.min(A.dur,t); }
+  ovApplyCut(); const now=performance.now(); if(!OV._cdu||now-OV._cdu>150){ OV._cdu=now; if(ovActive()) ovUI(); } clearTimeout(OV._cdt); OV._cdt=setTimeout(()=>{ if(ovActive()) ovUI(); },200); }
 const OV_PHONE=matchMedia('(max-width:600px), (max-height:500px) and (orientation:landscape) and (pointer:coarse)'); // Handy: Anleitung + Zurücksetzen oben neben den Knöpfen (wie im Web in der Kopfzeile)
 const OV_TUTI='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>';
 function ovMore(items){ items=items.filter(Boolean); if(!items.length) return ''; if(OV_PHONE.matches) items=items.concat([['mtut','Anleitung',OV_TUTI],['mreset','Zurücksetzen',OVI.reset]]); /* Handy: hier statt als Symbole, wenn die Leiste schon ein «…» hat */
@@ -6947,7 +6959,8 @@ function ovUI(){ vchipPlace();
     tip='Video anklicken: nur dieses läuft (Schloss offen), nochmals: wieder gemeinsam. Gleicher Moment am besten beim ersten Tor, bei weit auseinander liegenden Läufen in der Mitte. «Start» und «Ende» setzen den Teil fürs Overlay (sonst so weit beide laufen) – später nicht mehr änderbar.';
     const nmOn=$('#viewCmp').classList.contains('ov-names'), tg=ovBtn('cfnames','Namen','','tog'+(nmOn?' on':''),'Namen im Bild ein / aus')+ovBtn('cfgap','Rückstand','','tog'+(OVGAP.on?' on':''),'Rückstand-Pille ein / aus')+(typeof ovGpsPair==='function'&&ovGpsPair()?ovBtn('cfgps','Tacho',OVG.on?OVI.ok:'','ghost','GPS-Tacho ein / aus'):''); /* Anzeigen gleich hier wählen – kein eigener Schritt «Bereit» mehr */
     if(OV_PHONE.matches){ opts=tg; acts=cutBtns+ovBtn('sync','Weiter',OVI.ok,'pri','A und B an diesem Moment verbinden, weiter zum Übereinanderlegen'); }
-    else acts=cutBtns+tg+ovBtn('sync','Weiter',OVI.ok,'pri','A und B an diesem Moment verbinden, weiter zum Übereinanderlegen'); }
+    else { const gp=typeof ovGpsPair==='function'&&ovGpsPair(), tm=ovMore([['cfnames','Namen',nmOn?OVI.ok:''],['cfgap','Rückstand',OVGAP.on?OVI.ok:''],gp?['cfgps','Tacho',OVG.on?OVI.ok:'']:null]).replace('class="ov-morew"','class="ov-morew ov-tgm"'); /* zu schmal: Schalter ins «…» (tightm) */
+      acts=cutBtns+tg+tm+ovBtn('sync','Weiter',OVI.ok,'pri','A und B an diesem Moment verbinden, weiter zum Übereinanderlegen'); } }
   else if(st===2||!done){ const tour=document.body.classList.contains('touring'); ttl='B über A'; say=tour?'«Overlay erstellen» legt B über A.':'Beim Start B über A schieben.'; tip='Einmal beim Start reicht – danach folgt B der Kamera.'; chips=cut;
     acts=ovBtn('edit','Zurück',OVI.back,'ghost','Zurück zu Schritt 1: gleicher Moment, Start und Ende')+(tour?ovBtn('make','Overlay erstellen',OVI.go,'pri','B über A legen und der Kamera folgen'):ovBtn('hand','B schieben',OVI.fix,'pri','B beim Start von Hand über A legen')); }
   else { const kc=OV.K.length?`<span class="ov-chip">${OVI.fix}${OV.K.length} Korrektur${OV.K.length>1?'en':''}<button data-ov="fixall" title="Alle Korrekturen entfernen">${OVI.x}</button></span>`:'';
@@ -6972,10 +6985,11 @@ function ovUI(){ vchipPlace();
   ovApplyCut(); ovMarks();
 }
 function fmtS(t){ return t.toFixed(2)+' s'; }
-function ovFit(){ const tx=$('#ovTxt'), pn=$('#ovPanel'); if(!tx||!pn) return; pn.classList.remove('tight','tight2','tight3','tight4'); tx.classList.remove('fold');
-  const ac=$('#ovActs'), over=()=>innerWidth>=1000&&ac&&ac.offsetWidth&&ac.getBoundingClientRect().right>pn.getBoundingClientRect().right-4;
-  for(const c of ['tight','tight2','tight3','tight4']){ if(!over()) break; pn.classList.add(c); } // zu eng: erst Zustand nur als Punkt, dann ohne Titel
-  const sy=$('.ov-say',tx), oo=$('#ovOpts'); if((sy&&sy.scrollWidth>sy.clientWidth+1)||(innerWidth<1000&&oo&&!oo.hidden)) tx.classList.add('fold'); } /* Handy mit Schaltern: Hinweis ins «i», Schalter daneben – eine Zeile weniger */ // passt der Hinweis nicht ganz → nur «i», Text in der Sprechblase
+function ovFit(){ const tx=$('#ovTxt'), pn=$('#ovPanel'); if(!tx||!pn) return; pn.classList.remove('tight','tight2','tight3','tightm','tight4'); tx.classList.remove('fold');
+  const ac=$('#ovActs'), over=()=>innerWidth>=1000&&ac&&ac.offsetWidth&&Math.max(ac.getBoundingClientRect().right,...[...ac.querySelectorAll('.ov-b')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().right))>Math.min(pn.getBoundingClientRect().right,pn.parentNode.getBoundingClientRect().right)-4; /* auch Knöpfe, die aus der Knopfgruppe ragen; Leiste kann breiter als die Karte werden → Kartenrand zählt */
+  const sy=$('.ov-say',tx), oo=$('#ovOpts'); if((sy&&sy.scrollWidth>sy.clientWidth+1)||(innerWidth<1000&&oo&&!oo.hidden)) tx.classList.add('fold'); 
+  for(const c of ['tight','tight2','tight3','tightm','tight4']){ if(!over()) break; pn.classList.add(c); } // zu eng: erst Zustand nur als Punkt, dann ohne Titel (erst nach dem Einklappen des Hinweises messen)
+} /* Handy mit Schaltern: Hinweis ins «i», Schalter daneben – eine Zeile weniger */ // passt der Hinweis nicht ganz → nur «i», Text in der Sprechblase
 function ovBub(on,pin){ const bb=$('#ovBub'), btn=$('#ovTxt [data-ovinfo]'); if(!bb) return; if(!on||!btn||!OV.bubH||!btn.offsetWidth){ bb.hidden=true; OV.bubPin=false; return; }
   if(bb._h!==OV.bubH){ bb.innerHTML=OV.bubH; bb._h=OV.bubH; } bb.hidden=false; if(pin!=null) OV.bubPin=pin;
   const P=$('#ovPanel').getBoundingClientRect(), r=btn.getBoundingClientRect(), w=bb.offsetWidth, cx=r.left+r.width/2-P.left, l=clamp(cx-28,8,Math.max(8,P.width-w-8));
@@ -9155,6 +9169,10 @@ function openExport(){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('#expAdvBtn'); if(!b) return; const a=$('#expAdv'); a.hidden=!a.hidden; b.classList.toggle('on',!a.hidden); });
 document.addEventListener('change',e=>{ if(e.target.closest('#expModal .exp-checks')&&typeof expSummary==='function') expSummary(); });
+/* Overlay-Dateiname: Läufer A_Läufer B_Ort_OL (z. B. Meillard_Gratz_Soelden_OL), ohne Umlaute und Sonderzeichen */
+function expOvName(){ const fs=x=>String(x||'').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,'-').replace(/[^\w\-]+/g,'');
+  const nm=c=>{ const m=c&&c.meta; return m&&m.ok&&m.athlete?m.athlete:base(c?c.name:''); }, mA=A.clip&&A.clip.meta||{}, mB=B.clip&&B.clip.meta||{};
+  return [nm(A.clip),nm(B.clip),mA.place||mB.place||'','OL'].map(fs).filter(Boolean).join('_'); }
 function expRangeFrames(){
   const ds=expDecks(), D=ds[0], fps=D.fps;
   let a=D.frame, b;
@@ -9213,7 +9231,7 @@ async function startExport(){ EXP.tw0=performance.now(); EXP.secDone=false; EXP.
     D.seekFrame(r.a); if(mode==='cmp') B.seekFrame(r.bStart); await new Promise(res=>setTimeout(res,450));
     const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:cv.width,height:cv.height},fastStart:'in-memory',firstTimestampBehavior:'offset'});
     const enc=new VideoEncoder({output:(ch,meta)=>{ try{ muxer.addVideoChunk(ch,meta); }catch(e){ EXP.wcErr=e; } },error:e=>{ EXP.wcErr=e; }}); enc.configure(wcCfg);
-    const name=base(D.clip.name)+(mode==='cmp'?(ovl?'_overlay_':'_vs_')+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
+    const name=ovl?expOvName():base(D.clip.name)+(mode==='cmp'?'_vs_'+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
     Object.assign(EXP,{pt:null,hang:false,live:true,wc:true,muxer,enc,wcErr:null,ovl,x,cv,W,H,bar,ws,gap,opt,ds,D,tEnd:(r.b+0.5)/D.fps,t0:r.a/D.fps,prevRate,prevLoop,name,mime:'video/mp4',started:true,cancel:false,nf:0,lastTs:-1,rew:0,okN:0,expN:r.b-r.a+1,srcN:0,drop:0,hOff:0});
     $('#expGo').textContent='Abbrechen'; $('#expProg').hidden=false;
     const dup=Math.max(1,Math.round(25/(D.fps*EXP.rate))), fdt=1/(D.fps*EXP.rate); // mind. ~25 Bilder/s im Ergebnis
@@ -9245,7 +9263,7 @@ async function startExport(){ EXP.tw0=performance.now(); EXP.secDone=false; EXP.
   ds.forEach(d=>d.pause()); const prevRate=D.rate, prevLoop=S.useLoop; S.useLoop=false; EXP.prevLov=[A.loopOv,B.loopOv]; A.loopOv=null; B.loopOv=null; // Schlaufe (Overlay Start–Ende) während des Exports aus setRate(EXP.rate);
   D.seekFrame(r.a); if(mode==='cmp') B.seekFrame(r.bStart);
   await new Promise(res=>setTimeout(res,450));
-  const name=base(D.clip.name)+(mode==='cmp'?(ovl?'_overlay_':'_vs_')+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
+  const name=ovl?expOvName():base(D.clip.name)+(mode==='cmp'?'_vs_'+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
   Object.assign(EXP,{pt:null,hang:false,wcErr:null,live:true,wc:false,ovl,x,cv,W,H,bar,ws,gap,opt,ds,D,tEnd:(r.b+0.5)/D.fps,t0:r.a/D.fps,rec,chunks,prevRate,prevLoop,name,mime,started:false,cancel:false,_outro:false,_outroRun:false,hOff:0,holdUntil:0,holdF:-1});
   $('#expGo').textContent='Abbrechen'; $('#expProg').hidden=false;
   rec.start(250);
@@ -9259,7 +9277,7 @@ async function startExportDec(o){ const {ds,D,r,opt,cv,x,wcCfg,ovl,W,H,bar,ws,ga
   ds.forEach(d=>d.pause()); G.playing=false; const prevRate=D.rate, prevLoop=S.useLoop; S.useLoop=false; EXP.prevLov=[A.loopOv,B.loopOv]; A.loopOv=null; B.loopOv=null;
   const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:cv.width,height:cv.height},fastStart:'in-memory',firstTimestampBehavior:'offset'});
   const enc=new VideoEncoder({output:(ch,meta)=>{ try{ muxer.addVideoChunk(ch,meta); }catch(e){ EXP.wcErr=e; } },error:e=>{ EXP.wcErr=e; }}); enc.configure(wcCfg);
-  const name=base(D.clip.name)+(mode==='cmp'?(ovl?'_overlay_':'_vs_')+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
+  const name=ovl?expOvName():base(D.clip.name)+(mode==='cmp'?'_vs_'+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
   Object.assign(EXP,{pt:null,hang:false,live:true,wc:true,dec:true,srcs,prevF:ds.map(d=>d.frame),muxer,enc,wcErr:null,ovl,x,cv,W,H,bar,ws,gap,opt,ds,D,tEnd:(r.b+0.5)/D.fps,t0:r.a/D.fps,prevRate,prevLoop,name,mime:'video/mp4',started:true,cancel:false,nf:0,lastTs:-1,rew:0,okN:0,expN:r.b-r.a+1,srcN:0,drop:0,curT:null,tf0:null,hOff:0});
   $('#expGo').textContent='Abbrechen'; $('#expProg').hidden=false; clearInterval(EXP.wd);
   const E=EXP, dup=Math.max(1,Math.round(25/(D.fps*EXP.rate))), fdt=1/(D.fps*EXP.rate), frs=[];
@@ -9419,7 +9437,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206031633'.startsWith('%%')?'dev':'20261206031633',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206034727'.startsWith('%%')?'dev':'20261206034727',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10940,7 +10958,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206031633'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206034727'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
