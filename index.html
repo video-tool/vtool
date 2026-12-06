@@ -3124,6 +3124,8 @@ body.ov-st1 #viewCmp.overlay.cmp-linked .ov-cutg .ov-b:not(.on){animation:ovCutP
 .tim-pill.sm{gap:6px!important;padding:4px 6px 4px 10px!important}
 .tim-pill.sm em{font-size:12px!important;padding:4px 7px}
 
+/* Export-Balken: ohne weiche Animation – sie startete bei jedem Bild neu und der Balken blieb weit hinter dem Bildzähler zurück (6. Dez. 2026) */
+.exp-prog .gprog-bar i{transition:none!important}
 
 /* ---- Handy: feste Leisten oben und unten, nichts scrollt dahinter · Bedienung in zwei Zeilen ---- */
 @media (max-width:600px){
@@ -8163,7 +8165,7 @@ function gateDrawTo(x,d,ox,oy,w,h){ const g=gateAt(d); if(!g) return; const k=h/
   x.translate(cx,cy); x.scale(sc,sc); x.translate(-W/2,-ph/2);
   const rr=(X,Y,Wd,Hd,R)=>{ x.beginPath(); x.roundRect?x.roundRect(X,Y,Wd,Hd,R):x.rect(X,Y,Wd,Hd); };
   x.shadowColor='rgba(0,0,0,.35)'; x.shadowBlur=14*k; x.shadowOffsetY=5*k; pillPath(x,0,0,W,ph,k); x.shadowColor='transparent';
-  const col=win?'#1fa863':'#e2382a', ih=ph-10*k; /* Kennfarben bleiben, Grund dunkel */ let X=5*k; x.fillStyle=col; rr(X,5*k,wn,ih,ih/2); x.fill();
+  const ih=ph-10*k; /* M1/M2 grau wie im Tool (.gate-pill .gn), Farbe tragen nur Rückstand und Abschnitt (Entscheid 6. Dez. 2026) */ let X=5*k; x.fillStyle='rgba(255,255,255,.14)'; rr(X,5*k,wn,ih,ih/2); x.fill();
   x.textBaseline='middle'; x.textAlign='center'; x.fillStyle='#fff'; x.font=`800 ${f1}px ${ff}`; x.fillText(n,X+wn/2,ph/2+1); X+=wn+pad;
   x.textAlign='left'; x.fillStyle=PILL.txt; x.font=`800 ${f2}px ${ff}`; x.fillText(t,X,ph/2+1); X+=wt+pad;
   x.fillStyle=win?'#38d07f':'#ff5a4a'; x.textAlign='center'; x.fillText(dl,X+wd/2,ph/2+1); X+=wd+pad; /* laufender Rückstand: nur farbige Schrift */
@@ -9475,7 +9477,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206061251'.startsWith('%%')?'dev':'20261206061251',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206061712'.startsWith('%%')?'dev':'20261206061712',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10996,7 +10998,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206061251'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206061712'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
