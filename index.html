@@ -3093,8 +3093,8 @@ html body .btn-cam,html body header .btn-cam{display:none!important}
   #viewCmp.overlay #ovPanel:has(#ovTxt.fold):has(#ovOpts:not([hidden])) #ovOpts{grid-column:1;grid-row:2;padding:0}
 }
 /* Schritt 1: Start und Ende pulsieren, bis sie gesetzt sind */
-@keyframes ovCutPulse{0%,100%{outline:0 solid rgba(255,210,74,0);outline-offset:0;filter:none;transform:scale(1)}50%{outline:3px solid rgba(255,210,74,.75);outline-offset:2px;filter:brightness(1.35) drop-shadow(0 0 7px rgba(255,210,74,.75));transform:scale(1.05)}} /* box-shadow/Hintergrund der Knöpfe sind !important und schlagen jede Animation – darum Umriss, Leuchten und leichtes Wachsen */
-body.ov-st1 #viewCmp.overlay.cmp-linked .sbs-cut .io-btn:not(.on){animation:ovCutPulse 1.5s ease-in-out infinite;border-color:rgba(255,210,74,.7)!important;color:var(--warn)!important}
+@keyframes ovCutPulse{0%,100%{outline:0 solid rgba(255,210,74,0);outline-offset:0;filter:none}50%{outline:2px solid rgba(255,210,74,.45);outline-offset:1px;filter:brightness(1.15) drop-shadow(0 0 4px rgba(255,210,74,.4))}} /* sanft (Entscheid 6. Dez. 2026). box-shadow/Hintergrund der Knöpfe sind !important und schlagen jede Animation – darum Umriss und leichtes Leuchten */
+body.ov-st1 #viewCmp.overlay.cmp-linked .sbs-cut .io-btn:not(.on),body:not(.touring) #viewCmp.cmp-linked:not(.overlay) .sbs-cut .io-btn:not(.on){animation:ovCutPulse 1.8s ease-in-out infinite;border-color:rgba(255,210,74,.7)!important;color:var(--warn)!important}
 /* Schritt 1 auf schmalen Laptops: Namen/Rückstand/Tacho wandern ins «…» */
 #ovPanel:not(.tightm) .ov-morew.ov-tgm{display:none!important}
 #ovPanel.tightm .ov-acts .ov-b.tog,#ovPanel.tightm .ov-acts [data-ov="cfgps"]:not(.ov-menu *){display:none!important}
@@ -3106,7 +3106,7 @@ body.ov-st1 #viewCmp.overlay.cmp-linked .sbs-cut .io-btn:not(.on){animation:ovCu
 }
 /* Start/Ende nur mit geschlossenem Schloss (eine gemeinsame Zeitleiste): sonst ausgegraut, Klick erklärt es */
 #viewCmp:not(.cmp-linked) .sbs-cut .io-btn,#viewCmp:not(.cmp-linked) .ov-cutg .ov-b{opacity:.35;filter:saturate(.3);animation:none!important}
-body.ov-st1 #viewCmp.overlay.cmp-linked .ov-cutg .ov-b:not(.on){animation:ovCutPulse 1.5s ease-in-out infinite}
+body.ov-st1 #viewCmp.overlay.cmp-linked .ov-cutg .ov-b:not(.on){animation:ovCutPulse 1.8s ease-in-out infinite}
 
 /* ---- Handy: feste Leisten oben und unten, nichts scrollt dahinter · Bedienung in zwei Zeilen ---- */
 @media (max-width:600px){
@@ -9441,7 +9441,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206053710'.startsWith('%%')?'dev':'20261206053710',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206053937'.startsWith('%%')?'dev':'20261206053937',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10962,7 +10962,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206053710'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206053937'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
