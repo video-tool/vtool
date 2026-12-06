@@ -9521,7 +9521,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206143859'.startsWith('%%')?'dev':'20261206143859',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206173007'.startsWith('%%')?'dev':'20261206173007',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10409,7 +10409,7 @@ async function ftT0Pump(){ if(FT.t0busy) return; FT.t0busy=true; let any=false;
 function hms(ms,sec){ const d=new Date(ms); return [d.getHours(),d.getMinutes()].concat(sec?[d.getSeconds()]:[]).map(x=>String(x).padStart(2,'0')).join(':'); }
 function ftTime(n,sec){ const m=n.meta; if(m&&m.time) return sec?m.time:m.time.slice(0,5); return n.t0?hms(n.t0,sec):''; }
 function ftTitle(n){ const m=VID_RE.test(n.name)?n.meta:null, todo=m&&!m.ok&&!m.athlete&&n.parent&&n.parent.fm;
-  return todo?'Athlet:in fehlt':m&&m.ok?(FT.grp==='ath'&&!FT.q&&m.place?m.place:m.athlete+(m.place&&FT.grp==='dir'?' · '+m.place:'')):n.name.replace(/\.[^.]+$/,''); }
+  return todo?'Athlet:in fehlt':n.name.replace(/\.[^.]+$/,''); } /* Beschriftung = Dateiname wie im Finder, ohne Endung (Entscheid 6. Dez. 2026) */
 /* Gleich beschriftete Videos im selben Ordner: Startzeit mit Sekunden, sonst fortlaufende Nummer */
 function ftDup(n,ttl){ const sib=(n.parent&&n.parent.children||[]).filter(k=>k.kind==='file'&&ftTitle(k)===ttl); if(sib.length<2) return {ts:ftTime(n,false),nr:''};
   const ts=ftTime(n,false), same=!ts||sib.filter(k=>ftTime(k,false)===ts).length>1; /* Uhrzeit immer hh:mm; gleiche Minute → Nummer */ return {ts,nr:same?' ('+(sib.indexOf(n)+1)+')':''}; }
@@ -10426,7 +10426,7 @@ function ftRender(){
         +`<span class="ft-acts">${n.ro?'':`<button data-a="setup" title="Ordner einrichten (Ort, Datum, Disziplin)">${ICN.cfg}</button><button data-a="refresh" title="Aktualisieren">${ICN.refresh}</button>`}${n.root?`<button data-a="unroot" title="Ordner trennen">${ICN.x}</button>`:''}</span>`;
       $('.ft-nm',r).textContent=n.name;
     } else {
-      const isV=VID_RE.test(n.name), m=isV?n.meta:null, todo=isV&&m&&!m.ok&&!m.athlete&&n.parent&&n.parent.fm, ttl=todo?'Athlet:in fehlt':m&&m.ok?(FT.grp==='ath'&&!FT.q&&m.place?m.place:m.athlete+(m.place&&FT.grp==='dir'?' · '+m.place:'')):n.name.replace(/\.[^.]+$/,''), sub=m&&m.ok?[m.date,m.disc?(m.disc+(m.sex?' '+m.sex:'')):null,m.run].filter(Boolean).join(' · '):''; /* ohne Dateigrösse: nur der Name (Grösse im Tooltip) */
+      const isV=VID_RE.test(n.name), m=isV?n.meta:null, todo=isV&&m&&!m.ok&&!m.athlete&&n.parent&&n.parent.fm, ttl=ftTitle(n), sub=m&&m.ok?[m.date,m.disc?(m.disc+(m.sex?' '+m.sex:'')):null,m.run].filter(Boolean).join(' · '):''; /* ohne Dateigrösse: nur der Name (Grösse im Tooltip) */
       r.draggable=true;
       const th=FT.thumbs.get(n.id);
       r.innerHTML=(isV?`<span class="ft-th${th?' has':''}" data-tid="${n.id}" style="${th?`background-image:url(${th})`:''}"><i>${n.dur?fmtDur(n.dur):''}</i></span>`:`<span class="ft-ic gps">${ICN.gps}</span>`)
@@ -11043,7 +11043,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206143859'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206173007'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
