@@ -5483,7 +5483,10 @@ class Deck{
   tickPlaying(){
     const ct=this.v.currentTime, pf=this.frame;
     this.fpos=clamp(ct*this.fps-0.5,0,this.nF-1);
-    this.frame=clamp(this.mf!=null?this.mf:this.fOf(ct),0,this.nF-1);
+    /* Bildnummer aus dem Bild-Rückruf nur, wenn er frisch ist und zur Abspielzeit passt. Auf dem iPhone meldet er bei manchen .mov-Videos nur ein Mal (Zeit 0) –
+       dann blieb die Zeitleiste beim Abspielen auf 0.00 stehen und sprang erst beim Anhalten (Meldung 6. Dez. 2026). */
+    const mfOk=this.mf!=null&&this.mtw!=null&&performance.now()-this.mtw<400&&Math.abs(this.mt-ct)<0.5;
+    this.frame=clamp(mfOk?this.mf:this.fOf(ct),0,this.nF-1);
     const L=this.loop;
     if(L&&L.on&&L.a!=null&&L.b!=null&&L.b>L.a&&this.frame>=L.b){ this.v.currentTime=this.tOf(L.a); this.mf=null; this.frame=L.a; this.fpos=L.a; }
     if(this===S&&typeof holdTick==='function') holdTick(pf);
@@ -9518,7 +9521,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206142453'.startsWith('%%')?'dev':'20261206142453',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206143609'.startsWith('%%')?'dev':'20261206143609',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11039,7 +11042,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206142453'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206143609'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
