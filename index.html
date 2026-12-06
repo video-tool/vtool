@@ -3093,9 +3093,8 @@ html body .btn-cam,html body header .btn-cam{display:none!important}
   #viewCmp.overlay #ovPanel:has(#ovTxt.fold):has(#ovOpts:not([hidden])) #ovOpts{grid-column:1;grid-row:2;padding:0}
 }
 /* Schritt 1: Start und Ende pulsieren, bis sie gesetzt sind */
-@keyframes ovCutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,74,.0)}50%{box-shadow:0 0 0 4px rgba(255,210,74,.45),0 0 14px 2px rgba(255,210,74,.35)}}
+@keyframes ovCutPulse{0%,100%{outline:0 solid rgba(255,210,74,0);outline-offset:0;filter:none;transform:scale(1)}50%{outline:3px solid rgba(255,210,74,.75);outline-offset:2px;filter:brightness(1.35) drop-shadow(0 0 7px rgba(255,210,74,.75));transform:scale(1.05)}} /* box-shadow/Hintergrund der Knöpfe sind !important und schlagen jede Animation – darum Umriss, Leuchten und leichtes Wachsen */
 body.ov-st1 #viewCmp.overlay.cmp-linked .sbs-cut .io-btn:not(.on){animation:ovCutPulse 1.5s ease-in-out infinite;border-color:rgba(255,210,74,.7)!important;color:var(--warn)!important}
-@media (prefers-reduced-motion:reduce){ body.ov-st1 #viewCmp.overlay .sbs-cut .io-btn:not(.on){animation:none} }
 /* Schritt 1 auf schmalen Laptops: Namen/Rückstand/Tacho wandern ins «…» */
 #ovPanel:not(.tightm) .ov-morew.ov-tgm{display:none!important}
 #ovPanel.tightm .ov-acts .ov-b.tog,#ovPanel.tightm .ov-acts [data-ov="cfgps"]:not(.ov-menu *){display:none!important}
@@ -6872,7 +6871,7 @@ function preBase(){ return ovActive()&&ovFollowOK()&&!OV.FL.length&&!GH.coarse&&
 function preOK(){ return PRE.state==='ready'&&preBase()&&PRE.key===preKey(); }
 function preCancel(){ PRE.run++; if(PRE.state==='run') PRE.state='idle'; }
 function preTick(){ if(PRE.state==='run'){ if(!ovFollowOK()||OV.fix||PRE.rk!==preKey()) preCancel(); return; } if(!preBase()||(typeof EXP!=='undefined'&&EXP.live)) return; const k=preKey(); if(PRE.key===k&&PRE.state!=='idle') return; if(PRE.wk!==k){ PRE.wk=k; PRE.wait=performance.now(); return; } if(performance.now()-PRE.wait<700) return; preRender(k); }
-async function preRender(key){ const run=++PRE.run, live=()=>run===PRE.run; PRE.state='run'; PRE.rk=key; PRE.key=key; PRE.p=0; let srcs=null, enc=null; const end=st=>{ try{ enc&&enc.state!=='closed'&&enc.close(); }catch(e){} (srcs||[]).forEach(q=>{ try{ q.close(); }catch(e){} }); if(run===PRE.run){ PRE.state=st; ovUI(); } };
+async function preRender(key){ const run=++PRE.run, live=()=>run===PRE.run; PRE.state='run'; PRE.rk=key; PRE.key=key; PRE.p=0; setTimeout(()=>{ if(live()) ovUI(); },0); /* Ladebalken sofort zeigen */ let srcs=null, enc=null; const end=st=>{ try{ enc&&enc.state!=='closed'&&enc.close(); }catch(e){} (srcs||[]).forEach(q=>{ try{ q.close(); }catch(e){} }); if(run===PRE.run){ PRE.state=st; ovUI(); } };
   try{ const W0=Math.min(1280,A.v.videoWidth), W=W0&~1, H=Math.round(W*A.v.videoHeight/A.v.videoWidth)&~1, fps=A.fps, cfg=await wcConfig(W,H,fps); if(!cfg||!live()) return end(cfg?'idle':'off');
     srcs=await Promise.all([FrameSrc.open(A.clip),FrameSrc.open(B.clip)]); if(!live()) return end('idle'); if(!srcs[0].fast||!srcs[1].fast) return end('off');
     /* Feinabgleich: A und B im Abstand von 0.08 s vergleichen und glätten (bisher nur beim Export), gilt danach für Vorschau, Standbild und Export */
@@ -9436,7 +9435,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261206051117'.startsWith('%%')?'dev':'20261206051117',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261206051646'.startsWith('%%')?'dev':'20261206051646',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10957,7 +10956,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261206051117'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261206051646'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
