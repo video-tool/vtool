@@ -141,7 +141,8 @@ function vurl(v,dl){ return API+'/api/s/'+id+'/v/'+v.id+(dl?'?dl=1':''); }
 function nice(n){ return String(n||'Video').replace(/\.[^.]+$/,'').replace(/_/g,' '); }
 function left(){ var ms=M.exp-Date.now(), h=Math.floor(ms/36e5); return h>=1?t('left_h',{n:h}):t('left_m',{n:Math.max(1,Math.round(ms/6e4))}); }
 function texts(){ document.documentElement.lang=L; [].forEach.call(document.querySelectorAll('[data-t]'),function(e){ e.textContent=t(e.getAttribute('data-t')); }); [].forEach.call(document.querySelectorAll('.lang button'),function(b){ b.classList.toggle('on',b.getAttribute('data-l')===L); }); }
-function gone(tk,pk){ $('#hd').innerHTML=''; app.innerHTML='<div class="msg"><h2>'+esc(t(tk))+'</h2><p>'+esc(t(pk))+'</p></div>'; document.title='Video-Lab'; M=null; }
+var GONE=null; /* zuletzt gezeigte Meldung, damit der Sprachwechsel sie neu schreibt */
+function gone(tk,pk){ GONE=[tk,pk]; $('#hd').innerHTML=''; app.innerHTML='<div class="msg"><h2>'+esc(t(tk))+'</h2><p>'+esc(t(pk))+'</p></div>'; document.title='Video-Lab'; M=null; }
 function load(first){
   if(!API) return gone('na_t','na_p');
   if(!/^[\w-]{20,40}$/.test(id)) return gone('bad_t','bad_p');
@@ -257,7 +258,7 @@ function vwUI(){ var A=VW.el[0], D=vwDur(), vw=VW.dom, rg=$('input[type=range]',
   var pl=$('[data-a=play]',vw), pz=!A.paused; if(pl._p!==pz){ pl._p=pz; pl.innerHTML=ic(pz?'pause':'play'); } }
 function closeVw(){ if(!VW) return; cancelAnimationFrame(VW.raf); VW.el.forEach(function(el){ el.pause(); el.removeAttribute('src'); try{ el.load(); }catch(e){} }); VW.dom.remove(); VW=null; document.body.style.overflow=''; }
 addEventListener('keydown',function(e){ if(!VW) return; if(e.key==='Escape') closeVw(); else if(e.key===' '){ e.preventDefault(); vwToggle(); } else if(e.key==='ArrowLeft'){ e.preventDefault(); vwStep(e.shiftKey?-10:-1); } else if(e.key==='ArrowRight'){ e.preventDefault(); vwStep(e.shiftKey?10:1); } });
-[].forEach.call(document.querySelectorAll('.lang button'),function(b){ b.onclick=function(){ L=b.getAttribute('data-l'); try{ localStorage.setItem('vlab:lang',JSON.stringify(L)); }catch(e){} texts(); if(M) render(); }; });
+[].forEach.call(document.querySelectorAll('.lang button'),function(b){ b.onclick=function(){ L=b.getAttribute('data-l'); try{ localStorage.setItem('vlab:lang',JSON.stringify(L)); }catch(e){} texts(); if(M) render(); else if(GONE) gone(GONE[0],GONE[1]); }; });
 texts(); load(true); setInterval(function(){ if(M&&!document.hidden) load(false); },20e3);
 addEventListener('hashchange',function(){ id=(location.hash||'').replace(/^#/,''); M=null; F=''; load(true); });
 })();
