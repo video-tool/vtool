@@ -2810,12 +2810,10 @@ body:not(.recording) #viewCmp.overlay [data-act="rec"]{display:none!important} /
     #viewSingle .dock.dock3 .dz-r{grid-column:2;grid-row:2;justify-content:flex-end!important;flex-wrap:nowrap;order:0}
   }
 }
-/* Staging (Aneinanderhängen neben Strobo): links ein Knopf mehr – unter 1110 px zwei Zeilen statt Überlappung */
+/* Staging (Aneinanderhängen neben Strobo): links ein Knopf mehr – unter 1110 px bleibt die Leiste einzeilig, Start und Ende nur mit Symbol */
 @container vsingle (min-width:1000px) and (max-width:1109px){
-  html:not(.no-cat) #viewSingle .dock.dock3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  html:not(.no-cat) #viewSingle .dock.dock3 .dz-c{grid-column:1 / -1;grid-row:1;justify-content:center}
-  html:not(.no-cat) #viewSingle .dock.dock3 .dz-l{grid-column:1;grid-row:2}
-  html:not(.no-cat) #viewSingle .dock.dock3 .dz-r{grid-column:2;grid-row:2;justify-content:flex-end!important}
+  html:not(.no-cat) #viewSingle .dz-l .io-btn[data-act=in]>span,html:not(.no-cat) #viewSingle .dz-l .io-btn[data-act=out]>span{display:none}
+  html:not(.no-cat) #viewSingle .dz-l .io-btn[data-act=in],html:not(.no-cat) #viewSingle .dz-l .io-btn[data-act=out]{padding-left:0;padding-right:0;min-width:36px;justify-content:center}
 }
 @container vsingle (min-width:1000px) and (max-width:1219px){
   #viewSingle .dz-r .save-btn>span{display:none}
@@ -9757,7 +9755,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261207154956'.startsWith('%%')?'dev':'20261207154956',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261207233626'.startsWith('%%')?'dev':'20261207233626',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11282,7 +11280,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261207154956'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261207233626'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
