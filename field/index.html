@@ -770,7 +770,8 @@ window.vlabAuth={ get:sess, logout:function(){ var s=sess(); if(s&&devOn()) try{
   tok:function(){ var s=sess(); return s&&s.k||''; },
   dev:function(){ return devId(); }, /* Kennung dieses Geräts (Profil › Meine Geräte) */ /* Sitzungs-Schlüssel vom Server (vlab_login) – damit prüfen alle Funktionen, wer angemeldet ist */
   rpc:function(fn,body){ return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':PK,'Content-Type':'application/json'},body:JSON.stringify(body)}); },
-  admin:function(){ var s=sess(); return !!(s&&(s.adm||/siebenthal|franzen|bruhin|pleus/i.test(s.e))); } }; /* nur Anzeige der Knöpfe – Daten gibt der Server nur Admins (vlab_admins, Admin-Passwort) */
+  admin:function(){ var s=sess(); return !!(s&&(s.adm||/siebenthal|franzen|bruhin|pleus/i.test(s.e))); },
+  ana:function(){ var s=sess(); return !!(s&&(s.adm||/siebenthal|franzen|bruhin|pleus/i.test(s.e))&&/siebenthal|bruhin/i.test(s.e)); } }; /* Nutzungsanalyse: nur Bruhin und Siebenthal (Server: vlab_ana_ok in vlab_stats) */ /* nur Anzeige der Knöpfe – Daten gibt der Server nur Admins (vlab_admins, Admin-Passwort) */
 /* Nutzung zählen: nur wer (E-Mail), was (Start, Overlay, Export), wann, wo (Lab/Field, prod/staging) – keine Videos, keine Namen.
    Warteschlange im Browser, gesendet sobald online (auch offline erstellte Overlays zählen). Lokal (Tests, eigener Rechner) wird nichts gesendet. */
 var QK='vlab:q', APP=location.pathname.indexOf('/field/')>=0?'field':'lab', ENV=window.VLAB_ENV||(location.protocol==='file:'||/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname)?'local':'prod');
