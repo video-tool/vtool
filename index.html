@@ -4223,6 +4223,18 @@ html.vt-mode::view-transition-old(tabbar){display:none}
 #admModal .adm-mlang span{margin-right:4px}
 #admModal .adm-mlang button{padding:5px 10px;border-radius:999px;border:1px solid var(--line2,#d0d5dd);background:none;color:inherit;font:inherit;cursor:pointer}
 #admModal .adm-mlang button.on{background:var(--ink,#111);border-color:var(--ink,#111);color:var(--card,#fff)}
+/* Direkt in der Zeile: Code-Schild = neu senden · volle Geräte freigeben (8. Dez. 2026) */
+#admModal .adm-qt{border:none;cursor:pointer;font-family:var(--font);display:inline-grid;place-items:center;height:auto;min-height:0;min-width:0;line-height:1.35;margin:0;box-shadow:none}
+#admModal .adm-qt>span,#admModal .adm-qt::after{grid-area:1/1}
+#admModal .adm-qt::after{content:'neu senden';visibility:hidden}
+#admModal .adm-qt:hover,#admModal .adm-qt:focus-visible{color:transparent}
+#admModal .adm-qt:hover::after,#admModal .adm-qt:focus-visible::after{visibility:visible;color:var(--accent,#3e8be0)}
+#admModal .adm-qb{flex:none;border:1.4px solid var(--seg-line);background:var(--card);color:var(--ink);font:600 11px var(--font);padding:2px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#admModal .adm-qb:hover{background:var(--seg-bg)}
+#admModal .adm-dvq{border:none;background:none;padding:0}
+#admModal .adm-dvq small{display:none;font-size:12px;font-weight:650;padding:3px 9px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
+#admModal .adm-dvq:hover b,#admModal .adm-dvq:focus-visible b{display:none}
+#admModal .adm-dvq:hover small,#admModal .adm-dvq:focus-visible small{display:inline}
 
 /* ---------- Feinschliff (Nov. 2026): Kopfzeile, Chips, Schrift in der Liste, Videofläche ---------- */
 /* Angaben neben dem Titel: nur ausblenden, wenn sie wirklich nicht passen (sonst wirkte «0:43» abgeschnitten) */
@@ -9761,7 +9773,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261208145245'.startsWith('%%')?'dev':'20261208145245',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261208164727'.startsWith('%%')?'dev':'20261208164727',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9819,7 +9831,7 @@ function appUrl(){ return /(^|\.)github\.io$|^localhost$|^127\./.test(location.h
 /* Benutzerverwaltung (nur Admins, Profil-Menü › Benutzer verwalten). Der Server prüft Sitzung, Admin-Liste und Admin-Passwort
    (vlab_adm_list / vlab_adm_add / vlab_adm_set). Das Admin-Passwort bleibt nur im Speicher dieser Seite. Pro Verband höchstens
    so viele aktive Zugänge wie vlab_orgs.max (Swiss-Ski unbegrenzt) – der Server blockiert, die Anzeige warnt vorher. */
-const ADM={pw:null,d:null,open:'',q:'',busy:false,v:'all',sel:new Set(),st:'all',sort:null};
+const ADM={pw:null,d:null,open:'',q:'',busy:false,v:'all',sel:new Set(),st:null,sort:null}; /* st null = automatisch (Aktiv, wenn gemischt) */
 const ADMI={x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   ppl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>',
   desk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
@@ -9878,6 +9890,7 @@ function admIni(u){ const s=String(u.n||u.e.split('@')[0]).trim().split(/[\s._-]
 const admIsOrg=v=>ADM.d.orgs.some(o=>o.id===v);
 function admCapTxt(o){ return o.max==null?admCnt(o)+' / ∞':admCnt(o)+' / '+o.max; }
 function admMeter(o){ return o.max==null?'':'<i class="adm-meter"><i style="width:'+Math.min(100,Math.round(admCnt(o)/o.max*100))+'%"></i></i>'; }
+function admCapTip(o){ const n=admCnt(o); return n+(n===1?' aktiver Zugang':' aktive Zugänge')+(o.max==null?' · unbegrenzt viele möglich (∞)':' von höchstens '+o.max+(admFull(o)?' · voll':' · noch '+(o.max-n)+' frei')); }
 function admFree(o){ return o.max==null?Infinity:Math.max(0,o.max-admCnt(o)); }
 function admCols(showOrg){ return '30px 34px minmax(130px,1.1fr) minmax(160px,1.5fr)'+(showOrg?' minmax(110px,1fr)':'')+' 90px 84px 96px 22px'; }
 function admUserRow(u,showOrg){ const mx=u.max||(u.adm?5:2), dv=u.dev||[], nd=dv.filter(x=>x.kind!=='mobile').length, nm=dv.length-nd, op=ADM.open===u.e, on=admAct(u), og=ADM.d.orgs.find(o=>o.id===u.org);
@@ -9885,11 +9898,11 @@ function admUserRow(u,showOrg){ const mx=u.max||(u.adm?5:2), dv=u.dev||[], nd=dv
   return '<div class="adm-u'+(on?'':' off')+(op?' op':'')+(ADM.sel.has(u.e)?' sel':'')+'" data-e="'+esc(u.e)+'"><div class="adm-ur" data-a="tog" role="button" tabindex="0" aria-expanded="'+op+'">'
     +'<span class="adm-ck"><input type="checkbox" aria-label="Auswählen"'+(ADM.sel.has(u.e)?' checked':'')+(u.x?' disabled':'')+'></span>'
     +'<span class="adm-av '+(u.r==='athlete'?'ath':'coa')+'">'+esc(admIni(u))+'</span>'
-    +'<span class="adm-un"><b>'+esc(u.n||u.e.split('@')[0])+'</b>'+(on?'':'<em class="adm-tag">inaktiv</em>')+(u.code?(new Date(u.code)>Date.now()?'<em class="adm-tag code" title="Gültig bis '+esc(new Date(u.code).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))+'">Code offen</em>':'<em class="adm-tag" title="Passwort noch nicht gesetzt – neuen Code senden">Code abgelaufen</em>'):'')+(u.x?'<em class="adm-tag">extern</em>':'')+'</span>'
+    +'<span class="adm-un"><b>'+esc(u.n||u.e.split('@')[0])+'</b>'+(on?'':'<em class="adm-tag">inaktiv</em>')+(u.code?(new Date(u.code)>Date.now()?'<button class="adm-tag code adm-qt" data-q="code" title="Gültig bis '+esc(new Date(u.code).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))+' · klicken: neuen Code senden"><span>Code offen</span></button>':'<button class="adm-tag adm-qt" data-q="code" title="Passwort noch nicht gesetzt · klicken: neuen Code senden"><span>Code abgelaufen</span></button>'):'')+(u.x?'<em class="adm-tag">extern</em>':'')+'</span>'
     +'<span class="adm-ue">'+esc(u.e)+'</span>'
     +(showOrg?'<span class="adm-uo">'+(u.x?'<i>Externer Zugang</i>':og?esc(og.name):'<i>ohne Verband</i>')+'</span>':'')
     +'<span class="adm-role">'+(u.r==='athlete'?'Athlet:in':'Coach')+'</span>'
-    +'<span class="adm-dv'+(dv.length>=mx?' full':dv.length?'':' zero')+'" title="'+nd+(nd===1?' Computer':' Computer')+', '+nm+(nm===1?' Handy/Tablet':' Handys/Tablets')+' – höchstens '+mx+' Geräte"><b>'+dv.length+' / '+mx+(dv.length>=mx?' voll':'')+'</b></span>'
+    +'<span class="adm-dv'+(dv.length>=mx?' full':dv.length?'':' zero')+'" title="'+nd+(nd===1?' Computer':' Computer')+', '+nm+(nm===1?' Handy/Tablet':' Handys/Tablets')+' – höchstens '+mx+' Geräte'+(dv.length>=mx?' · klicken: das am längsten nicht genutzte Gerät freigeben':'')+'">'+(dv.length>=mx?'<button class="adm-qb adm-dvq" data-q="dev"><b>'+dv.length+' / '+mx+' voll</b><small>freigeben</small></button>':'<b>'+dv.length+' / '+mx+'</b>')+'</span>'
     +'<span class="adm-ago" title="Zuletzt angemeldet">'+esc(admAgo(u.last))+'</span>'
     +'<i class="adm-uchev">'+ADMCH+'</i></div>'
     +(op?'<div class="adm-ux'+(u.x?' ext':'')+'">'+(u.x?'<small class="adm-xn">Externer Zugang: Passwort und Konto werden extern verwaltet. Hier lassen sich die angemeldeten Geräte freigeben.</small>':'<label>Verband<select data-a="org"><option value="">– ohne Verband –</option>'+orgs+'</select></label>')
@@ -9902,39 +9915,39 @@ function admRender(){ const D=ADM.d, m=$('#admModal'), q=ADM.q.trim(); if(!ADM.s
   const none=D.users.filter(u=>!u.org||!admIsOrg(u.org)), V=q?'q':ADM.v, org=admIsOrg(V)?D.orgs.find(o=>o.id===V):null;
   ADM._lv=V; [...ADM.sel].forEach(e=>{ if(!D.users.some(u=>u.e===e)) ADM.sel.delete(e); });
   let U=V==='q'?D.users.concat(D.ext).filter(admMatch):V==='ext'?D.ext:V==='all'?D.users:V==='none'?none:D.users.filter(u=>u.org===V);
-  const U0=U, OLD=Date.now()-90*864e5, ST={all:u=>true,act:admAct,off:u=>!admAct(u),never:u=>!u.last,old:u=>!u.last||new Date(u.last)<OLD,code:u=>!!u.code&&new Date(u.code)>Date.now(),codex:u=>!!u.code&&new Date(u.code)<=Date.now()};
-  if(!ST[ADM.st]) ADM.st='all'; U=U.filter(ST[ADM.st]);
+  const U0=U, OLD=Date.now()-90*864e5, ST={all:u=>true,act:admAct,off:u=>!admAct(u),never:u=>!u.last,old:u=>!!u.last&&new Date(u.last)<OLD,code:u=>!!u.code&&new Date(u.code)>Date.now(),codex:u=>!!u.code&&new Date(u.code)<=Date.now()};
+  if(ADM.st!=null&&!ST[ADM.st]) ADM.st=null; const STK=ADM.st||(V!=='q'&&U0.some(admAct)&&U0.some(u=>!admAct(u))?'act':'all'); U=U.filter(ST[STK]);
   const nmOf=u=>String(u.n||u.e), ogOf=u=>{ const o=D.orgs.find(x=>x.id===u.org); return o?o.name:'~'; }, cmp=(x,y)=>String(x).localeCompare(String(y),'de',{numeric:true,sensitivity:'base'});
   const SK={n:(a,b)=>cmp(nmOf(a),nmOf(b)),e:(a,b)=>a.e<b.e?-1:a.e>b.e?1:0,org:(a,b)=>cmp(ogOf(a),ogOf(b)),r:(a,b)=>cmp(a.r||'coach',b.r||'coach'),last:(a,b)=>String(a.last||'').localeCompare(String(b.last||''))};
   U=U.slice().sort(ADM.sort&&SK[ADM.sort.k]?(a,b)=>SK[ADM.sort.k](a,b)*ADM.sort.d||cmp(nmOf(a),nmOf(b)):(a,b)=>(admAct(b)-admAct(a))||String(b.last||'').localeCompare(String(a.last||''))||cmp(nmOf(a),nmOf(b)));
   const nAct=D.users.filter(admAct).length;
   /* Navigation */
-  const nv=(v,label,sub,right,cls)=>'<button class="adm-nv'+(V===v?' on':'')+(cls?' '+cls:'')+'" data-v="'+esc(v)+'"><span class="adm-nl"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+right+'</button>';
+  const nv=(v,label,sub,right,cls,tip)=>'<button class="adm-nv'+(V===v?' on':'')+(cls?' '+cls:'')+'" data-v="'+esc(v)+'"'+(tip?' title="'+esc(tip)+'"':'')+'><span class="adm-nl"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+right+'</button>';
   const typs=[]; D.orgs.forEach(o=>{ if(!typs.includes(o.typ||'')) typs.push(o.typ||''); });
   const nav='<nav class="adm-nav" aria-label="Verbände">'
     +nv('all','Alle Zugänge',nAct+' aktiv','<em class="adm-n">'+D.users.length+'</em>')
     +(none.length?nv('none','Ohne Verband','noch zuordnen','<em class="adm-n">'+none.length+'</em>','none'):'')
-    +(D.ext.length?nv('ext','Externe Zugänge','nur Geräte','<em class="adm-n">'+D.ext.length+'</em>'):'')
+    +(D.ext.length?nv('ext','Externe Zugänge','nur Geräte','<em class="adm-n">'+D.ext.length+'</em>','','Personen, die sich mit einem Gate-to-Gate-Konto anmelden. Ihr Konto wird dort verwaltet – hier lassen sich nur ihre Geräte freigeben.'):'')
     +(ADM.req?nv('req','Anmeldungen','aus dem Formular','<em class="adm-n'+(admReqOpen().length?' hot':'')+'"><i>'+admReqOpen().length+'</i></em>','adm-req'):'')
-    +typs.map(t=>'<div class="adm-nh">'+esc(t||'Weitere')+'</div>'+D.orgs.filter(o=>(o.typ||'')===t).map(o=>nv(o.id,esc(o.name),'','<em class="adm-cap'+(admFull(o)?' full':admCnt(o)?' some':'')+'">'+admCapTxt(o)+'</em>',admCnt(o)?'':'emp')).join('')).join('')+'</nav>';
+    +typs.map(t=>'<div class="adm-nh">'+esc(t||'Weitere')+'</div>'+D.orgs.filter(o=>(o.typ||'')===t).map(o=>nv(o.id,esc(o.name),'','<em class="adm-cap'+(admFull(o)?' full':admCnt(o)?' some':'')+'">'+admCapTxt(o)+'</em>',admCnt(o)?'':'emp',admCapTip(o))).join('')).join('')+'</nav>';
   const nsel='<select class="adm-nsel" aria-label="Ansicht"><option value="all"'+(V==='all'?' selected':'')+'>Alle Zugänge ('+D.users.length+')</option>'+(none.length?'<option value="none"'+(V==='none'?' selected':'')+'>Ohne Verband ('+none.length+')</option>':'')
     +(D.ext.length?'<option value="ext"'+(V==='ext'?' selected':'')+'>Externe Zugänge ('+D.ext.length+')</option>':'')+(ADM.req?'<option value="req">Anmeldungen ('+admReqOpen().length+')</option>':'')
     +typs.map(t=>'<optgroup label="'+esc(t||'Weitere')+'">'+D.orgs.filter(o=>(o.typ||'')===t).map(o=>'<option value="'+esc(o.id)+'"'+(V===o.id?' selected':'')+'>'+esc(o.name)+' · '+admCapTxt(o)+'</option>').join('')+'</optgroup>').join('')+'</select>';
   /* Kopf der Liste */
   let ph;
   if(org) ph='<div class="adm-ph"><div class="adm-pt"><h4>'+esc(org.name)+'</h4><span>'+esc(org.typ||'')+' · '+(org.max==null?'unbegrenzt viele Zugänge':'höchstens '+org.max+' aktive Zugänge')+'</span></div>'
-    +'<div class="adm-pcap"><em class="adm-cap'+(admFull(org)?' full':'')+'">'+admCapTxt(org)+'</em></div>'
+    +'<div class="adm-pcap"><em class="adm-cap'+(admFull(org)?' full':'')+'" title="'+esc(admCapTip(org))+'">'+admCapTxt(org)+'</em></div>'
     +'<button class="adm-csv adm-oedit" title="Name, Typ und Anzahl Zugänge dieses Verbands ändern">Bearbeiten</button>'+(U0.length?'<button class="adm-csv adm-dl" title="Diese Liste als CSV-Datei (Excel) herunterladen">CSV</button>':'')+'<button class="btn-pri adm-add" data-new="'+esc(org.id)+'"'+(admFull(org)?' disabled title="Verband voll – zuerst einen Zugang deaktivieren"':'')+'>+ Zugang</button></div>';
   else ph='<div class="adm-ph"><div class="adm-pt"><h4>'+(V==='q'?'Suche «'+esc(q)+'»':V==='none'?'Ohne Verband':V==='ext'?'Externe Zugänge':'Alle Zugänge')+'</h4><span>'
     +(V==='q'?U0.length+' Treffer':V==='none'?'Ältere Zugänge – auswählen und einem Verband zuordnen':V==='ext'?'Anmeldung mit externem Zugang – hier lassen sich nur Geräte freigeben':nAct+' aktiv · '+(D.users.length-nAct)+' inaktiv')+'</span></div>'+(U0.length?'<button class="adm-csv adm-dl" title="Diese Liste als CSV-Datei (Excel) herunterladen">CSV</button>':'')+'</div>';
   /* Filter nur zeigen, wenn sie die Liste wirklich einschränken (weder 0 noch alle) */
-  const flb=[['all','Alle'],['act','Aktiv'],['off','Inaktiv'],['never','Nie angemeldet'],['old','Über 90 Tage nicht da'],['code','Code offen'],['codex','Code abgelaufen']].map(([k,l])=>[k,l,U0.filter(ST[k]).length]).filter(([k,l,n])=>k==='all'||ADM.st===k||(n>0&&n<U0.length));
-  const fl=flb.length>1?'<div class="adm-fl" role="group" aria-label="Filter">'+flb.map(([k,l,n])=>'<button data-st="'+k+'" class="'+(ADM.st===k?'on':'')+'">'+l+' <i>'+n+'</i></button>').join('')+'</div>':'';
+  const flb=[['all','Alle'],['act','Aktiv'],['off','Inaktiv'],['never','Nie angemeldet'],['old','Über 90 Tage nicht da'],['code','Code offen'],['codex','Code abgelaufen']].map(([k,l])=>[k,l,U0.filter(ST[k]).length]).filter(([k,l,n])=>k==='all'||STK===k||(n>0&&n<U0.length));
+  const fl=flb.length>1?'<div class="adm-fl" role="group" aria-label="Filter">'+flb.map(([k,l,n])=>'<button data-st="'+k+'" class="'+(STK===k?'on':'')+'">'+l+' <i>'+n+'</i></button>').join('')+'</div>':'';
   /* Mehrfach-Auswahl */
   const nSel=ADM.sel.size, selAct=D.users.filter(u=>ADM.sel.has(u.e)&&admAct(u)).length;
   const bulk=nSel?'<div class="adm-bulk"><b class="adm-bn">'+nSel+' ausgewählt</b><select class="adm-bo" aria-label="Verband"><option value="">Verband wählen …</option>'
     +D.orgs.map(o=>{ const f=admFree(o), ok=f>=selAct; return '<option value="'+esc(o.id)+'"'+(ok?'':' disabled')+'>'+esc(o.name)+(o.max==null?'':' · noch '+f+' frei')+'</option>'; }).join('')
-    +'</select><button class="btn-pri adm-bgo" disabled>Zuordnen</button><span class="adm-bsep"></span><button class="adm-bb" data-b="off">Deaktivieren</button><button class="adm-bb danger" data-b="del">Löschen</button><button class="adm-bx">Aufheben</button></div>':'';
+    +'</select><button class="btn-pri adm-bgo" disabled>Zuordnen</button><span class="adm-bsep"></span><button class="adm-bb" data-b="on">Aktivieren</button><button class="adm-bb" data-b="off">Deaktivieren</button><button class="adm-bb danger" data-b="del">Löschen</button><button class="adm-bx">Aufheben</button></div>':'';
   /* Tabelle */
   const showOrg=!org, cols=admCols(showOrg), LIM=150, allSel=U.some(u=>!u.x)&&U.every(u=>u.x||ADM.sel.has(u.e));
   const sh=(k,l,r)=>{ const on=ADM.sort&&ADM.sort.k===k; return '<button class="adm-so'+(on?' on':'')+(r?' r':'')+'" data-sort="'+k+'" title="Sortieren">'+l+'<i>'+(on?(ADM.sort.d>0?'▲':'▼'):'')+'</i></button>'; };
@@ -9948,7 +9961,7 @@ function admRender(){ const D=ADM.d, m=$('#admModal'), q=ADM.q.trim(); if(!ADM.s
   const nb=m.querySelector('.adm-body'); nb.scrollTop=top; const nvs=m.querySelector('.adm-nav .on'); if(nvs&&ADM._nt!=null) m.querySelector('.adm-nav').scrollTop=ADM._nt;
   m.querySelector('.adm-nav').onscroll=e=>{ ADM._nt=e.target.scrollTop; };
   const qi=$('.adm-q',m); qi.oninput=()=>{ ADM.q=qi.value; const p=qi.selectionStart; admRender(); const n=$('#admModal .adm-q'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
-  const go=v=>{ if(v==='req'){ admReqView(); return; } ADM.v=v; ADM.q=''; ADM.open=''; admRender(); };
+  const go=v=>{ if(v==='req'){ admReqView(); return; } ADM.v=v; ADM.q=''; ADM.open=''; ADM.st=null; admRender(); };
   m.querySelectorAll('.adm-nv').forEach(b=>b.onclick=()=>go(b.dataset.v)); $('.adm-nsel',m).onchange=e=>go(e.target.value);
   m.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>admNew(b.dataset.new));
   const all=$('.adm-all',m); if(all) all.onchange=()=>{ U.forEach(u=>{ if(!u.x) all.checked?ADM.sel.add(u.e):ADM.sel.delete(u.e); }); admRender(); };
@@ -9961,19 +9974,25 @@ function admRender(){ const D=ADM.d, m=$('#admModal'), q=ADM.q.trim(); if(!ADM.s
   m.querySelectorAll('.adm-u').forEach(el=>{ const u=D.users.find(x=>x.e===el.dataset.e)||D.ext.find(x=>x.e===el.dataset.e), ck=$('.adm-ck input',el);
     ck.onclick=e=>e.stopPropagation(); $('.adm-ck',el).onclick=e=>e.stopPropagation(); ck.onchange=()=>{ ck.checked?ADM.sel.add(u.e):ADM.sel.delete(u.e); admRender(); };
     const ur=$('.adm-ur',el); ur.onkeydown=e=>{ if(e.target===ur&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); ur.click(); } };
-    el.querySelectorAll('[data-a]').forEach(b=>{ const a=b.dataset.a; if(a==='org') b.onchange=()=>admDo(u,'org',b.value); else b.onclick=()=>admUserAct(u,a,b); }); }); }
+    el.querySelectorAll('[data-a]').forEach(b=>{ const a=b.dataset.a; if(a==='org') b.onchange=()=>admDo(u,'org',b.value); else b.onclick=()=>admUserAct(u,a,b); });
+    el.querySelectorAll('[data-q]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); admQuick(u,b.dataset.q); }); }); }
+/* Direkt in der Zeile (ohne aufklappen): Code neu senden · bei vollen Geräten das am längsten nicht genutzte freigeben */
+function admQuick(u,q){ if(q==='code'){ admUserAct(u,'code'); return; }
+  if(q==='dev'){ const dv=(u.dev||[]).slice().sort((a,b)=>String(a.seen||'').localeCompare(String(b.seen||''))), x=dv[0]; if(!x) return;
+    if(aConfirm('«'+(x.label||'Gerät')+'» (zuletzt '+admAgo(x.seen)+') von '+(u.n||u.e)+' freigeben? Dort wird abgemeldet, danach ist ein Platz frei.')) admDo(u,'dev',x.dev,'Gerät freigegeben – ein Platz ist frei.'); } }
 async function admBulk(org){ const D=ADM.d, es=[...ADM.sel], o=D.orgs.find(x=>x.id===org); if(!es.length||!o||ADM.busy) return;
   ADM.busy=true; let ok=0, bad=0; const bn=$('#admModal .adm-bn'); $$('#admModal .adm-bulk button,#admModal .adm-bulk select').forEach(x=>x.disabled=true);
   for(const e of es){ if(bn) bn.textContent='Zuordnen … '+(ok+bad+1)+' / '+es.length; const j=await admCall('vlab_adm_set',{p_e:e,p_what:'org',p_val:org});
     if(j.ok) ok++; else { bad++; if(j.err==='denied'||j.err==='auth'){ ADM.busy=false; ADM.pw=null; admPwForm(ADMERR[j.err]); return; } } }
   ADM.busy=false; ADM.sel.clear(); aToast(ok+(ok===1?' Zugang':' Zugänge')+' «'+o.name+'» zugeordnet'+(bad?' · '+bad+' nicht möglich (Verband voll?)':'')+'.',3800); ADM.v=org; await admLoad(); }
-async function admBulkSet(kind){ const D=ADM.d, us=D.users.filter(u=>ADM.sel.has(u.e)&&(kind==='del'||admAct(u))); if(ADM.busy) return;
-  if(!us.length){ aToast('Die ausgewählten Zugänge sind schon inaktiv.'); return; }
-  if(!aConfirm(kind==='del'?us.length+(us.length===1?' Zugang':' Zugänge')+' endgültig löschen? Das lässt sich nicht rückgängig machen.':us.length+(us.length===1?' Zugang':' Zugänge')+' deaktivieren? Alle Geräte werden abgemeldet.')) return;
+async function admBulkSet(kind){ const D=ADM.d, us=D.users.filter(u=>ADM.sel.has(u.e)&&(kind==='del'||(kind==='on'?!admAct(u):admAct(u)))); if(ADM.busy) return;
+  if(!us.length){ aToast(kind==='on'?'Die ausgewählten Zugänge sind schon aktiv.':'Die ausgewählten Zugänge sind schon inaktiv.'); return; }
+  if(kind==='on'){ const full=D.orgs.filter(o=>o.max!=null&&us.filter(u=>u.org===o.id).length>admFree(o)); if(full.length&&!aConfirm('In '+full.map(o=>'«'+o.name+'»').join(', ')+' hat es nicht für alle Platz – dort werden nur so viele aktiviert, wie frei sind. Weiter?')) return; }
+  else if(!aConfirm(kind==='del'?us.length+(us.length===1?' Zugang':' Zugänge')+' endgültig löschen? Das lässt sich nicht rückgängig machen.':us.length+(us.length===1?' Zugang':' Zugänge')+' deaktivieren? Alle Geräte werden abgemeldet.')) return;
   ADM.busy=true; let ok=0, bad=0; const bn=$('#admModal .adm-bn'); $$('#admModal .adm-bulk button,#admModal .adm-bulk select').forEach(x=>x.disabled=true);
-  for(const u of us){ if(bn) bn.textContent=(kind==='del'?'Löschen':'Deaktivieren')+' … '+(ok+bad+1)+' / '+us.length; const j=await admCall('vlab_adm_set',{p_e:u.e,p_what:kind==='del'?'del':'aktiv',p_val:kind==='del'?null:'false'});
+  for(const u of us){ if(bn) bn.textContent=(kind==='del'?'Löschen':kind==='on'?'Aktivieren':'Deaktivieren')+' … '+(ok+bad+1)+' / '+us.length; const j=await admCall('vlab_adm_set',{p_e:u.e,p_what:kind==='del'?'del':'aktiv',p_val:kind==='del'?null:kind==='on'?'true':'false'});
     if(j.ok) ok++; else { bad++; if(j.err==='denied'||j.err==='auth'){ ADM.busy=false; ADM.pw=null; admPwForm(ADMERR[j.err]); return; } } }
-  ADM.busy=false; ADM.sel.clear(); ADM.open=''; aToast(ok+(ok===1?' Zugang ':' Zugänge ')+(kind==='del'?'gelöscht':'deaktiviert')+(bad?' · '+bad+' nicht möglich':'')+'.',3800); await admLoad(); }
+  ADM.busy=false; ADM.sel.clear(); ADM.open=''; aToast(ok+(ok===1?' Zugang ':' Zugänge ')+(kind==='del'?'gelöscht':kind==='on'?'aktiviert':'deaktiviert')+(bad?' · '+bad+' nicht möglich'+(kind==='on'?' (Verband voll)':''):'')+'.',3800); await admLoad(); }
 function admCsv(U,name){ const D=ADM.d, q=v=>{ v=v==null?'':String(v); return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
   const rows=[['Name','E-Mail','Verband','Rolle','Status','Computer','Handys','Zuletzt angemeldet']].concat(U.map(u=>{ const o=D.orgs.find(x=>x.id===u.org), dv=u.dev||[], nd=dv.filter(x=>x.kind!=='mobile').length;
     return [u.n||'',u.e,o?o.name:'',u.r==='athlete'?'Athlet:in':'Coach',admAct(u)?'aktiv':'inaktiv',nd,dv.length-nd,u.last?new Date(u.last).toLocaleDateString('de-CH'):'nie']; }));
@@ -11286,7 +11305,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261208145245'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261208164727'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
