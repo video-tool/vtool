@@ -4217,7 +4217,7 @@ html.vt-mode::view-transition-old(tabbar){display:none}
 #admModal .adm-new .adm-odel{margin-left:auto}
 /* Zugangscode: Startpasswort-Feld nur bei «Startpasswort festlegen», Merker «Code offen» in der Liste */
 #admModal .adm-new label[hidden]{display:none}
-#admModal .adm-tag.adm{background:color-mix(in srgb,var(--red,#DA291C) 12%,transparent);color:var(--red,#DA291C)}
+#admModal .adm-tag.is-adm{background:color-mix(in srgb,var(--red,#DA291C) 12%,transparent);color:var(--red,#DA291C)}
 #admModal .adm-tag.code{background:color-mix(in srgb,var(--accent,#3e8be0) 14%,transparent);color:var(--accent,#3e8be0)}
 #admModal .adm-code dd.p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
 #admModal .adm-mlang{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 4px;font-size:13px;color:var(--muted)}
@@ -9774,7 +9774,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261209011956'.startsWith('%%')?'dev':'20261209011956',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261209012326'.startsWith('%%')?'dev':'20261209012326',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9899,7 +9899,7 @@ function admUserRow(u,showOrg){ const mx=u.max||(u.adm?5:2), dv=u.dev||[], nd=dv
   return '<div class="adm-u'+(on?'':' off')+(op?' op':'')+(ADM.sel.has(u.e)?' sel':'')+'" data-e="'+esc(u.e)+'"><div class="adm-ur" data-a="tog" role="button" tabindex="0" aria-expanded="'+op+'">'
     +'<span class="adm-ck"><input type="checkbox" aria-label="Auswählen"'+(ADM.sel.has(u.e)?' checked':'')+(u.x?' disabled':'')+'></span>'
     +'<span class="adm-av '+(u.r==='athlete'?'ath':'coa')+'">'+esc(admIni(u))+'</span>'
-    +'<span class="adm-un"><b>'+esc(u.n||u.e.split('@')[0])+'</b>'+(on?'':'<em class="adm-tag">inaktiv</em>')+(u.code?(new Date(u.code)>Date.now()?'<button class="adm-tag code adm-qt" data-q="code" title="Gültig bis '+esc(new Date(u.code).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))+' · klicken: neuen Code senden"><span>Code offen</span></button>':'<button class="adm-tag adm-qt" data-q="code" title="Passwort noch nicht gesetzt · klicken: neuen Code senden"><span>Code abgelaufen</span></button>'):'')+(u.adm?'<em class="adm-tag adm">Admin</em>':u.x?'<em class="adm-tag">extern</em>':'')+'</span>'
+    +'<span class="adm-un"><b>'+esc(u.n||u.e.split('@')[0])+'</b>'+(on?'':'<em class="adm-tag">inaktiv</em>')+(u.code?(new Date(u.code)>Date.now()?'<button class="adm-tag code adm-qt" data-q="code" title="Gültig bis '+esc(new Date(u.code).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))+' · klicken: neuen Code senden"><span>Code offen</span></button>':'<button class="adm-tag adm-qt" data-q="code" title="Passwort noch nicht gesetzt · klicken: neuen Code senden"><span>Code abgelaufen</span></button>'):'')+(u.adm?'<em class="adm-tag is-adm">Admin</em>':u.x?'<em class="adm-tag">extern</em>':'')+'</span>'
     +'<span class="adm-ue">'+esc(u.e)+'</span>'
     +(showOrg?'<span class="adm-uo">'+(u.x?'<i>Externer Zugang</i>':og?esc(og.name):'<i>ohne Verband</i>')+'</span>':'')
     +'<span class="adm-role">'+(u.adm?'Admin':u.r==='athlete'?'Athlet:in':'Coach')+'</span>'
@@ -11306,7 +11306,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261209011956'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261209012326'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
