@@ -5234,6 +5234,7 @@ ftViewUI();
 function renderLibSoon(){ if(renderLibSoon.q) return; renderLibSoon.q=true; queueMicrotask(()=>{ renderLibSoon.q=false; renderLib(); }); } /* viele Videos auf einmal hinzufügen → nur einmal zeichnen */
 function renderLib(){
   if(typeof noteDecks==='function') noteDecks(); /* welche Videos in den Ansichten sind, für den nächsten Start */
+  if(typeof ftMarkOpen==='function') ftMarkOpen(); /* Markierung in der Ordnerliste: nur Videos, die gerade offen sind (z. B. nach «Zurücksetzen» keine) */
   const el=$('#lib'); el.innerHTML=''; $('#libCount').textContent=clips.length; if(typeof sideOpenUI==='function') sideOpenUI(); if(typeof renderDemoList==='function') setTimeout(renderDemoList,0);
   el.classList.add('list'); const NAMES=false; /* Vorschaubilder blendet body.side-nothumb aus (Einstellungen) */ el.classList.toggle('names',NAMES); $$('#libView button').forEach(b=>b.classList.toggle('on',b.dataset.lv===(NAMES?'names':'thumbs')));
   // nach Rennen/Training gruppieren (Ort · Disziplin · Datum), Reihenfolge wie geöffnet
@@ -9795,7 +9796,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261209152036'.startsWith('%%')?'dev':'20261209152036',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261210012845'.startsWith('%%')?'dev':'20261210012845',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -10697,10 +10698,12 @@ function ftTitle(n){ const m=VID_RE.test(n.name)?n.meta:null, todo=m&&!m.ok&&!m.
 /* Gleich beschriftete Videos im selben Ordner: Startzeit mit Sekunden, sonst fortlaufende Nummer */
 function ftDup(n,ttl){ const sib=(n.parent&&n.parent.children||[]).filter(k=>k.kind==='file'&&ftTitle(k)===ttl); if(sib.length<2) return {ts:ftTime(n,false),nr:''};
   const ts=ftTime(n,false), same=!ts||sib.filter(k=>ftTime(k,false)===ts).length>1; /* Uhrzeit immer hh:mm; gleiche Minute → Nummer */ return {ts,nr:same?' ('+(sib.indexOf(n)+1)+')':''}; }
+function ftOpenIds(){ return new Set((mode==='single'?[S]:mode==='gps'?[GD]:[A,B]).map( /* nur die Videos der offenen Seite markieren (sonst auf «Ein Video» auch A und B) */d=>d.clip&&d.clip._node&&d.clip._node.id).filter(Boolean)); }
+function ftMarkOpen(){ const ids=ftOpenIds(); $$('#ftree .ft-row.file').forEach(r=>r.classList.toggle('on',ids.has(+r.dataset.id))); }
 function ftRender(){
   const el=$('#ftree'); if(!el) return; el.innerHTML='';
   $('#ftEmpty').hidden=!!FT.roots.length||!(DIR_OK||DIR_RO); $('#ftNote').hidden=DIR_OK||DIR_RO||matchMedia('(pointer:coarse)').matches; /* Handy: der Hinweis zum Ordnerzugriff am Computer hilft dort nicht */ $('#ftRo').hidden=!FT.roots.some(r=>r.ro); $('#ftTools').hidden=false; $('#ftTools').classList.toggle('noroot',!FT.roots.length); $('#sideTree').classList.toggle('has-roots',!!FT.roots.length);
-  const openIds=new Set((mode==='single'?[S]:mode==='gps'?[GD]:[A,B]).map( /* nur die Videos der offenen Seite markieren (sonst auf «Ein Video» auch A und B) */d=>d.clip&&d.clip._node&&d.clip._node.id).filter(Boolean));
+  const openIds=ftOpenIds();
   const row=(n,depth)=>{
     const r=document.createElement('div'); r.className='ft-row '+(n.kind==='directory'?'dir':'file')+(n.root?' root':'')+(openIds.has(n.id)?' on':''); r.dataset.id=n.id; r.style.setProperty('--d',depth);
     if(n.kind==='directory'){
@@ -11327,7 +11330,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261209152036'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261210012845'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
