@@ -4379,6 +4379,9 @@ body.recording .rail button.rail-rec{background:var(--red-l)!important;color:#ff
 #viewCmp .ctl.tim-info{width:32px!important;min-width:32px!important;padding:0!important;justify-content:center}
 #viewCmp .ctl.tim-info svg{width:17px;height:17px}
 #viewCmp .ctl.tim-info.on{background:#fff!important;color:#0d1014!important;border-color:#fff!important}
+/* iOS: langes Druecken/langsames Ziehen im Player markiert keinen Text und oeffnet kein Kopieren-Menue; Eingabefelder bleiben markierbar */
+.card.player{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card.player input,.card.player textarea,.card.player [contenteditable]{user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body class="m-single">
@@ -6078,11 +6081,15 @@ function linkedTick(){
   const exp=A.v.currentTime+G.off;
   if(exp<0||exp>B.dur-0.01){ if(!B.v.paused) B.pause(); if(exp<0&&B.frame!==0) B.seekFrame(0); return; }
   if(B.v.paused){ B.v.currentTime=exp; B.v.playbackRate=A.rate; const p=B.v.play(); if(p) p.catch(()=>{}); B.loopRVFC(); return; }
+  const now=performance.now(); if(now-(G.skT||0)<250||(B.v.seeking&&now-(G.skT||0)<1500)) return; /* B spult noch: abwarten statt gleich wieder spulen */
   // tatsächlich gezeigte Bilder (requestVideoFrameCallback) statt currentTime – genauer
-  const now=performance.now(), pos=d=>(d.mt!=null&&now-d.mtw<250)?d.mt+(now-d.mtw)/1000*d.v.playbackRate:d.v.currentTime;
+  const pos=d=>(d.mt!=null&&now-d.mtw<250)?d.mt+(now-d.mtw)/1000*d.v.playbackRate:d.v.currentTime;
   const err=pos(B)-(pos(A)+G.off); G.errS=(G.errS||0)*0.6+err*0.4;
   const tight=typeof ovAligned==='function'&&ovAligned(); // Overlay: Bilder müssen exakt zusammenpassen
-  if(Math.abs(err)>(tight?0.2:0.25)) { B.v.currentTime=exp; G.errS=0; }
+  if(Math.abs(err)>(tight?0.2:0.25)) { /* Spulen dauert auf dem iPhone bei grossen Videos länger als die Toleranz: B kam danach wieder zu spät an, spulte erneut und blieb so
+       sekundenlang stehen (Meldung 10. Dez. 2026). Darum lernt G.lead aus dem Rest nach dem letzten Spulen, wie weit voraus gespult werden muss. */
+    if(now-(G.skT||0)<3000&&Math.abs(err)<1.5) G.lead=clamp((G.lead||0)-err,0,1.5);
+    B.v.currentTime=Math.min(exp+(G.lead||0),Math.max(0,B.dur-0.02)); G.skT=now; G.errS=0; }
   else if(tight) B.v.playbackRate=clamp(A.rate*(1-G.errS*4),A.rate*0.75,A.rate*1.25);
   else B.v.playbackRate=clamp(A.rate*(1-err*1.5),A.rate*0.85,A.rate*1.15);
 }
@@ -9796,7 +9803,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261210012845'.startsWith('%%')?'dev':'20261210012845',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261210141550'.startsWith('%%')?'dev':'20261210141550',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11330,7 +11337,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261210012845'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261210141550'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
