@@ -4382,6 +4382,10 @@ body.recording .rail button.rail-rec{background:var(--red-l)!important;color:#ff
 /* iOS: langes Druecken/langsames Ziehen im Player markiert keinen Text und oeffnet kein Kopieren-Menue; Eingabefelder bleiben markierbar */
 .card.player{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .card.player input,.card.player textarea,.card.player [contenteditable]{user-select:text;-webkit-user-select:text}
+/* «Fähnchen setzen» unten rechts neben dem Tempo-Knopf (nur beim Korrigieren im fertigen Overlay, Web) */
+#ovFlagB[hidden],#viewCmp:not(.overlay) #ovFlagB{display:none!important}
+#viewCmp #ovFlagB{position:absolute;left:100%;top:0;bottom:0;margin-top:auto;margin-bottom:auto;width:auto!important;min-width:0!important;padding:0 14px!important;gap:7px;background:var(--red-l)!important;color:#fff!important;border-color:transparent!important;font-weight:600;white-space:nowrap}
+#viewCmp #ovFlagB svg{width:16px;height:16px;flex:none}
 </style>
 </head>
 <body class="m-single">
@@ -4938,7 +4942,7 @@ setTimeout(function(){ if(de.classList.contains('vgate')&&!$('lp')&&matchMedia('
         <button class="ctl play" data-act="play" title="Beide abspielen / Pause"></button>
         <button class="ctl" data-act="step" data-n="1" title="1 Bild vor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18l6-6-6-6"/></svg></button>
         <button class="ctl" data-act="end" title="An den Schluss (Ende)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6v12"/><path d="M7 18l6-6-6-6"/></svg></button>
-      <button class="ctl rate-btn" data-act="rate" title="Tempo: Klick wechselt 1× → ½× → ¼× → 0.1× (↑ / ↓ auch 1.5× und 2×)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 12.5l3.5-4"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/></svg><span>1×</span></button></div></div>
+      <button class="ctl rate-btn" data-act="rate" title="Tempo: Klick wechselt 1× → ½× → ¼× → 0.1× (↑ / ↓ auch 1.5× und 2×)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 12.5l3.5-4"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/></svg><span>1×</span></button><button class="ctl ov-flagb" id="ovFlagB" data-ov="fixok" hidden title="Diese Lage als Fähnchen merken – gerechnet wird erst mit «Neu rechnen»"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4 2.5 4H6"/></svg><span>Fähnchen setzen</span></button></div></div>
       <div class="dz dz-r"><div class="grp" id="cTools"></div></div>
     </div>
     <div class="sync-info" id="syncInfo"></div>
@@ -7143,7 +7147,7 @@ function ovRcTwo(){ return !!OV.rc&&PRE.state!=='off'&&!matchMedia('(max-width:7
 function ovRcP(){ const r=OV.rc; if(!r) return null; const now=performance.now(); if(!r.done) r.done=now;
   if(PRE.state==='run'){ r.seen=1; return 0.5+0.5*clamp(PRE.p||0,0,1); }
   if(r.seen||!ovRcTwo()||now-r.done>5000||!preBase()){ OV.rc=null; return null; } return 0.5; } /* kurze Lücke bis die Vorbereitung startet: Anzeige bleibt stehen */
-function ovUI(){ vchipPlace();
+function ovUI(){ vchipPlace(); let flagB=false;
   const v=$('#viewCmp'), k=A.clip&&B.clip?A.clip.id+'|'+B.clip.id:''; if(k!==OV.key){ OV.key=k; OV.T=null; OV.follow=false; OV.pick=null; OV.cut={a:null,b:null}; { const L=A.clip&&A.clip.loop, f=A.fps||A.clip&&A.clip.fps||50; if(L&&L.a!=null){ OV.cut.a=L.a/f; if(L.b!=null) OV.cut.b=(L.b+1)/f; } } /* Start/Ende aus «Ein Video» gelten auch fürs Overlay */ OV.edit=!!k; OV.found=null; OV.foundEx=null; OV.hideB=false; OV.fix=null; OV.HP=[]; OV.conf=null; OV.FL=[]; OV.bk=null; OV.Tk=null; }
   v.classList.toggle('ov-pick-a',OV.pick==='a'); v.classList.toggle('ov-pick-b',OV.pick==='b');
   const split=ovActive()&&!OV.pick&&!OV.T&&!(OV.follow&&(GH.state==='busy'||ovFollowOK())); // bis B ausgerichtet ist: nebeneinander // Schritt 1: nebeneinander, damit A und B einzeln eingestellt werden können
@@ -7178,7 +7182,7 @@ function ovUI(){ vchipPlace();
   else if(OV.fix&&!done){ ttl='B über A'; chips=cut; say='Beim Start B auf A schieben '+FI; tip='Das Bild steht beim Start des Overlays. Im Bild ziehen = verschieben. '+HT+' Einmal hier reicht, danach folgt B der Kamera.';
     acts=ovBtn('edit','Zurück',OVI.back,'ghost','Zurück zu Schritt 1: gleicher Moment, Start und Ende')+ovBtn('mkhand','Overlay erstellen',OVI.go,'pri','Mit dieser Lage rechnen – B folgt danach der Kamera'); }
   else if(OV.fix){ const e=ovE(), fl=OV.FL.some(f=>Math.abs(f.e-e)<0.25), near=fl||OV.K.some(k=>Math.abs(k.e-e)<0.15); ttl='Korrigieren'; say='B auf die Tore ziehen '+FI; tip='«Fähnchen setzen» merkt diese Lage, ohne zu rechnen. So eine oder mehrere unsichere Stellen abgleichen, dann «Neu rechnen»: gerechnet wird ab dem ersten Fähnchen, der vordere Teil bleibt. '+HT;
-    acts=(near?ovBtn('fixdel',fl?'Fähnchen löschen':'Korrektur löschen',OVI.trash,'ghost'):'')+ovBtn('fixno','Abbrechen','','ghost')+(ovFollowOK()?ovBtn('bpts','Zwei Punkte',OVI.pin,'ghost','Zwei gleiche Punkte in A und B antippen, z. B. Torflaggen'):'')+ovBtn('fixok','Fähnchen setzen',OVI.flag,'pri','Diese Lage als Fähnchen merken – gerechnet wird erst mit «Neu rechnen»'); }
+    acts=(near?ovBtn('fixdel',fl?'Fähnchen löschen':'Korrektur löschen',OVI.trash,'ghost'):'')+ovBtn('fixno','Abbrechen','','ghost')+(ovFollowOK()?ovBtn('bpts','Zwei Punkte',OVI.pin,'ghost','Zwei gleiche Punkte in A und B antippen, z. B. Torflaggen'):'')+(OV_PHONE.matches?ovBtn('fixok','Fähnchen setzen',OVI.flag,'pri','Diese Lage als Fähnchen merken – gerechnet wird erst mit «Neu rechnen»'):''); flagB=!OV_PHONE.matches; } /* Web: «Fähnchen setzen» steht unten rechts neben dem Tempo-Knopf (Entscheid 15. Dez. 2026), Handy: weiter oben */
   else if(st===1){ ttl='Gleicher Moment'; say='A und B aufs selbe Tor, dann Start und Ende setzen.'; chips=cutX;
     tip='Video anklicken: nur dieses läuft (Schloss offen), nochmals: wieder gemeinsam. Gleicher Moment am besten beim ersten Tor, bei weit auseinander liegenden Läufen in der Mitte. «Start» und «Ende» setzen den Teil fürs Overlay (sonst so weit beide laufen) – später nicht mehr änderbar.';
     const nmOn=$('#viewCmp').classList.contains('ov-names'), tg=ovBtn('cfgap','Rückstand','','tog'+(OVGAP.on?' on':''),'Rückstand-Pille ein / aus')+(typeof ovGpsPair==='function'&&ovGpsPair()?ovBtn('cfgps','Tacho',OVG.on?OVI.ok:'','ghost','GPS-Tacho ein / aus'):''); /* Anzeigen gleich hier wählen – kein eigener Schritt «Bereit» mehr */
@@ -7197,6 +7201,7 @@ function ovUI(){ vchipPlace();
       +(OV_PHONE.matches||GH.coarse?'':ovBtn('fixhere','Stelle korrigieren',OVI.fix,'ghost',FH))
       +ovMore([OV_PHONE.matches&&!GH.coarse?['fixhere','Stelle korrigieren',OVI.fix]:null,OVT_READY?['ovtrailnew',OVT.keys.a.length&&OVT.key===GH.key?'Spur bearbeiten (antippen)':'Spur hinter Fahrer:innen setzen …',OVI.pin]:null,OVT_READY&&OVT.trk&&OVT.key===GH.key?['ovtrail',OVT.on?'Spur ausblenden':'Spur einblenden',OVI.go]:null,ovGpsPair()?['ovgps',OVG.on?'GPS-Tacho ausblenden':'GPS-Tacho einblenden',OVI.go]:null,['ovgap',OVGAP.on?'Rückstand ausblenden':'Rückstand einblenden',OVI.go],LAY.length<3?['addrun','Weiteren Lauf dazunehmen',OVI.plus]:null,['make','Neu berechnen',OVI.go],['edit','Zurück zu Schritt 1',OVI.back]])+ovSaveBtn(); }
   // drei Zonen: links Schritt (+ Zustand), Mitte kurzer Hinweis, rechts Knöpfe – nur neu zeichnen, wenn sich etwas ändert (sonst gehen Klicks verloren)
+  { const fb=$('#ovFlagB'); if(fb&&fb.hidden===flagB) fb.hidden=!flagB; if(fb&&flagB){ const rb=$('#viewCmp .rate-btn'), ab=getComputedStyle(rb).position==='absolute', ml=ab?(20+rb.offsetWidth)+'px':'6px'; fb.style.position=ab?'':'static'; if(fb.style.marginLeft!==ml) fb.style.marginLeft=ml; } } /* rechts neben dem Tempo-Knopf, der selbst neben der mittigen Gruppe hängt */
   const te=$('#ovTtl'); if(te.textContent!==ttl) te.textContent=ttl;
   $$('#ovSteps li').forEach(li=>{ const n=+li.dataset.st, sp=$('span',li), tx=li.classList.contains('on')?ttl:OVSTEPN[n-1]; if(sp.textContent!==tx) sp.textContent=tx; }); const pnl=$('#ovPanel'); if(pnl.classList.contains('ov-done')!==dot){ pnl.classList.toggle('ov-done',dot); v.classList.toggle('ov-fin',dot); ovFit(); } // Fertig: Schritte ausblenden, Platz für den Hinweis
   const se=$('#ovSt'); if(se.hidden===dot){ se.hidden=!dot; se._k=null; } if(dot) ovStUpd();
@@ -8056,7 +8061,7 @@ function renderOv(){
     else if(e.key==='Enter'){ e.stopPropagation(); e.preventDefault(); const b=$('[data-ov="fixok"]')||$('[data-ov="mkhand"]'); if(b) b.click(); }
     else if(e.key==='Escape'){ const b=$('[data-ov="fixno"]'); if(!b) return; e.stopPropagation(); e.preventDefault(); b.click(); } },true);
   ['pointerup','pointermove','click','dblclick'].forEach(t=>st.addEventListener(t,e=>{ block(e); },true));
-  $('#ovPanel').addEventListener('click',e=>{ const b=e.target.closest('[data-ov]'); if(!b) return; const a=b.dataset.ov;
+  const ovClick=e=>{ const b=e.target.closest('[data-ov]'); if(!b) return; const a=b.dataset.ov;
     if(a==='more'){ OV.more=!OV.more; OV.svm=false; ovUI(); return; } OV.more=false;
     if(a==='save'){ if(ovSaveWait()) return; OV.svm=false; ovUI(); return saveCut(); } OV.svm=false; /* direkt Start bis Ende speichern */
     if(a==='prev') return ovPrevStart();
@@ -8104,7 +8109,8 @@ function renderOv(){
     else if(a==='fixok'){ const e=ovE(); OV.K=OV.K.filter(k=>Math.abs(k.e-e)>=0.15); OV.K.push({e,...OV.fix}); OV.K.sort((p,q)=>p.e-q.e); OV.fix=null; toast('Korrektur übernommen – gilt hier und läuft über ±3 s weich aus.',2600); }
     else if(a==='fixdel'){ const e=ovE(), nf=OV.FL.length; OV.FL=OV.FL.filter(f=>Math.abs(f.e-e)>=0.25); if(OV.FL.length<nf){ OV.fix=null; A.dirty=true; decks.forEach(d=>d.dirty=true); toast('Fähnchen gelöscht.',1400); } else { OV.K=OV.K.filter(k=>Math.abs(k.e-e)>=0.15); OV.fix=null; toast('Korrektur gelöscht.',1400); } }
     else if(a==='fixall'){ if(!ovFlagsGuard()) return ovUI(); ovKill(); toast('Alle Korrekturen entfernt.',1400); }
-    ovUI(); });
+    ovUI(); };
+  $('#ovPanel').addEventListener('click',ovClick); { const fb=$('#ovFlagB'); if(fb) fb.addEventListener('click',ovClick); } /* «Fähnchen setzen» sitzt im Web in der unteren Leiste */
   { const pn=$('#ovPanel');
     pn.addEventListener('mouseover',e=>{ if(e.target.closest('[data-ovinfo]')) ovBub(true); });
     pn.addEventListener('mouseout',e=>{ if(e.target.closest('[data-ovinfo]')&&!OV.bubPin&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('[data-ovinfo]'))) ovBub(false); });
@@ -9804,7 +9810,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261215151013'.startsWith('%%')?'dev':'20261215151013',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261215153017'.startsWith('%%')?'dev':'20261215153017',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11338,7 +11344,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261215151013'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261215153017'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
