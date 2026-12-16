@@ -6605,7 +6605,8 @@ class FrameSrc{
       /* kleine Lesezugriffe (Kopfdaten) in 256-KB-Blöcken bündeln und merken; «no-store», sonst wartet der Browser auf das gleichzeitige Laden im Videoplayer (gleiche Adresse) */
       const BS=1<<18, BK=FrameSrc.bk||(FrameSrc.bk=new Map()), blk=BK.get(url)||new Map(), cap=matchMedia('(max-width:760px)').matches?48:400; BK.set(url,blk); while(BK.size>4) BK.delete(BK.keys().next().value); /* Blöcke bleiben je Video erhalten: Berechnung, Feinabgleich und Vorschau laden sie nur einmal */ const get=(a,b)=>fetch(url,{cache:'no-store',headers:{Range:'bytes='+a+'-'+(Math.max(a,b)-1)}}).then(rr=>{ if(rr.status!==206&&!(rr.ok&&a===0)) throw new Error('Range '+rr.status); return rr.arrayBuffer(); });
       const load=i=>{ if(!blk.has(i)&&i*BS<size){ const p=get(i*BS,Math.min(size,(i+1)*BS)); p.catch(()=>blk.delete(i)); blk.set(i,p); while(blk.size>cap) blk.delete(blk.keys().next().value); } return blk.get(i); }, block=i=>{ const p=load(i); load(i+1); load(i+2); /* zwei Blöcke voraus: Wartezeiten bei langsamer Leitung überbrücken */ return p; };
-      return {size,range:true,slice:(a,b)=>({arrayBuffer:async()=>{ const q=FrameSrc.bc&&FrameSrc.bc.get(url); if(q&&q.done) return (await q).slice(a,b).arrayBuffer(); b=Math.min(b,size); if(b<=a) return new ArrayBuffer(0);
+      return {size,range:true,raw:async(a,b)=>{ const q=FrameSrc.bc&&FrameSrc.bc.get(url); if(q&&q.done) return (await q).slice(a,b).arrayBuffer(); return get(a,Math.min(b,size)); }, /* direkt, ohne Block-Speicher: FrameSrc merkt sich seine Stücke selbst (sonst doppelt im Speicher) */
+        slice:(a,b)=>({arrayBuffer:async()=>{ const q=FrameSrc.bc&&FrameSrc.bc.get(url); if(q&&q.done) return (await q).slice(a,b).arrayBuffer(); b=Math.min(b,size); if(b<=a) return new ArrayBuffer(0);
         if(b-a>(1<<20)) return get(a,b);
         const i0=Math.floor(a/BS), i1=Math.floor((b-1)/BS), parts=await Promise.all(Array.from({length:i1-i0+1},(_,k)=>block(i0+k))), out=new Uint8Array(b-a);
         parts.forEach((ab,k)=>{ const bs=(i0+k)*BS, s0=Math.max(a,bs)-bs, s1=Math.min(b,bs+ab.byteLength)-bs; if(s1>s0) out.set(new Uint8Array(ab,s0,s1-s0),Math.max(a,bs)-a); }); return out.buffer; }})}; } }catch(e){}
@@ -6618,9 +6619,10 @@ class FrameSrc{
     catch(e){ f.why=String(e&&e.message||e); return f._slow(); } }
   async _slow(){ if(this.v) return this; this.fast=false; try{ this.dec&&this.dec.state!=='closed'&&this.dec.close(); }catch(e){} this.hold=null; this._drop(); this.v=await loadV(this.url); this.w=this.v.videoWidth; this.h=this.v.videoHeight; this.dur=this.v.duration; return this; }
   _mk(){ const me=this; this.dec=new VideoDecoder({output:fr=>me._out(fr),error:e=>{ me.err=e; me._wake(); me._wakeDq(); }}); this.dec.addEventListener('dequeue',()=>me._wakeDq()); this.dec.configure(this.cfg); this.needKey=true; }
-  _out(fr){ const c=this.cache; { const ix=this.T.byTs.get(fr.timestamp); if(ix!=null) this.pend.delete(ix); } if(this.dead||c.has(fr.timestamp)||(this.want!=null&&fr.timestamp<this.want)){ fr.close(); this._wake(); return; } /* Bilder vor dem Ziel sofort freigeben – iOS hat nur wenige Bildpuffer, sonst bleibt der Decoder stehen */
+  _out(fr){ this.prog=performance.now(); const c=this.cache; { const ix=this.T.byTs.get(fr.timestamp); if(ix!=null) this.pend.delete(ix); } if(this.dead||c.has(fr.timestamp)||(this.want!=null&&fr.timestamp<this.want)){ fr.close(); this._wake(); return; } /* Bilder vor dem Ziel sofort freigeben – iOS hat nur wenige Bildpuffer, sonst bleibt der Decoder stehen */
     c.set(fr.timestamp,fr); const cap=FrameSrc.capN();
     while(c.size>cap){ const w=this.want!=null?this.want:-1; let k=null, old=null; if(FrameSrc.phone()){ for(const q of c.keys()) if(q!==this.need){ k=q; break; } } /* Handy: Verhalten wie bisher (auf dem iPhone bewährt) */ else { for(const q of c.keys()){ if(q===this.need) continue; if(q<w){ if(old==null||q<old) old=q; } else if(k==null||q>k) k=q; } if(old!=null) k=old; } if(k==null) break; const o=c.get(k); c.delete(k); if(o!==this.hold) o.close(); } this._wake(); } /* zuerst Bilder vor dem gesuchten freigeben, sonst das am weitesten vorausliegende – nie das nächste: sonst muss der Decoder ab Schlüsselbild neu anfangen (bei Videos mit Schlüsselbild nur alle ~8 s sehr teuer) */
+  static get CS(){ return 1<<19; } /* Stückgrösse beim Lesen übers Netz */
   static phone(){ if(FrameSrc.ph==null) FrameSrc.ph=matchMedia('(pointer:coarse)').matches; return FrameSrc.ph; }
   static capN(){ return FrameSrc.phone()?3:6; } /* Handy (iOS): wenige Bildpuffer; Computer: ein paar Bilder voraus /* das gerade gesuchte Bild (need) nie verdrängen: gibt der Decoder unter Last mehrere Bilder auf einmal aus, ging es sonst verloren und es kam ein Bild ~1 s später */
   _wake(){ const r=this.wk; if(r){ this.wk=null; r(); } }
@@ -6628,7 +6630,19 @@ class FrameSrc{
   _wakeDq(){ const r=this.wkd; if(r){ this.wkd=null; r(); } }
   _waitDq(ms){ return new Promise(r=>{ this.wkd=r; setTimeout(r,ms||400); }); } /* wartet, bis der Decoder ein Paket angenommen hat */
   _drop(){ if(this.cache){ for(const fr of this.cache.values()) if(fr!==this.hold) fr.close(); this.cache.clear(); } }
-  async _bytes(off,sz){ const w=this.win; if(w&&off>=w.a&&off+sz<=w.b) return new Uint8Array(w.buf,off-w.a,sz); const n=Math.max(sz,this.bl.range?(this.nw=Math.min(6<<20,(this.nw||(1<<18))*2)):6<<20), a=off, b=Math.min(this.bl.size,a+n); const buf=await this.bl.slice(a,b).arrayBuffer(); this.win={a,b,buf}; return new Uint8Array(buf,0,sz); }
+  async _bytes(off,sz){ if(this.bl.range) return this._rbytes(off,sz); const w=this.win; if(w&&off>=w.a&&off+sz<=w.b) return new Uint8Array(w.buf,off-w.a,sz); const n=Math.max(sz,this.bl.range?(this.nw=Math.min(6<<20,(this.nw||(1<<18))*2)):6<<20), a=off, b=Math.min(this.bl.size,a+n); const buf=await this.bl.slice(a,b).arrayBuffer(); this.win={a,b,buf}; return new Uint8Array(buf,0,sz); }
+  /* online: feste 512-KB-Stücke, je Video gemerkt. Vorausladen erst, wenn das gebrauchte Stück da ist, und je weiter es vorwärts geht, desto mehr
+     (bis 4 MB): das erste Bild kommt so schnell wie bisher, danach wartet der Decoder kaum noch aufs Netz. Prüfen, Speichern und Vorschau lesen
+     dieselben Stellen – vorher wurde jedes Mal neu geladen, und bei langsamem WLAN sah das Warten wie ein hängender Decoder aus (Meldung 16. Dez. 2026: Speichern 15 Min.) */
+  async _rbytes(off,sz){ const CS=FrameSrc.CS, i0=Math.floor(off/CS), i1=Math.floor((off+sz-1)/CS), li=this.li;
+    this.pf=li!=null&&i0>=li-1&&i0<=li+(this.pf||0)+1?Math.min(FrameSrc.phone()?2:8,(this.pf||0)+(i1>li?1:0)):0; this.li=i1; /* vorwärts lesen → mehr voraus, Sprung → neu anfangen */
+    this.netN=(this.netN||0)+1; let parts; try{ parts=await Promise.all(Array.from({length:i1-i0+1},(_,k)=>this._chunk(i0+k))); } finally{ this.netN--; this.prog=performance.now(); }
+    for(let k=1;k<=this.pf;k++) this._chunk(i1+k);
+    if(parts.length===1) return new Uint8Array(parts[0],off-i0*CS,sz);
+    const out=new Uint8Array(sz); let p=0; parts.forEach((ab,k)=>{ const s=k?0:off-i0*CS, e=Math.min(ab.byteLength,off+sz-(i0+k)*CS); out.set(new Uint8Array(ab,s,e-s),p); p+=e-s; }); return out; }
+  _chunk(i){ const CS=FrameSrc.CS, C=FrameSrc.ck||(FrameSrc.ck=new Map()), k=this.url+'#'+i; if(i*CS>=this.bl.size) return null;
+    let p=C.get(k); if(p){ C.delete(k); C.set(k,p); return p; } /* zuletzt gebraucht nach hinten: verdrängt wird das am längsten nicht gebrauchte */
+    p=this.bl.raw(i*CS,Math.min(this.bl.size,(i+1)*CS)); p.catch(()=>C.delete(k)); C.set(k,p); const cap=FrameSrc.phone()?24:256; while(C.size>cap) C.delete(C.keys().next().value); return p; } /* Computer bis 128 MB, Handy 12 MB */
   _idx(t){ const P=this.T.P, S=this.T.S, tt=t+1e-4; let lo=0, hi=P.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(S[P[m]].t<=tt) lo=m; else hi=m-1; } return P[lo]; }
   _hold(fr){ const h=this.hold; if(h&&h!==fr&&!this.cache.has(h.timestamp)){ try{ h.close(); }catch(e){} } this.hold=fr; return this.rot?this._rot(fr):fr; }
   _rot(fr){ /* gedrehtes Video: Bild wie im Player aufrecht zurückgeben (zwei Leinwände abwechselnd, damit das vorige Bild gültig bleibt) */ const i=this.rci=1-this.rci; let c=this.rc[i]; if(!c){ c=this.rc[i]=document.createElement('canvas'); c.width=this.w; c.height=this.h; }
@@ -6637,8 +6651,8 @@ class FrameSrc{
     x.drawImage(fr,0,0,this.T.w,this.T.h); x.setTransform(1,0,0,1,0,0); return c; }
   _near(ts){ let best=null, bd=1e18; for(const fr of this.cache.values()){ const d=Math.abs(fr.timestamp-ts); if(d<bd){ bd=d; best=fr; } } return best; }
   at(t){ /* Aufrufe nacheinander abarbeiten (ein Decoder, eine Position) */ const run=()=>this._atSafe(t); const p=(this.q||Promise.resolve()).then(run,run); this.q=p.catch(()=>{}); return p; }
-  async _atSafe(t){ if(!this.fast) return this._at(t); let to; const lim=new Promise(r=>{ to=setTimeout(()=>r('zeit'),this.first?6000:3500); }); /* Zeitlimit: hängt der Decoder (z. B. iOS), auf <video> umschalten */
-    const r=await Promise.race([this._at(t).then(x=>({x}),e=>({e})),lim]); clearTimeout(to); this.first=true;
+  async _atSafe(t){ if(!this.fast) return this._at(t); let iv; const lim=new Promise(r=>{ const t0=performance.now(), L=this.first?6000:3500; this.prog=t0; iv=setInterval(()=>{ const n=performance.now(); if(this.netN>0) this.prog=n; if(n-this.prog>L||n-t0>90000) r('zeit'); },250); }); /* Zeitlimit: hängt der Decoder (z. B. iOS), auf <video> umschalten. Warten aufs Netz zählt nicht (langsames WLAN war sonst ein «Hänger» und der Rest lief Bild für Bild über <video>) */
+    const r=await Promise.race([this._at(t).then(x=>({x}),e=>({e})),lim]); clearInterval(iv); this.first=true;
     if(r==='zeit'||r.e){ console.warn('FrameSrc: Decoder → <video>',r==='zeit'?'Zeitlimit':r.e); this.dead=true; if(r==='zeit') FrameSrc.offN=(FrameSrc.offN||0)+1; FrameSrc.off=FrameSrc.off||FrameSrc.offN>=2; /* erst nach zwei Hängern ganz abschalten (am Mac reicht ein kurzer Stau sonst für die ganze Sitzung) */ await this._slow(); await seekV(this.v,t); return this.v; }
     return r.x; }
   async _at(t){ if(!this.fast){ await seekV(this.v,t); return this.v; }
@@ -9665,7 +9679,7 @@ async function startExportDec(o){ const {ds,D,r,opt,cv,x,wcCfg,ovl,W,H,bar,ws,ga
   const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:cv.width,height:cv.height},fastStart:'in-memory',firstTimestampBehavior:'offset'});
   const enc=new VideoEncoder({output:(ch,meta)=>{ try{ muxer.addVideoChunk(ch,meta); }catch(e){ EXP.wcErr=e; } },error:e=>{ EXP.wcErr=e; }}); enc.configure(wcCfg);
   const name=ovl?expOvName():base(D.clip.name)+(mode==='cmp'?'_vs_'+base(B.clip.name):'')+'_F'+r.a+'-'+r.b+(EXP.rate<1?'_'+String(EXP.rate).replace('.',',')+'x':'');
-  Object.assign(EXP,{pt:null,hang:false,live:true,wc:true,dec:true,srcs,prevF:ds.map(d=>d.frame),muxer,enc,wcErr:null,ovl,x,cv,W,H,bar,ws,gap,opt,ds,D,tEnd:(r.b+0.5)/D.fps,t0:r.a/D.fps,prevRate,prevLoop,name,mime:'video/mp4',started:true,cancel:false,nf:0,lastTs:-1,rew:0,okN:0,expN:r.b-r.a+1,srcN:0,drop:0,curT:null,tf0:null,hOff:0});
+  Object.assign(EXP,{pt:null,hang:false,live:true,wc:true,dec:true,srcs,prevF:ds.map(d=>d.frame),muxer,enc,wcErr:null,ovl,x,cv,W,H,bar,ws,gap,opt,ds,D,tEnd:(r.b+0.5)/D.fps,t0:r.a/D.fps,prevRate,prevLoop,name,mime:'video/mp4',started:true,cancel:false,nf:0,lastTs:-1,rew:0,okN:0,expN:r.b-r.a+1,srcN:0,drop:0,curT:null,tf0:null,tq:null,hOff:0});
   $('#expGo').textContent='Abbrechen'; $('#expProg').hidden=false; clearInterval(EXP.wd);
   const E=EXP, dup=Math.max(1,Math.round(25/(D.fps*EXP.rate))), fdt=1/(D.fps*EXP.rate), frs=[];
   (async()=>{ try{
@@ -9714,7 +9728,7 @@ function exportFrame(){
     const t=(D.frame/D.fps).toFixed(2)+' s · F '+D.frame+(EXP.rate<1?'  ·  '+fmtRate(EXP.rate)+' Zeitlupe':''); x.fillText(t+'   Swiss-Ski Video-Lab',W-bar*0.45,y);
     x.fillStyle='#DA291C'; x.fillRect(0,H,W*clamp(((E.curT!=null?E.curT:D.v.currentTime)-E.t0)/(E.tEnd-E.t0),0,1),Math.max(2,Math.round(bar*0.05))); }
   const f=E.dec?clamp(E.srcN/Math.max(1,E.expN),0,1):clamp(((E.curT!=null?E.curT:D.v.currentTime)-E.t0)/(E.tEnd-E.t0),0,1); $('#expProg i').style.width=(f*100)+'%';
-  if(E.dec){ const rest=E.srcN>5&&E.tf0?(performance.now()-E.tf0)/1000/(E.srcN-1)*(E.expN-E.srcN):null; $('#expProg span').textContent='Bild '+Math.min(E.srcN+1,E.expN)+' / '+E.expN+(rest!=null?' · noch ca. '+Math.max(1,Math.ceil(rest))+' s':'');
+  if(E.dec){ const now=performance.now(), q=E.tq||(E.tq=[]); if(!q.length||q[q.length-1][0]!==E.srcN) q.push([E.srcN,now]); while(q.length>60) q.shift(); const q0=q[0], rest=E.srcN>5&&E.srcN>q0[0]?(now-q0[1])/1000/(E.srcN-q0[0])*(E.expN-E.srcN):null; /* Restzeit aus den letzten 60 Bildern: wird es unterwegs langsamer, stimmt sie trotzdem (vorher blieb «noch ca. 75 s» minutenlang stehen) */ $('#expProg span').textContent='Bild '+Math.min(E.srcN+1,E.expN)+' / '+E.expN+(rest!=null?' · noch ca. '+Math.max(1,Math.ceil(rest))+' s':'');
     const tb=rest!=null&&E.tw0&&E.srcN>12?$('#expSum .es-t b'):null; if(tb){ const t=(performance.now()-E.tw0)/1000+rest; tb.textContent='ca. '+(t>=60?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+' min':t.toFixed(1)+' s'); } /* Rechenzeit: gemessen statt Startwert, sobald das Gerät ein paar Bilder gerechnet hat */ } else $('#expProg span').textContent='Export läuft · '+Math.round(f*100)+' %';
   if(E.inCb) return; // Schnell-Export: Abschluss im Bild-Rückruf
   if(!E.wc&&mode==='single'){ /* Aufnahme-Export: am Standbild das Video anhalten, die Aufnahme läuft weiter */
@@ -9827,7 +9841,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261216095058'.startsWith('%%')?'dev':'20261216095058',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261216174942'.startsWith('%%')?'dev':'20261216174942',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -11361,7 +11375,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261216095058'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261216174942'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
