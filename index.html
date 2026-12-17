@@ -4594,12 +4594,12 @@ var K='vlab:auth', SB='https://sswtnkwqkmokozrcqrxf.supabase.co', PK='sb_publish
 var de=document.documentElement, $=function(s){return document.getElementById(s)};
 function sess(){ try{ var s=JSON.parse(localStorage.getItem(K)||'null'); if(s&&s.e&&s.exp>Date.now()) return s; }catch(e){} return null; }
 window.vlabAuth={ get:sess, logout:function(){ var s=sess(); if(s&&devOn()) try{ fetch(SB+'/rest/v1/rpc/vlab_device_out2',{method:'POST',headers:{'apikey':PK,'Content-Type':'application/json'},body:JSON.stringify({p_t:s.k||'',p_dev:devId()}),keepalive:true}).catch(function(){}); }catch(e){} try{ localStorage.removeItem(K); }catch(e){} setTimeout(function(){ location.reload(); },devOn()?250:0); },
-  hash:function(e,p){ return hash(e,p); }, /* für Funktionen, die das Passwort nochmals prüfen (Nutzungsanalyse) – Hash bleibt nur im Speicher */
+  hash:function(e,p){ return hash(e,p); }, /* für Benutzerverwaltung (Konto anlegen, Zugangscode) – Hash bleibt nur im Speicher */
   tok:function(){ var s=sess(); return s&&s.k||''; },
   dev:function(){ return devId(); }, /* Kennung dieses Geräts (Profil › Meine Geräte) */ /* Sitzungs-Schlüssel vom Server (vlab_login) – damit prüfen alle Funktionen, wer angemeldet ist */
   rpc:function(fn,body){ return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':PK,'Content-Type':'application/json'},body:JSON.stringify(body)}); },
   admin:function(){ var s=sess(); return !!(s&&(s.adm||/siebenthal|franzen|bruhin|pleus/i.test(s.e))); },
-  ana:function(){ var s=sess(); return !!(s&&(s.adm||/siebenthal|franzen|bruhin|pleus/i.test(s.e))&&/siebenthal|bruhin/i.test(s.e)); } }; /* Nutzungsanalyse: nur Bruhin und Siebenthal (Server: vlab_ana_ok in vlab_stats) */ /* nur Anzeige der Knöpfe – Daten gibt der Server nur Admins (vlab_admins, Admin-Passwort) */
+  ana:function(){ var s=sess(); return !!(s&&(s.adm||/siebenthal|franzen|bruhin|pleus/i.test(s.e))&&/siebenthal|bruhin|franzen/i.test(s.e)); } }; /* Nutzungsanalyse: nur Bruhin, Franzen und Siebenthal (Server: vlab_ana_ok in vlab_stats2, prüft die Login-Sitzung) */ /* nur Anzeige der Knöpfe – Daten gibt nur der Server */
 /* Nutzung zählen: nur wer (E-Mail), was (Start, Overlay, Export), wann, wo (Lab/Field, prod/staging) – keine Videos, keine Namen.
    Warteschlange im Browser, gesendet sobald online (auch offline erstellte Overlays zählen). Lokal (Tests, eigener Rechner) wird nichts gesendet. */
 var QK='vlab:q', APP=location.pathname.indexOf('/field/')>=0?'field':'lab', ENV=window.VLAB_ENV||(location.protocol==='file:'||/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.)/.test(location.hostname)?'local':'prod');
@@ -7388,31 +7388,26 @@ function ovDrawB(x,ox,oy,w,h){ // B ausgerichtet über ein A-Bild der Grösse w�
   else { const k=w/A.v.videoWidth, M=OV.T; x.setTransform(k*M[0],k*M[3],k*M[1],k*M[4],k*M[2]+ox,k*M[5]+oy); x.drawImage(B.xImg||B.v,0,0,B.v.videoWidth,B.v.videoHeight); }
   x.restore(); x.save(); x.beginPath(); x.rect(ox,oy,w,h); x.clip(); layerDraw(x,ox,oy,w); x.restore(); tagsDrawTo(x,ox,oy,w,h); }
 /* Nutzungsanalyse (nur Admins): Passwort wird nochmals geprüft (Server: vlab_login + vlab_admins), Hash nur im Speicher dieser Seite */
-const USE={h:null,days:30,data:null,sort:'o'};
+const USE={days:30,data:null,sort:'o'}; /* Analyse prüft die Login-Sitzung (vlab_stats2), kein Passwort mehr */
 const STG_ON=true; /* Admins wechseln über das Profilmenü zwischen Live- und Staging-Seite (false = Wechsel von der Live-Seite gesperrt) */
 const stgOff=()=>!STG_ON&&window.VLAB_ENV!=='staging';
 function stgGo(){ if(stgOff()) return; location.href=window.VLAB_ENV==='staging'?'../':'staging/'; } /* Admins: zwischen Live- und Staging-Seite wechseln */
 function useOpen(){ let m=$('#useModal'); if(!m){ m=document.createElement('div'); m.className='modal'; m.id='useModal'; document.body.appendChild(m);
     m.addEventListener('pointerdown',e=>{ if(e.target===m) m.classList.remove('on'); }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&m.classList.contains('on')) m.classList.remove('on'); }); }
-  m.classList.add('on'); if(USE.h) useLoad(); else usePw(); }
+  m.classList.add('on'); useLoad(); }
 function useRange(){ const D=USE.data; if(!D) return ''; const S=D.series||[]; let i0=0; if(USE.days>=3650){ while(i0<S.length-1&&!(+S[i0].z||+S[i0].o||+S[i0].x)) i0++; }
   const f=d=>new Date(d+'T12:00:00').toLocaleDateString('de-CH',{day:'numeric',month:'short',year:'numeric'}); return S.length?(S[i0].d===S[S.length-1].d?f(S[i0].d):f(S[i0].d)+' – '+f(S[S.length-1].d)):''; }
 function useShell(body){ const m=$('#useModal'); const seg=[[1,'1 Tag'],[3,'3 Tage'],[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage'],[3650,'Alles']].map(([d,l])=>'<button data-d="'+d+'"'+(USE.days===d?' class="on"':'')+'>'+l+'</button>').join('');
   const sub=USE.data&&body.indexOf('use-kpi')>=0?useRange()+' · Live-Seite · ohne eigene Nutzung (Admins)':'Video-Lab und Field · nur die Live-Seite · ohne Admins';
-  m.innerHTML='<div class="use" role="dialog" aria-label="Nutzungsanalyse"><div class="use-hd"><span class="use-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="use-tt"><h3>Nutzungsanalyse</h3><span class="use-sub"></span></div>'+(USE.h?'<div class="use-seg">'+seg+'</div>':'')+'<button class="use-x" aria-label="Schliessen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+body+'</div>';
+  m.innerHTML='<div class="use" role="dialog" aria-label="Nutzungsanalyse"><div class="use-hd"><span class="use-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="use-tt"><h3>Nutzungsanalyse</h3><span class="use-sub"></span></div>'+'<div class="use-seg">'+seg+'</div>'+'<button class="use-x" aria-label="Schliessen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+body+'</div>';
   $('.use-sub',m).textContent=sub; $('.use-x',m).onclick=()=>m.classList.remove('on');
   m.querySelectorAll('.use-seg button').forEach(b=>b.onclick=()=>{ USE.days=+b.dataset.d; useLoad(); }); return m; }
-function usePw(msg){ const s=window.vlabAuth&&vlabAuth.get()||{};
-  const m=useShell('<form class="use-pw"><p>Zum Schutz der Zahlen bitte das Passwort für <b></b> nochmals eingeben.</p><input type="password" autocomplete="current-password" placeholder="Passwort"><span class="err"></span><button class="btn-pri" type="submit">Analyse anzeigen</button></form>');
-  $('.use-pw b',m).textContent=s.e||''; const f=$('.use-pw',m), inp=$('input',f), er=$('.err',f), go=$('button',f); er.textContent=msg||''; setTimeout(()=>inp.focus(),60);
-  f.onsubmit=async ev=>{ ev.preventDefault(); if(!inp.value) return; go.disabled=true; go.textContent='Prüfen …'; try{ USE.h=await vlabAuth.hash(s.e,inp.value); inp.value=''; await useLoad(); }catch(e){ USE.h=null; er.textContent='Keine Verbindung.'; go.disabled=false; go.textContent='Analyse anzeigen'; } }; }
-async function useLoad(){ const s=window.vlabAuth&&vlabAuth.get(); if(!s||!USE.h){ usePw(); return; }
+async function useLoad(){ const s=window.vlabAuth&&vlabAuth.get(); if(!s) return;
   if(!USE.data) useShell('<div class="use-empty">Zahlen werden geladen …</div>'); else { const k=$('#useModal .use-seg'); if(k) k.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===USE.days)); }
-  const call=d=>vlabAuth.rpc('vlab_stats',{p_e:s.e,p_h:USE.h,p_days:d}).then(async r=>{ const j=await r.json().catch(()=>null); return (!r.ok&&!(j&&j.err))?{ok:false,err:'http'}:j; }).catch(()=>({ok:false,err:'net'}));
+  const call=d=>vlabAuth.rpc('vlab_stats2',{p_t:vlabAuth.tok(),p_days:d}).then(async r=>{ const j=await r.json().catch(()=>null); return (!r.ok&&!(j&&j.err))?{ok:false,err:'http'}:j; }).catch(()=>({ok:false,err:'net'}));
   /* Vergleich mit der Vorperiode: zweiter Aufruf über die doppelte Zeit, nur die Tagesreihe wird gebraucht */
   const [j,jp]=await Promise.all([call(USE.days),USE.days<3650?call(USE.days*2):Promise.resolve(null)]);
-  if(!j||!j.ok){ const er=j&&j.err; USE.data=null; if(er==='bad'){ USE.h=null; usePw('Passwort stimmt nicht.'); return; } if(er==='locked'){ USE.h=null; usePw('Zu viele Fehlversuche. Bitte in 15 Minuten nochmals.'); return; }
-    useShell('<div class="use-empty">'+(er==='denied'?'Dieses Konto hat keinen Zugriff auf die Nutzungsanalyse.':er==='net'?'Keine Verbindung – bitte später nochmals.':'Analyse im Moment nicht verfügbar.')+'</div>'); return; }
+  if(!j||!j.ok){ const er=j&&j.err; USE.data=null; useShell('<div class="use-empty">'+(er==='sess'?'Anmeldung abgelaufen – bitte ab- und wieder anmelden.':er==='denied'?'Dieses Konto hat keinen Zugriff auf die Nutzungsanalyse.':er==='net'?'Keine Verbindung – bitte später nochmals.':'Analyse im Moment nicht verfügbar.')+'</div>'); return; }
   USE.prev=null; if(jp&&jp.ok&&jp.series){ const P=jp.series.slice(0,Math.max(0,jp.series.length-(j.series||[]).length)); USE.prev={z:0,o:0,x:0}; P.forEach(r=>{ USE.prev.z+=+r.z||0; USE.prev.o+=+r.o||0; USE.prev.x+=+r.x||0; }); }
   USE.data=j; useRender(); }
 /* Tagesreihe → Balken: bis 45 Tage je Tag, bis 200 Tage je Woche, sonst je Monat; bei «Alles» erst ab der ersten Nutzung */
@@ -9841,7 +9836,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261216174942'.startsWith('%%')?'dev':'20261216174942',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261217140841'.startsWith('%%')?'dev':'20261217140841',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
@@ -9872,8 +9867,8 @@ function fbOpen(){ if(!fbOn()){ toast('Melden geht erst, wenn die Cloud eingeric
 window.fbMenuItem=(pop,close)=>{ if(!fbOn()) return; const b=document.createElement('button'); b.className='vp-use vp-fb'; b.setAttribute('role','menuitem'); b.innerHTML=fbIco+'Problem melden'; b.onclick=()=>{ close(); fbOpen(); };
   const o=$('.vp-out',pop); o?o.before(b):pop.appendChild(b); };
 window.fbOpen=fbOpen; window.fbOn=fbOn;
-/* Admins: Rückmeldungen in der Nutzungsanalyse (Passwort-Prüfung wie dort, über den Worker) */
-async function fbAdmin(el){ if(!el||!fbOn()||!USE.h) return; const s=vlabAuth.get(), H={'X-Admin':s.e,'X-Pw':USE.h};
+/* Admins: Rückmeldungen in der Nutzungsanalyse (Prüfung wie dort über die Login-Sitzung, über den Worker) */
+async function fbAdmin(el){ if(!el||!fbOn()||!vlabAuth.tok()) return; const H={'X-Tok':vlabAuth.tok()};
   const fmt=t=>new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const load=async()=>{ let j; try{ const r=await fetch(TRN_API+'/api/fb',{headers:H,cache:'no-store'}); j=await r.json(); if(!r.ok) throw 0; }catch(e){ $('.fb-list',el).innerHTML='<div class="cs">Nicht erreichbar.</div>'; return; }
     const L=j.list||[]; $('.fb-n',el).textContent=L.length?L.length+(L.length===1?' Meldung':' Meldungen'):'keine';
@@ -11375,7 +11370,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261216174942'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261217140841'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
