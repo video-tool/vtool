@@ -6698,6 +6698,11 @@ function ghWorker(){ if(GHW.w||GHW.off||typeof Worker==='undefined') return GHW.
 function ghRider(d){ const w=ghWorker(); if(!w) return Promise.resolve(ghRiderCalc(d));
   return new Promise(res=>{ const id=++GHW.n; GHW.cb.set(id,{res,d}); try{ w.postMessage({id,d}); }catch(err){ GHW.cb.delete(id); GHW.off=true; res(ghRiderCalc(d)); } }); }
 function ghRiderEnd(){ /* Worker bleibt für die nächste Berechnung bereit */ }
+/* Diagnose fürs Overlay-Rechnen (höchstens 40 Zeichen, im Ereignis «overlay» und in «Problem melden»): Weg je Video (f = schneller Decoder,
+   s = langsam über <video>, d = Decoder hing und wechselte auf <video>), Dauer, Bilder, Codec, Höhe und fps, Grund für den langsamen Weg */
+function ovDiag(va,vb,ms,n){ try{ const p=v=>v.dead?'d':v.fast?'f':'s', w=[va,vb].map(v=>v.why||'').find(Boolean)||'', m=/^Codec (\S+)/.exec(w), T=(va.T||vb.T||{});
+    const why=FrameSrc.off?'off':/kein WebCodecs/.test(w)?'nowc':m?'cod':/Range|fetch|network/i.test(w)?'net':w.slice(0,6), co=(T.codec||(m&&m[1])||'').slice(0,4), h=Math.min(va.w||0,va.h||0);
+    return (p(va)+p(vb)+' '+Math.round((ms||0)/1000)+'s '+n+'b '+co+' '+(h?h+'p':'')+(Math.round(va.fps||0)||'')+' '+why).replace(/\s+/g,' ').trim().slice(0,40); }catch(e){ return 'diag?'; } }
 async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage opt.p neu rechnen bis zur nächsten Handkorrektur, davor und danach bleibt · opt.coarse: Schnellvorschau (jedes 4. Bild) · opt.bg: fein im Hintergrund
   const rs0=!!(opt&&opt.resume&&GH.S&&GH.S.length), coarse=rs0?!!GH.coarse:!!(opt&&opt.coarse), bg=!!(opt&&opt.bg);
   if(bg){ if(GH.state!=='ready'||GH.bg) return; } else { if(GH.state==='busy') return; GH.bgAbort=true; }
@@ -6863,7 +6868,8 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
   if(GH.abort||ghostKey()!==key){ GH.state='idle'; ghostUI(); toast('Berechnung abgebrochen.'); return; }
   GH.timing={seek:Math.round(GH.tSeek||0),total:Math.round(performance.now()-t0)}; GH.tSeek=0;
   GH.S=S; REF.key=null; tracksBuild(); ghostGap(); /* erst die Spuren, dann der Rückstand (braucht die Spuren) */ GH.state='ready'; GH.dirty=true; ghostUI(); if(!coarse) resSave(); if(ovActive()) setTimeout(ovAutoKeys,50);
-  { GH._cnt=GH._cnt||new Set(); if(!GH._cnt.has(key)){ GH._cnt.add(key); if(window.vlabTrack) vlabTrack('overlay'); } } /* Nutzung: jedes neu berechnete Overlay (gleiche Paarung nur einmal je Sitzung) */
+  const dg=ovDiag(va,vb,GH.timing.total,S.length); window.OVDIAG=dg; console.info('Overlay-Diagnose:',dg);
+  { GH._cnt=GH._cnt||new Set(); if(!GH._cnt.has(key)){ GH._cnt.add(key); if(window.vlabTrack) vlabTrack('overlay',dg); } } /* Nutzung: jedes neu berechnete Overlay (gleiche Paarung nur einmal je Sitzung), mit Diagnose (Weg, Dauer, Video) */
   if(coarse){ toast('Vorschau fertig – wird im Hintergrund verfeinert.',3000); if(ovActive()) ovUI(); setTimeout(()=>{ if(GH.state==='ready'&&GH.key===key) ghostCompute({bg:true}); },400); return; }
   const bad=S.filter(s=>!s.ok).length/S.length;
   const nm=ovActive()?'Overlay':'Ghost'; const nc=cuts.a+cuts.b; toast(nc>=2?nm+' erstellt – aber '+(cuts.a&&cuts.b?'beide Videos haben':cuts.a?'Video A hat':'Video B hat')+' Kameraschnitte. Overlay klappt nur mit einer durchgehenden Kamera vom gleichen Standort.':bad>0.3?nm+' erstellt – an '+Math.round(bad*100)+' % der Stellen unsicher (Kamerastandort gleich?)':nm+' erstellt',nc>=2?6500:3500); if(ovActive()) ovUI();
@@ -9836,10 +9842,10 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261217140841'.startsWith('%%')?'dev':'20261217140841',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261217180427'.startsWith('%%')?'dev':'20261217180427',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
-    t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,errs:FB.errs.slice()}; }
+    t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,dec:[window.OVDIAG||'',typeof FrameSrc!=='undefined'&&FrameSrc.off?'Decoder aus':''].filter(Boolean).join(' · '),errs:FB.errs.slice()}; }
 function fbShot(){ try{ const ds=mode==='cmp'?[A,B].filter(d=>d.ready&&!d.stage.closest('[hidden]')):[mode==='gps'?GD:S].filter(d=>d.ready); if(!ds.length) return null;
     const cs=ds.map(d=>deckSnap(d)), h=Math.min(540,...cs.map(c=>c.height)), ws=cs.map(c=>Math.round(c.width*h/c.height)), W=ws.reduce((a,b)=>a+b,0), cv=document.createElement('canvas'); cv.width=W; cv.height=h;
     const x=cv.getContext('2d'); let ox=0; cs.forEach((c,i)=>{ x.drawImage(c,ox,0,ws[i],h); ox+=ws[i]; });
@@ -9879,7 +9885,7 @@ async function fbAdmin(el){ if(!el||!fbOn()||!vlabAuth.tok()) return; const H={'
         try{ const q=await fetch(TRN_API+'/api/fb/'+encodeURIComponent(x.k),{headers:H}), it=await q.json(); if(!q.ok) throw 0; const I=it.info||{};
           d.innerHTML='<p class="fb-tx"></p>'+(it.img?'<img alt="">':'')+'<dl></dl><div class="inv-row"><a class="ghost" data-mail>Antworten</a><span style="flex:1"></span><button class="ghost trn-del" data-del>Löschen</button></div>';
           $('.fb-tx',d).textContent=it.text; if(it.img) $('img',d).src=it.img;
-          [['Von',(it.n||'')+' · '+(it.e||'')],['Ansicht',[I.view,I.clip,I.clipB].filter(Boolean).join(' · ')+(I.t!=null?' · '+I.t+' s':'')],['Gerät',[I.scr,I.mem?I.mem+' GB':'',I.cpu?I.cpu+' Kerne':'',I.net].filter(Boolean).join(' · ')],['Browser',I.ua],['Version',[I.env,I.build,I.lang].filter(Boolean).join(' · ')],['Fehler',(I.errs||[]).join('\n')]]
+          [['Von',(it.n||'')+' · '+(it.e||'')],['Ansicht',[I.view,I.clip,I.clipB].filter(Boolean).join(' · ')+(I.t!=null?' · '+I.t+' s':'')],['Gerät',[I.scr,I.mem?I.mem+' GB':'',I.cpu?I.cpu+' Kerne':'',I.net].filter(Boolean).join(' · ')],['Browser',I.ua],['Version',[I.env,I.build,I.lang].filter(Boolean).join(' · ')],['Overlay',I.dec],['Fehler',(I.errs||[]).join('\n')]]
             .forEach(([k,v])=>{ if(!v) return; const dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=k; dd.textContent=v; $('dl',d).append(dt,dd); });
           const a=$('[data-mail]',d); a.href='mailto:'+encodeURIComponent(it.e||'')+'?subject='+encodeURIComponent('Video-Lab: deine Meldung vom '+fmt(it.t));
           $('[data-del]',d).onclick=async()=>{ if(!confirm('Meldung löschen?')) return; await fetch(TRN_API+'/api/fb/'+encodeURIComponent(x.k),{method:'DELETE',headers:H}).catch(()=>{}); load(); };
@@ -11370,7 +11376,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261217140841'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261217180427'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
