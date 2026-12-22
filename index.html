@@ -4566,6 +4566,10 @@ body:has(.modal.on) .coach{display:none}
 .st-fill.on{background:#fff;color:#14181f}
 .st-fill[hidden],.st-fill.fs-off,.stage:not(.has) .st-fill,#viewCmp.overlay .st-fill{display:none!important}
 .stage.zoomed:active{cursor:grabbing}
+/* Videoliste: lange Namen in der Mitte kürzen, Anfang und Ende bleiben lesbar */
+#ftree .ft-nm.mid{display:flex;white-space:pre}
+#ftree .ft-nm.mid>span:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ftree .ft-nm.mid>span:last-child{flex:none}
 </style>
 </head>
 <body class="m-single">
@@ -9725,6 +9729,9 @@ const DISC={GS:'Riesenslalom',RS:'Riesenslalom',RTL:'Riesenslalom',SL:'Slalom',S
 function capW(t){ return t.split('-').map(p=>p.charAt(0).toUpperCase()+p.slice(1).toLowerCase()).join('-'); }
 /* Namen, die Kameras, Handys und WhatsApp selbst vergeben (IMG_1234, VID_20261215_…, DJI_0042, «WhatsApp Video 2026-12-22 at …»): das erste Wort ist keine Person */
 const CAMNAME=/^(IMG|DSC[A-Z]?|DCIM|MVI|MOV|VID|PXL|DJI|GOPR|GX|GP|SAM|TRIM|SIGNAL)$/i;
+/* Nachname aus der Kaderliste im Dateinamen (auch «kristoffersen», «vonallmen», «zenhaeusern»): Schreibweise wie in der Liste, sonst null */
+const nmNorm=t=>String(t).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').normalize('NFD').replace(/[^a-z0-9]/g,'');
+function kaderSur(t){ let K; try{ K=KADER; }catch(e){ return null; } if(!kaderSur.m){ kaderSur.m=new Map(); K.forEach(r=>{ const s=r[2]||''; [nmNorm(s),s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')].forEach(k=>{ if(k.length>2) kaderSur.m.set(k,s); }); }); } return kaderSur.m.get(nmNorm(t))||null; }
 function parseName(n){
   const tok=n.replace(/\.[^.]+$/,'').split(/[_\s–.,()]+/).filter(Boolean).flatMap(t=>/^\p{L}+(-\p{L}+)+$/u.test(t)?[t]:t.split('-')).filter(Boolean), m={}, rest=[];
   const wa=/^WHATSAPP$/i.test(tok[0]||''), cam=!wa&&CAMNAME.test(tok[0]||'')&&/^E?\d/i.test(tok[1]||''), pxl=cam&&/^PXL$/i.test(tok[0]);
@@ -9748,6 +9755,8 @@ function parseName(n){
   { /* Nachnamen mit Vorwort (von Allmen, van der Poel, de Aliprandini): gehören zusammen, mit Leerzeichen – das zweite Wort ist nicht der Ort */
     const PT=/^(von|vom|van|de|del|della|di|da|dal|du|zu|zur|ten|ter|den|der|dos)$/i; let k=0; while(rest[k]&&PT.test(rest[k])&&rest[k+1]) k++;
     if(k>0&&rest[0]){ m.athlete=rest.slice(0,k).map(x=>x.toLowerCase()).join(' ')+' '+capW(rest[k]); rest.splice(0,k+1,m.athlete); } }
+  if(rest[0]===''&&!m.athlete){ /* JJMMTT_Ort_…_Name: Person nur, wenn sie in der Kaderliste steht (22. Dez. 2026) */
+    for(let i=1;i<rest.length&&!m.athlete;i++) for(const k of [2,1]){ const s=i+k<=rest.length&&kaderSur(rest.slice(i,i+k).join('')); if(s){ m.athlete=s; rest.splice(i,k); break; } } }
   if(rest[0]&&!m.athlete) m.athlete=capW(rest[0]).replace(/-([A-Z0-9])$/,' $1'); /* Athletin-A → Athletin A */ if(rest[1]){ m.place=capW(rest[1]); const PN={valdisere:"Val d'Isère",'val-disere':"Val d'Isère",soelden:'Sölden',solden:'Sölden',stmoritz:'St. Moritz','st-moritz':'St. Moritz',wengen:'Wengen',adelboden:'Adelboden',kitzbuehel:'Kitzbühel',garmisch:'Garmisch',cortina:'Cortina',crans:'Crans-Montana','crans-montana':'Crans-Montana',kranjskagora:'Kranjska Gora',alta_badia:'Alta Badia',altabadia:'Alta Badia',beavercreek:'Beaver Creek',lakelouise:'Lake Louise','training-joe':'Training Joe'}; const k=String(rest[1]).toLowerCase(); if(PN[k]) m.place=PN[k]; }
   if(pxl){ delete m.tod; delete m.time; } /* Pixel schreibt die Uhrzeit in UTC in den Namen – die Zeit kommt dann aus dem MP4 */
   m.ok=!!m.athlete&&!!(m.date||m.disc||m.run);
@@ -10153,7 +10162,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261222062803'.startsWith('%%')?'dev':'20261222062803',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261222065218'.startsWith('%%')?'dev':'20261222065218',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,dec:[window.OVDIAG||'',typeof FrameSrc!=='undefined'&&FrameSrc.off?'Decoder aus':''].filter(Boolean).join(' · '),errs:FB.errs.slice()}; }
@@ -11071,12 +11080,23 @@ function ftTitle(n){ const m=VID_RE.test(n.name)?n.meta:null, todo=m&&!m.ok&&!m.
 /* Gleich beschriftete Videos im selben Ordner: Startzeit mit Sekunden, sonst fortlaufende Nummer */
 function ftDup(n,ttl){ const sib=(n.parent&&n.parent.children||[]).filter(k=>k.kind==='file'&&ftTitle(k)===ttl); if(sib.length<2) return {ts:ftTime(n,false),nr:''};
   const ts=ftTime(n,false), same=!ts||sib.filter(k=>ftTime(k,false)===ts).length>1; /* Uhrzeit immer hh:mm; gleiche Minute → Nummer */ return {ts,nr:same?' ('+(sib.indexOf(n)+1)+')':''}; }
+/* Videoliste (22. Dez. 2026): Beginnen mehrere Videos gleich («261221_altabadia_sl_m_…»), fällt dieser gemeinsame Anfang weg – Datum und Ort stehen schon im Ordner.
+   Nur wenn der Name mit dem Datum beginnt oder das erste Wort im Ordnernamen steht; Namen von Personen bleiben immer. Der ganze Name steht im Tooltip und bei «Umbenennen». */
+function ftCuts(list,dir){ const M=new Map(), G=new Map(), dn=nmNorm(dir||'');
+  list.forEach(n=>{ const b=n.name.replace(/\.[^.]+$/,''), t=b.split(/[_\s]+/); if(t.length<3) return; const f=nmNorm(t[0]); if(!/^(20)?\d{6}$/.test(t[0])&&!(f.length>3&&dn.includes(f))) return; const k=(t[0]+'|'+t[1]).toLowerCase(); if(!G.has(k)) G.set(k,[]); G.get(k).push([n,b]); });
+  G.forEach(L=>{ if(L.length<2) return; const a=L[0][1].toLowerCase(); let p=a.length; L.forEach(([,b])=>{ const x=b.toLowerCase(); let i=0; while(i<p&&i<x.length&&x[i]===a[i]) i++; p=i; });
+    const ends=[]; for(const m of a.slice(0,p).matchAll(/[_\s]+/g)) ends.push(m.index+m[0].length); let from=0, ok=[]; const tk=[];
+    for(const e of ends){ const w=a.slice(from,e).replace(/[_\s]+$/,''); tk.push(w); if(kaderSur(w)) break; if(tk.length>1&&kaderSur(tk[tk.length-2]+w)){ ok.pop(); break; } ok.push(e); from=e; }
+    while(ok.length&&L.some(([,b])=>b.length-ok[ok.length-1]<4)) ok.pop(); const c=ok[ok.length-1]||0; if(c>=6) L.forEach(([n])=>M.set(n.id,c)); });
+  return M; }
+/* Langer Name: in der Mitte kürzen (wie im Finder), damit das Ende – Lauf, Kamera, Nummer – sichtbar bleibt */
+function midName(el,t){ el.textContent=''; if(t.length<17){ el.textContent=t; return; } el.classList.add('mid'); [t.slice(0,-8),t.slice(-8)].forEach(x=>{ const s=document.createElement('span'); s.textContent=x; el.appendChild(s); }); }
 function ftOpenIds(){ return new Set((mode==='single'?[S]:mode==='gps'?[GD]:[A,B]).map( /* nur die Videos der offenen Seite markieren (sonst auf «Ein Video» auch A und B) */d=>d.clip&&d.clip._node&&d.clip._node.id).filter(Boolean)); }
 function ftMarkOpen(){ const ids=ftOpenIds(); $$('#ftree .ft-row.file').forEach(r=>r.classList.toggle('on',ids.has(+r.dataset.id))); }
 function ftRender(){
   const el=$('#ftree'); if(!el) return; el.innerHTML='';
   $('#ftEmpty').hidden=!!FT.roots.length||!(DIR_OK||DIR_RO); $('#ftNote').hidden=DIR_OK||DIR_RO||matchMedia('(pointer:coarse)').matches; /* Handy: der Hinweis zum Ordnerzugriff am Computer hilft dort nicht */ $('#ftRo').hidden=!FT.roots.some(r=>r.ro); $('#ftTools').hidden=false; $('#ftTools').classList.toggle('noroot',!FT.roots.length); $('#sideTree').classList.toggle('has-roots',!!FT.roots.length);
-  const openIds=ftOpenIds();
+  const openIds=ftOpenIds(), cutM=new Map(), cutOf=n=>{ const p=n.parent; if(FT.grp==='ath'||!p||!p.children) return 0; if(!cutM.has(p)) cutM.set(p,ftCuts(p.children.filter(k=>k.kind==='file'&&VID_RE.test(k.name)),p.name)); return cutM.get(p).get(n.id)||0; };
   const row=(n,depth)=>{
     const r=document.createElement('div'); r.className='ft-row '+(n.kind==='directory'?'dir':'file')+(n.root?' root':'')+(openIds.has(n.id)?' on':'')+(n.id===FT.fresh?' fresh':''); r.dataset.id=n.id; r.style.setProperty('--d',depth);
     if(n.kind==='directory'){
@@ -11084,7 +11104,7 @@ function ftRender(){
       r.innerHTML=`<span class="ft-chev${n.open?' open':''}">${ICN.chev}</span><span class="ft-ic dir">${n.open?ICN.open:ICN.folder}</span><span class="ft-nm"></span>`
         +(n.root&&!n.ok?`<button class="ft-unlock" data-a="unlock">${ICN.lock}Zugriff erlauben</button>`:`<span class="ft-cnt">${n.children?n.children.filter(k=>k.kind==='file').length||'':''}</span>`)
         +`<span class="ft-acts">${n.ro||(n.root&&!n.ok)?'':`<button data-a="setup" title="Ordner einrichten (Ort, Datum, Disziplin)">${ICN.cfg}</button><button data-a="refresh" title="Aktualisieren">${ICN.refresh}</button>`}${n.root?`<button data-a="unroot" title="Ordner trennen">${ICN.x}</button>`:''}</span>`;
-      $('.ft-nm',r).textContent=n.name;
+      midName($('.ft-nm',r),n.name); r.title=n.name;
     } else {
       const isV=VID_RE.test(n.name), m=isV?n.meta:null, todo=isV&&m&&!m.ok&&!m.athlete&&n.parent&&n.parent.fm, ttl=ftTitle(n), sub=m&&m.ok?[m.date,m.disc?(m.disc+(m.sex?' '+m.sex:'')):null,m.run].filter(Boolean).join(' · '):''; /* ohne Dateigrösse: nur der Name (Grösse im Tooltip) */
       r.draggable=true;
@@ -11093,7 +11113,7 @@ function ftRender(){
         +`<span class="ft-tx"><span class="ft-nm"></span><span class="ft-sub"></span></span>`
         +`<span class="ft-acts">${mode==='cmp'&&isV?'<button data-a="a" class="ab-a" title="Als Video A">A</button><button data-a="b" class="ab-b" title="Als Video B">B</button>':''}${n.ro?'':`<button data-a="ren" title="Umbenennen">${ICN.pen}</button><button data-a="label" title="Beschriften nach Schema (Athlet, Ort, Datum …)">${ICN.tag}</button><button data-a="move" title="Verschieben">${ICN.move}</button>`}</span>`;
       if(isV) ftT0(n); const dp=isV?ftDup(n,ftTitle(n)):{ts:'',nr:''}; /* Startzeit rechts; gleich beschriftete Videos auseinanderhalten */
-      $('.ft-nm',r).textContent=ttl+dp.nr; if(todo){ r.classList.add('todo'); subCols($('.ft-sub',r),[m.nr?'Nr. '+String(m.nr).padStart(2,'0'):null,dShort(m.date),dp.ts]); } else if(m&&m.ok) subCols($('.ft-sub',r),[m.run,dShort(m.date),dp.ts]); else subCols($('.ft-sub',r),[sub,dp.ts]); r.title=n.name+(n.size?' · '+fmtMB(n.size):'')+(dp.ts?' · Start '+dp.ts:'');
+      const cut=isV&&!todo?cutOf(n):0; nm=(m&&m.time?ttl.slice(cut).replace(/_\d{9}(?=_|$)/,''):ttl.slice(cut))+dp.nr; /* Zeitcode steht als Uhrzeit rechts */ midName($('.ft-nm',r),nm); if(todo){ r.classList.add('todo'); subCols($('.ft-sub',r),[m.nr?'Nr. '+String(m.nr).padStart(2,'0'):null,dShort(m.date),dp.ts]); } else if(m&&m.ok) subCols($('.ft-sub',r),[nm.length>16&&m.run&&!new RegExp('(^|[_\\s])[a-z]*'+m.run.match(/\d+/)[0]+'([_\\s]|$)','i').test(nm.slice(-8))?m.run:null,(FT.grp==='place'||FT.grp==='ath')&&!/^(20)?\d{6}|\d{6}$/.test(nm)?dShort(m.date):null,dp.ts].filter(Boolean)); /* nur, was der Name nicht schon zeigt: er braucht den Platz */ else subCols($('.ft-sub',r),[sub,dp.ts]); r.title=n.name+(n.size?' · '+fmtMB(n.size):'')+(dp.ts?' · Start '+dp.ts:'');
       if(isV&&!th) ftThumb(n);
     }
     if(n.id===FT.fresh){ const t=document.createElement('i'); t.className='fresh-tag'; t.textContent='Neu'; const a=$('.ft-acts',r); r.insertBefore(t,a); }
@@ -11112,7 +11132,7 @@ async function ftScan(){ if(FT.scan) return; const todo=[]; const walk=(n,d)=>{ 
   FT.scan=true; if(FT.grp!=='dir') ftRender(); try{ for(const [n] of todo){ try{ await ftLoad(n); }catch(e){ n.scanFail=true; } } }finally{ FT.scan=false; } ftScan().then(()=>{ if(!FT.scan) ftRender(); }); }
 function ftVideos(){ const out=[]; const walk=n=>{ if(n.kind==='directory') (n.children||[]).forEach(walk); else if(VID_RE.test(n.name)) out.push(n); }; FT.roots.forEach(walk); return out; }
 function ftGroups(el,row,openIds){ const dt=n=>{ const m=n.meta||{}; if(m.ok&&m.key){ const k=String(m.key); return (k.length===6?2000+ +k.slice(0,2):+k.slice(0,4))*1e4+ +k.slice(-4); } if(n.mod){ const d=new Date(n.mod); return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate(); } return 0; }, dl=v=>v?String(v%100).padStart(2,'0')+'.'+String(Math.floor(v/100)%100).padStart(2,'0')+'.'+Math.floor(v/1e4):'Ohne Datum';
-  const key=n=>{ const m=n.meta&&n.meta.ok?n.meta:{}; return FT.grp==='day'?String(dt(n)):FT.grp==='place'?(m.place||'Ohne Ort'):(m.athlete||'Ohne Namen'); }, M=new Map(); ftVideos().filter(ftMatch).forEach(n=>{ const k=key(n); if(!M.has(k)) M.set(k,[]); M.get(k).push(n); });
+  const key=n=>{ const m=n.meta&&n.meta.ok?n.meta:{}; return FT.grp==='day'?String(dt(n)):FT.grp==='place'?(m.place||(n.meta&&n.meta.place&&n.parent&&nmNorm(n.parent.name).includes(nmNorm(n.meta.place))?n.meta.place:'Ohne Ort')):(m.athlete||'Ohne Namen'); }, M=new Map(); ftVideos().filter(ftMatch).forEach(n=>{ const k=key(n); if(!M.has(k)) M.set(k,[]); M.get(k).push(n); });
   const L=[...M]; const none=k=>k==='Ohne Ort'||k==='Ohne Namen'||k==='0'; L.sort((a,b)=>none(a[0])-none(b[0])||(FT.grp==='day'?+b[0]-+a[0]:a[0].localeCompare(b[0],'de',{sensitivity:'base'})));
   if(FT.scan){ const b=document.createElement('div'); b.className='ft-emptydir'; b.textContent='Ordner werden durchsucht …'; el.appendChild(b); }
   if(!L.length&&!FT.scan){ const e=document.createElement('div'); e.className='ft-emptydir'; e.textContent=FT.q?'Keine Treffer für «'+FT.q+'»':'Keine Videos in diesem Ordner'; el.appendChild(e); return; }
@@ -11707,7 +11727,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261222062803'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261222065218'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
