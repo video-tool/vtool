@@ -9160,15 +9160,17 @@ function invPick(title,L,ph,o){ /* o: {info, more} = Hinweis über der Liste und
 /* Aufnahmezeit für die Suche nach passenden Läufen: genau (Zeitcode, Field-App, Dateiname) oder ungefähr aus dem MP4 (Handyvideos wie IMG_1234, ±5 s). null = unbekannt */
 async function invTime(c){ let s=vidStart(c); if(s==null&&c.ltc0===undefined){ try{ s=await ltcRead(c); }catch(e){} } if(s!=null) return {t:s*1000,pad:0};
   const m=c.file?await mp4Created(c.file):null; return m?{t:m,pad:5000}:null; }
-/* Wer war während des Videos wirklich auf der Strecke? Alle Sensoren zur Aufnahmezeit, davon nur Läufe (Start bis Ziel), die sich mindestens 1 s mit dem Video überschneiden; je Person der beste, beste Überschneidung zuerst */
+/* Wer war während des Videos wirklich auf der Strecke? Alle Sensoren zur Aufnahmezeit, davon nur Läufe (Start bis Ziel), die sich mindestens 1 s mit dem Video überschneiden; je Person der beste */
 async function invMatch(c,w){ const v0=Math.round(w.t-w.pad), v1=Math.round(w.t+(c.dur||60)*1000+w.pad), T=new Map();
   for(let p=1;p<20;p++){ const j=await invGet('/timeframes/?timestamp_ms='+[v0,Math.round((v0+v1)/2),v1].join(',')+'&limit=200&page='+p), a=(j&&j.timeframes)||[], n0=T.size; a.forEach(x=>T.set(x.id,x)); if(!a.length||T.size===n0||T.size>=(j.total||0)) break; }
   const Q=[...T.values()], best=new Map(); let err=null;
   await Promise.all([0,1,2,3,4,5].map(async()=>{ while(Q.length){ const tf=Q.shift(); let R; try{ R=await invGet('/activities/'+tf.activity+'/runs?timeframe_id='+tf.id); }catch(e){ err=e; if(e&&e.message==='login') Q.length=0; continue; }
     (Array.isArray(R)?R:R?[R]:[]).forEach(r=>{ if(!r||!r.start_time||!r.finish_time||(r.timeframe_id!=null&&r.timeframe_id!==tf.id)) return; const ov=Math.min(r.finish_time,v1)-Math.max(r.start_time,v0); if(ov<Math.min(1000,(v1-v0)/2)) return; const b=best.get(tf.athlete); if(!b||ov>b.ov) best.set(tf.athlete,{tf,run:r,ov}); }); } }));
   if(err&&(err.message==='login'||!best.size)) throw err; if(err) console.warn('innove: nicht alle Läufe gelesen',err);
+  /* Reihenfolge: wer in den ersten 10 s des Videos startet, zuoberst (Start gefilmt); «Läufe» über 3 min (Sensor lief weiter) zuunterst; sonst nach Überschneidung */
+  const rank=({run:r})=>r.finish_time-r.start_time>180000?0:r.start_time>=v0&&r.start_time<=v0+2*w.pad+10000?2:1;
   let L=await invAthletes(); if([...best.keys()].some(id=>!L.some(x=>x[0]===id))) L=await invAthletes(true);
-  return [...best].map(([id,b])=>({ath:L.find(x=>x[0]===id)||[id,'','Athlet:in '+id],best:b})).sort((a,b)=>b.best.ov-a.best.ov); }
+  return [...best].map(([id,b])=>({ath:L.find(x=>x[0]===id)||[id,'','Athlet:in '+id],best:b})).sort((a,b)=>rank(b.best)-rank(a.best)||b.best.ov-a.best.ov); }
 async function invCls(best){ if(best&&best.run.run_id){ try{ const k=await invGet('/timeframes/'+best.tf.id+'/runs/'+best.run.run_id+'/classification'); best.cls=(k&&k.classification)||null; }catch(e){} } return best; }
 /* Athlet:in vorschlagen (Wunsch 22. Dez. 2026): nur, wer zur Aufnahmezeit einen passenden Lauf hat; pref (Name im Dateinamen) zuoberst. «Alle Athlet:innen zeigen» für den Fall, dass die Uhr der Kamera falsch geht.
    Antwort {ath,best} (Lauf steht fest), {ath} (aus der ganzen Liste) oder null */
@@ -9618,7 +9620,7 @@ function trnViewNew(m){ const s=window.vlabAuth&&vlabAuth.get()||{}, b=$('.trn-b
 function trnViewLive(m,id){ const s=trnL().find(x=>x.id===id); if(!s){ trnOpen(); return; } TRN.view=id; const me=s.meta||{}, cur=trnCur(), isCur=cur&&cur.id===id, b=$('.trn-body',m);
   trnHead(m,me.title||'Training',[trnSub(me),trnLeft(s)].filter(Boolean).join(' · '));
   const who=(me.athletes||[]).map(p=>p.n), co=(me.coaches||[]).map(p=>p.n);
-  b.innerHTML=(trnL().length>1||TRN.offers.length?'<button type="button" class="trn-crumb">← Alle Aktivitäten</button>':'')+
+  b.innerHTML='<button type="button" class="trn-crumb">← Alle Aktivitäten</button>'+ /* immer: dort steht auch «Neue Aktivität starten» */
    '<div class="trn-ppl"></div>'+
    '<div class="trn-link"><input readonly aria-label="Link"><button class="ghost" data-a="copy">Kopieren</button><button class="pri" data-a="share">Link teilen</button></div>'+
    (isCur?'<label class="trn-auto"><input type="checkbox"><span>Neue Videos automatisch hochladen</span></label>':'<button type="button" class="trn-mk">Neue Videos in diese Aktivität laden</button>')+
@@ -10168,7 +10170,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261222075815'.startsWith('%%')?'dev':'20261222075815',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261222140802'.startsWith('%%')?'dev':'20261222140802',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,dec:[window.OVDIAG||'',typeof FrameSrc!=='undefined'&&FrameSrc.off?'Decoder aus':''].filter(Boolean).join(' · '),errs:FB.errs.slice()}; }
@@ -11476,7 +11478,7 @@ try{ const so=$('#sideOpen'), st=$('#sideTree'); if(so&&st) st.parentNode.insert
   const top=$('.libcard .side-top'), tools=$('#ftTools'), fv=$('#ftView'); if(top){ top.insertAdjacentHTML('afterbegin','<span class="side-ttl">Videos</span>'); if(tools){ if(fv) tools.appendChild(fv); top.after(tools); } } const hr=$('#sideTree .side-hrow'); if(hr) hr.hidden=true; }catch(e){}
 
 /* ---------- Nur ein «+»: ist ein Ordner verbunden, fragt es «Videos öffnen» oder «Weiteren Ordner verbinden» ---------- */
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.btn-add'), dir=FT.roots.length&&DIR_OK, trn=typeof trnOn==='function'&&trnOn()&&!trnCur(); if(!b||!(dir||trn)) return; /* Menü: Videos öffnen, Ordner verbinden, Training-Aktivität starten */
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.btn-add'), dir=FT.roots.length&&DIR_OK, trn=typeof trnOn==='function'&&trnOn(); if(!b||!(dir||trn)) return; /* Menü: Videos öffnen, Ordner verbinden, Training-Aktivität starten (auch wenn schon eine läuft) */
   e.preventDefault(); e.stopImmediatePropagation(); let m=$('#addPop'); if(m){ m.remove(); return; }
   m=document.createElement('div'); m.id='addPop'; m.className='add-pop';
   const I=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
@@ -11736,7 +11738,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261222075815'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261222140802'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
