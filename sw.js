@@ -10,10 +10,17 @@ self.addEventListener('fetch',e=>{
   const nav=r.mode==='navigate', key=nav?'index.html':r;
   // a/: Schriften und Bilder der App, versioniert über ?v= → zuerst aus dem Speicher, sonst laden und merken (auch offline verfügbar)
   if(/\/a\/[^/]+$/.test(u.pathname)){ e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{ if(res.ok){ const cp=res.clone(); caches.open(C).then(c=>c.put(r,cp)); } return res; }))); return; }
+  if(nav){ e.respondWith(navGo(e,r,u)); return; }
   // Zuerst Netz (immer die neuste Version), offline aus dem Speicher
   e.respondWith(fetch(r).then(res=>{ if(res.ok&&(nav||CORE.some(p=>p!=='./'&&u.pathname.endsWith(p)))){ const cp=res.clone(); caches.open(C).then(c=>c.put(key,cp)); } return res; })
     .catch(()=>caches.match(key).then(m=>m||caches.match('index.html'))));
 });
+/* Seite öffnen: neuste Version aus dem Netz. Ist sie nach 4 s nicht ganz da (schlechter Empfang am Hang), startet die gespeicherte;
+   die neue lädt im Hintergrund fertig und gilt ab dem nächsten Start. «Aktualisieren» (?v=…) wartet immer auf das Netz. */
+async function navGo(e,r,u){ const c=await caches.open(C), old=await c.match('index.html'), wait=!old||u.searchParams.has('v');
+  const net=fetch(r).then(async res=>{ if(res.ok){ const p=c.put('index.html',res.clone()); if(wait) e.waitUntil(p.catch(()=>{})); else await p; } return res; });
+  if(wait) return net.catch(x=>{ if(old) return old; throw x; });
+  e.waitUntil(net.catch(()=>{})); return Promise.race([net.catch(()=>old),new Promise(q=>setTimeout(()=>q(old),4000))]); }
 /* Beispielvideos: ganze Datei beim ersten Laden ohne Range ablegen (am Handy lädt die App sie so herunter), alte Fassungen derselben Datei löschen.
    Aus dem Speicher auch Teilstücke liefern (Range, für <video>). Range ohne Kopie im Speicher: direkt vom Netz. */
 async function exVid(r,u){ const c=await caches.open(C), rg=r.headers.get('range'), m=await c.match(u.href);
