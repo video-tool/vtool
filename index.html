@@ -9489,7 +9489,7 @@ async function tqPerson(sid,k,p){ const it=await tqGet(k); if(it){ tqLs('p',o=>{
   try{ const r=await fetch(TQ.api+'/api/s/'+sid+'/v/'+vid,{method:'PATCH',headers:{'X-Edit':s.edit,'Content-Type':'application/json'},body:JSON.stringify({p})}); return r.ok; }catch(e){ return false; } }
 async function tqRun(){ if(TQ.busy||!TQ.api||!window.indexedDB) return; TQ.busy=true; clearTimeout(TQ.timer); let left=0;
   try{ for(;;){ let L; try{ L=(await tqRead()).sort((a,b)=>a.t-b.t); }catch(e){ left=1; break; } let did=false; left=0;
-      for(const it of L){ const S=tqList(), s=S.find(x=>x.id===it.sid);
+      for(const it of L){ if(TQ.bye) break; const S=tqList(), s=S.find(x=>x.id===it.sid);
         if(!s||s.exp<Date.now()){ await tqDel(it.k); tqEmit(it.k,'gone'); continue; }
         const m=TQ.m[it.k]||(TQ.m[it.k]={}), lk=tqLs('lock')[it.k]; if(lk&&lk.by!==TQ.me&&Date.now()-lk.t<30e3){ left++; continue; } /* lädt gerade die andere App (Sperre wird alle 10 s erneuert) */
         if(m.wait>Date.now()){ left++; continue; }
@@ -9501,14 +9501,18 @@ async function tqRun(){ if(TQ.busy||!TQ.api||!window.indexedDB) return; TQ.busy=
           const p1=(tqP(it).p)||''; if(p1!==p0) try{ await tqLim(fetch(TQ.api+'/api/s/'+s.id+'/v/'+v.id,{method:'PATCH',headers:{'X-Edit':s.edit,'Content-Type':'application/json'},body:JSON.stringify({p:p1})}),20e3); }catch(e){} /* Person während des Hochladens gewählt */
           await tqDel(it.k); const S2=tqList(), s2=S2.find(x=>x.id===it.sid); if(s2){ s2.up=s2.up||{}; s2.up[it.k]=v.id; s2.n=(s2.n||0)+1; tqSetList(S2); }
           tqEmit(it.k,'ok',1,{v,it}); did=true;
-        }catch(e){ const fatal=e.status===403||e.status===404||e.status===410||e.status===413;
+        }catch(e){ if(TQ.bye){ left++; break; } /* Seite wird gerade verlassen: Lesefehler sagen nichts aus, nichts löschen */
+          if(e.code==='lost'){ m.lost=(m.lost||0)+1; if(m.lost<3) e=Object.assign(new Error('net'),{code:'lesen'}); } /* erst nach drei Fehlern gilt das Video als unlesbar */
+          const fatal=e.status===403||e.status===404||e.status===410||e.status===413;
           if(e.code==='lost'){ await tqDel(it.k); tqEmit(it.k,'err',0,{code:'lost',it}); try{ window.vlabTrack&&vlabTrack('err',('upl lost '+Math.round(((it.blob&&it.blob.size)||0)/1e6)+'MB').slice(0,40)); }catch(x){} }
           else if(fatal){ await tqDel(it.k); tqEmit(it.k,'err',0,{code:e.code||e.status,it}); }
           else { m.tries=(m.tries||0)+1; m.wait=e.code==='stall'&&m.tries<3?0:Date.now()+Math.min(60e3,5e3*Math.pow(2,m.tries-1)); if(e.code==='stall'&&window.vlabTrack) try{ vlabTrack('err',('upl '+e.why+' '+Math.round(((it.blob&&it.blob.size)||0)/1e6)+'MB t'+m.tries).slice(0,40)); }catch(x){} tqLock(it.k,false); left++; tqEmit(it.k,'retry',0,{tries:m.tries}); } }
         finally{ clearInterval(keep); } }
-      if(!did) break; } }
+      if(!did||TQ.bye) break; } }
   finally{ TQ.busy=false; if(left) TQ.timer=setTimeout(tqRun,6000); } }
 addEventListener('online',()=>tqRun());
+/* Neu laden oder Schliessen mitten im Hochladen (23. Dez. 2026, im iPhone-Simulator gemessen): Lesen schlägt dann fehl – wartende Videos dürfen deshalb nicht aus der Warteschlange fallen */
+addEventListener('pagehide',()=>{ TQ.bye=true; }); addEventListener('pageshow',()=>{ if(TQ.bye){ TQ.bye=false; tqRun(); } });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; const c=TQ.cur; if(c&&Date.now()-c.last()>8e3) c.kill('hintergrund'); tqRun(); });
 /* ---------- Training-Aktivität: Videos über die Cloud (Cloudflare R2) 24 h lang per Link teilen ----------
    Ablauf: Aktivität anlegen → Link verschicken → neue Videos werden auf 720p verkleinert und über die Warteschlange (34_trnq.js) hochgeladen.
@@ -10439,7 +10443,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261223104155'.startsWith('%%')?'dev':'20261223104155',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261223111903'.startsWith('%%')?'dev':'20261223111903',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,dec:[window.OVDIAG||'',typeof FrameSrc!=='undefined'&&FrameSrc.off?'Decoder aus':''].filter(Boolean).join(' · '),errs:FB.errs.slice()}; }
@@ -12084,7 +12088,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261223104155'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261223111903'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
