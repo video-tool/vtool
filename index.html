@@ -7142,8 +7142,8 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
   const HF=bg&&GH.S?GH.S.filter(s=>s.hand).map(s=>({e:s.e,p:s.p.slice()})):[]; /* Handkorrekturen: die Feinberechnung übernimmt sie an ihrer Stelle */
   if(!bg&&!(opt&&opt.resume)&&useOv&&OV.HP&&OV.HP.length){ const sA=W0/wA, sB=W0/wB; for(const h of OV.HP){ const e=h.t-GH.t0; if(e<step*0.5||e>eEnd) continue; /* gemerkte Stellen von Hand (vor dem Rechnen): dort gilt die Handlage */
     const Mab=affMul(affMul([sB,0,0,0,sB,0],affInv(h.T)),[1/sA,0,0,0,1/sA,0]), p=affToSim(Mab,W0,hA,W0,hB); if(refP) p[4]=refP[4]; HF.push({e,p}); } }
-  GH.paused=false; GH.peek=null; GH.peekI=null; GH.fixApply=null;
-  const lv=useOv&&!(opt&&opt.resume)&&!bg?ovLiveCanvas():null; // beim Nachrechnen nach einer Korrektur bleibt das Bild an der korrigierten Stelle stehen
+  GH.paused=false; GH.peek=null; GH.peekI=null; GH.flagAdd=false; GH.flagGo=false;
+  const lv=useOv&&!bg?ovLiveCanvas():null; // Live-Vorschau beim ersten Rechnen und beim «Neu rechnen» ab einem Fähnchen
   // Bildpaare für die Live-Vorschau zwischenspeichern (die Videos springen schon zum nächsten Bild)
   const lbA=document.createElement('canvas'), lbB=document.createElement('canvas');
   if(lv){ const lw=Math.min(lv.width,720); lbA.width=lw; lbA.height=Math.round(lw*lv.height/lv.width); lbB.width=lw; lbB.height=Math.round(lw*hB/W0); } /* Vorschau beim Rechnen in halber Auflösung: spart das teure Umkopieren der Videobilder */
@@ -7167,7 +7167,7 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
     prevPA=pyramid(grayN(xa.getImageData(0,0,W0,hA)),W0,hA); prevPB=pyramid(grayN(xb.getImageData(0,0,W0,hB)),W0,hB);
     const M=simToAff(opt.p,W0,hA,W0,hB), o=old[j]||{}; prev={p:opt.p,M};
     S.push({e:j*step,p:opt.p,ok:true,hand:1,q:o.q||[1,0,0,0,1,0],pa:o.pa||null,pb:o.pb||null,ca:o.ca||[W0/2,hA/2],cb:o.cb||affApply(affInv(M),W0/2,hB/2)});
-    hc=M.slice(); hcI=j; grab(); drawLive(M); i=j+1; }
+    hc=M.slice(); hcI=j; GH.curLen=S.length; grab(); drawLive(M); i=j+1; }
   while(i<n){
     if(stop()){ break; }
     if(jNext>=0&&i>jNext){ for(let k=jNext+1;k<old.length&&k<n;k++) S.push(old[k]); break; } /* ab der nächsten Korrektur bleibt alles */
@@ -7228,11 +7228,17 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
     if(bg){ GH.bg.p=(i+1)/n; { const nw=performance.now(); if(!GH.bgUi||nw-GH.bgUi>700){ GH.bgUi=nw; if(ovActive()) ovUI(); } } await new Promise(r=>setTimeout(r,0)); while(EXP.live&&!stop()) await new Promise(r=>setTimeout(r,300)); } /* beim Speichern pausieren */ else if(rsJ>=0){ const e=jNext>0?Math.min(jNext,n):n, f=clamp((i+1-rsJ)/Math.max(1,e-rsJ),0,1)*(typeof ovRcTwo==='function'&&ovRcTwo()?0.5:1); /* mit Wiedergabe-Vorbereitung danach: erste Hälfte der einen Anzeige */ ghostProgress(f,'Ab '+fmtS(GH.t0+rsJ*step)+' neu · '+Math.round(f*100)+' %'+(typeof ovRcTwo==='function'&&ovRcTwo()?'':' · '+ovEta(i-rsJ,e-rsJ))); /* zweiteilig: keine Restzeit der ersten Hälfte («gleich fertig» bei 50 % wäre falsch) */ await new Promise(r=>setTimeout(r,0)); } else { ghostProgress((i+1)/n,'Schritt 2 von 3 · Kamera verfolgen · '+ovEta(i,n)); await new Promise(r=>setTimeout(r,0)); }
     let Mv=M; while(!bg&&GH.paused&&!GH.abort){ // angehalten: Vorschau zeigen, Korrektur übernehmen
       await new Promise(r=>setTimeout(r,60));
-      if(GH.peek!=null){ /* Klick in die Zeitleiste: Stelle nur ansehen, die Berechnung bleibt erhalten */ const j=clamp(GH.peek,0,S.length-1); GH.peek=null; if(pend){ await pend; pend=null; } GH.peekI=j; await seekPair(j*step); grab(); Mv=simToAff(S[j].p,W0,hA,W0,hB); }
-      if(GH.fixApply){ const D=ovDMat(GH.fixApply,W0); GH.fixApply=null;
-        const j=GH.peekI!=null?GH.peekI:S.length-1; if(j<S.length-1){ /* Korrektur weiter vorne: ab dort neu rechnen */ if(pend){ await pend; pend=null; } S.length=j+1; if(GH.dbg.length>j+1) GH.dbg.length=j+1; i=j; GH.curLen=S.length; await seekPair(j*step); xa.drawImage(IA,0,0,W0,hA); xb.drawImage(IB,0,0,W0,hB); prevPA=pyramid(grayN(xa.getImageData(0,0,W0,hA)),W0,hA); prevPB=pyramid(grayN(xb.getImageData(0,0,W0,hB)),W0,hB); lastQa=[0,0,0,0,0]; lastQb=[0,0,0,0,0]; mvHist=[]; p=S[j].p; M=simToAff(p,W0,hA,W0,hB); }
-        M=affMul(M,affInv(D)); const p2=affToSim(M,W0,hA,W0,hB); p2[4]=p[4]; p=p2;
-        const last=S[S.length-1]; last.p=p2; last.ok=true; last.hand=1; last.M=null; prev={p:p2,M}; hist.length=0; fail=0; GH.paused=false; Mv=M; }
+      if(GH.peek!=null){ /* Klick in die Zeitleiste: Stelle nur ansehen, die Berechnung bleibt erhalten */ const j=clamp(GH.peek,0,S.length-1); GH.peek=null; if(pend){ await pend; pend=null; } GH.peekI=j; await seekPair(j*step); grab(); const fl=OV.FL.find(f=>f.j===j); Mv=simToAff(fl?fl.p:S[j].p,W0,hA,W0,hB); }
+      if(GH.flagAdd){ GH.flagAdd=false; if(OV.fix){ /* «Fähnchen setzen» beim Angehalten-Sein: Lage an der gezeigten Stelle merken, noch nicht rechnen */ const j=GH.peekI!=null?GH.peekI:S.length-1, D={...OV.fix}; Mv=affMul(Mv,affInv(ovDMat(D,W0))); const p2=affToSim(Mv,W0,hA,W0,hB); p2[4]=S[j].p[4]; OV.fix=null; ovFlagPut({j,e:j*step,p:p2,D}); ovUI(); } }
+      if(GH.flagGo){ GH.flagGo=false; const F=OV.FL.filter(f=>f.j<S.length); OV.FL=[]; decks.forEach(d=>d.dirty=true); if(F.length){ /* «Neu rechnen»: ab dem ersten Fähnchen, die übrigen gelten als feste Punkte */
+        if(pend){ await pend; pend=null; } await Promise.all(jobs); const j=F[0].j, isF=e=>F.some(f=>Math.abs(f.e-e)<step*0.5);
+        for(let k=HF.length-1;k>=0;k--) if(isF(HF[k].e)) HF.splice(k,1);
+        for(let k=j+1;k<S.length;k++) if(S[k].hand&&!isF(S[k].e)&&!HF.some(h=>Math.abs(h.e-S[k].e)<step*0.5)) HF.push({e:S[k].e,p:S[k].p.slice()}); /* frühere Handkorrekturen dahinter bleiben fest */
+        F.slice(1).forEach(f=>HF.push({e:f.e,p:f.p.slice()}));
+        S.length=j+1; if(GH.dbg.length>j+1) GH.dbg.length=j+1; if(rsJ>j){ rsJ=j; preKeepCut(j*step); } i=j; GH.curLen=S.length;
+        await seekPair(j*step); xa.drawImage(IA,0,0,W0,hA); xb.drawImage(IB,0,0,W0,hB); grab(); prevPA=pyramid(grayN(xa.getImageData(0,0,W0,hA)),W0,hA); prevPB=pyramid(grayN(xb.getImageData(0,0,W0,hB)),W0,hB); lastQa=[0,0,0,0,0]; lastQb=[0,0,0,0,0]; mvHist=[];
+        p=F[0].p.slice(); M=simToAff(p,W0,hA,W0,hB); S[j]={...S[j],p,ok:true,hand:1,M:null}; /* Kopie: beim Abbrechen bleibt das bisherige Overlay unverändert */ prev={p,M}; hc=M.slice(); hcI=j; hist.length=0; fail=0; Mv=M; }
+        GH.paused=false; }
       drawLive(Mv); }
     if(!bg){ GH.peek=null; GH.peekI=null; }
     i++;
@@ -7240,7 +7246,7 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
   if(pend){ try{ await pend; }catch(e){} pend=null; } await Promise.all(jobs); ghRiderEnd();
   /* Unsichere Stellen nachbessern: jede unsichere Strecke noch einmal von ihrem sicheren Ende her rückwärts rechnen (Ketten + breite Suche + Tore).
      Übernommen wird nur, was dort deutlich besser passt – sonst bleibt die Stelle gelb und man korrigiert von Hand. */
-  if(!bg&&!coarse&&!stop()&&S.length>3){ const runs=[]; for(let k=1;k<S.length;k++){ if(S[k].ok) continue; let j=k; while(j+1<S.length&&!S[j+1].ok) j++; if(j+1<S.length&&S[j+1].ok&&(!resume||(k>=opt.j&&(jNext<0||j<jNext)))) runs.push([k,j]); k=j; } /* nach einer Korrektur nur den neu gerechneten Teil */
+  if(!bg&&!coarse&&!stop()&&S.length>3){ const runs=[]; for(let k=1;k<S.length;k++){ if(S[k].ok) continue; let j=k; while(j+1<S.length&&!S[j+1].ok) j++; if(j+1<S.length&&S[j+1].ok&&(!resume||(k>=rsJ&&(jNext<0||j<jNext)))) runs.push([k,j]); k=j; } /* nach einer Korrektur nur den neu gerechneten Teil */
     const sane2=r=>r.ok&&r.inl>0.35&&Math.abs(r.p[0])<0.06&&Math.abs(r.p[1])<0.04&&Math.hypot(r.p[2],r.p[3])<W0*0.35, nBad=runs.reduce((a,[x,y])=>a+y-x+1,0); let done=0, fixed=0;
     const gp=async e=>{ await seekPair(e); xa.drawImage(IA,0,0,W0,hA); xb.drawImage(IB,0,0,W0,hB); const ia=xa.getImageData(0,0,W0,hA), ib=xb.getImageData(0,0,W0,hB); const PA=pyramid(grayN(ia),W0,hA), PB=pyramid(grayN(ib),W0,hB); withPoles(PA[0],IA,W0,hA,'a'); withPoles(PB[0],IB,W0,hB,'b'); return {PA,PB,KA:pyramid(grayOf(ia),W0,hA),KB:pyramid(grayOf(ib),W0,hB)}; };
     for(const [i0,i1] of runs){ if(stop()) break; let nx=await gp(S[i1+1].e), pp=S[i1+1].p, pM=simToAff(pp,W0,hA,W0,hB), miss=0;
@@ -7262,7 +7268,7 @@ async function ghostCompute(opt){ // opt.resume: ab Bild opt.j mit fester Lage o
     if(stop()||OV.K.length!==k0||S.length<2){ if(!stop()&&OV.K.length!==k0) toast('Feinberechnung verworfen – du hast inzwischen korrigiert. «Neu berechnen» rechnet fein.',3800); if(ovActive()) ovUI(); return; }
     const r=GH.step/step; if(GH.seeds) for(const k in GH.seeds){ const L=GH.seeds[k]; (Array.isArray(L)?L:[L]).forEach(q=>{ if(q&&q.i!=null) q.i=Math.round(q.i*r); }); }
     GH.step=step; GH.cuts=cuts; GH.dbg=DBG; GH.S=S; GH.coarse=false; tracksBuild(); ghostGap(); /* erst die Spuren, dann der Rückstand (braucht die Spuren) */ GH.dirty=true; ghostUI(); resSave(); toast('Overlay verfeinert – jetzt mit allen Bildern.',2200); if(ovActive()) ovUI(); return; }
-  if(resume&&GH.abort&&ghostKey()===key){ GH.S=old; GH.state='ready'; GH.dirty=true; ghostUI(); if(ovActive()) ovUI(); toast('Neuberechnung abgebrochen – das bisherige Overlay bleibt.'); return; }
+  if(resume&&GH.abort&&ghostKey()===key){ GH.S=old; OV.rc=null; if(useOv&&ovActive()) OV.follow=true; /* zurück zum fertigen Overlay, nicht zu Schritt 2 */ GH.state='ready'; GH.dirty=true; ghostUI(); if(ovActive()) ovUI(); toast('Neuberechnung abgebrochen – das bisherige Overlay bleibt.'); return; }
   if(GH.abort||ghostKey()!==key){ GH.state='idle'; ghostUI(); toast('Berechnung abgebrochen.'); return; }
   GH.timing={seek:Math.round(GH.tSeek||0),total:Math.round(performance.now()-t0)}; GH.tSeek=0;
   GH.S=S; REF.key=null; tracksBuild(); ghostGap(); /* erst die Spuren, dann der Rückstand (braucht die Spuren) */ GH.state='ready'; GH.dirty=true; ghostUI(); if(!coarse) resSave(); if(ovActive()) setTimeout(ovAutoKeys,50);
@@ -7561,6 +7567,9 @@ function preSig(){ return [+$('#opRange').value||0.5,OVS.edge,OVS.color,OVS.fade
 function preKeepBefore(e){ const fps=A.fps||30;
   if(REF.key===GH.key&&REF.E&&REF.E.length){ const n=REF.E.findIndex(x=>x>=e); if(n>0) REF.keep={key:GH.key,from:REF.E[n],E:REF.E.slice(0,n),X:REF.X.slice(0,n),Y:REF.Y.slice(0,n),Q:REF.Q.slice(0,n)}; else REF.keep=null; } else REF.keep=null;
   PRE.reuse=PRE.state==='ready'&&PRE.ch&&PRE.key===preKey()?{...PRE.ch,from:Math.floor((GH.t0+e)*fps)}:null; }
+/* Beim Neu-Rechnen angehalten und weiter vorne ein Fähnchen gesetzt: entsprechend weniger übernehmen */
+function preKeepCut(e){ const c=Math.max(0,e-0.5), K=REF.keep; if(K){ const n=K.E.findIndex(x=>x>=c); if(n===0) REF.keep=null; else if(n>0) REF.keep={key:K.key,from:K.E[n],E:K.E.slice(0,n),X:K.X.slice(0,n),Y:K.Y.slice(0,n),Q:K.Q.slice(0,n)}; }
+  if(PRE.reuse) PRE.reuse.from=Math.min(PRE.reuse.from,Math.floor((GH.t0+c)*(A.fps||30))); if(OV.rc) OV.rc.e=Math.min(OV.rc.e,e); }
 function preEl(){ if(PRE.v) return PRE.v; const v=document.createElement('video'); v.className='ovpre'; v.muted=true; v.playsInline=true; v.preload='auto'; v.hidden=true; $('canvas.ovb',A.stage).after(v); return PRE.v=v; }
 function prePos(){ const v=PRE.v, R=A.rect(); Object.assign(v.style,{left:R.x+'px',top:R.y+'px',width:R.w+'px',height:R.h+'px'}); }
 function prePlay(){ const v=preEl(); B.pause(); G.playing=false; PRE.on=true; clearTimeout(PRE.ht); prePos(); v.currentTime=Math.max(0,A.time()-PRE.t0); v.playbackRate=A.rate; /* erst starten und zeigen, wenn das Video an der Stelle steht (sonst kurz ein falsches Bild und Ruckeln am Anfang) */ let go=false; PRE.st=true; const start=()=>{ if(go) return; go=true; PRE.st=false; clearTimeout(PRE.gt); if(!PRE.on) return; v.hidden=false; A.play(); const q=v.play(); if(q) q.catch(()=>{}); }; if(v.seeking){ v.addEventListener('seeked',start,{once:true}); PRE.gt=setTimeout(start,600); } else start(); }
@@ -7595,11 +7604,11 @@ function ovUI(){ vchipPlace(); let flagB=false;
   let ttl='', say='', tip='', chips='', acts='', opts='', dot=false;
   const FI='<b class="ov-fixinfo" id="ovFixInfo"></b>', HT='Rechtsklick ziehen: drehen · Mausrad: Grösse · Pfeiltasten: fein.';
   if(!A.ready||!B.ready){ ttl='Läufe wählen'; say='<b>A</b> und <b>B</b> wählen – beide vom gleichen Standort gefilmt.'; }
-  else if(busy&&OV.fix){ ttl='Korrigieren'; say='B auf die Tore ziehen '+FI; tip='Danach wird ab hier weitergerechnet. '+HT;
-    acts=ovBtn('fixno','Abbrechen','','ghost')+ovBtn('fixok','Übernehmen & weiter',OVI.ok,'pri'); }
-  else if(busy){ const P=GH.paused, pg=(($('#ghostBar .gprog span')||{}).textContent||'Kamera wird verfolgt …');
-    ttl=P?'Angehalten':'Wird erstellt'; say=pg; tip=P?'Liegt B falsch? In der Zeitleiste zur Stelle klicken, dann «Korrigieren». «Weiter» ohne Korrektur verliert nichts.':'Verrutscht oder verdreht sich B? Sofort «Pause».';
-    acts=ovBtn('cancel','Abbrechen','','ghost')+(P?ovBtn('lvback','1 s zurück',OVI.back,'ghost')+ovBtn('fix','Korrigieren',OVI.fix,'')+ovBtn('lvrun','Weiter',OVI.play,'pri'):ovBtn('lvpause','Pause',OVI.pause,'pri')); }
+  else if(busy&&OV.fix){ ttl='Korrigieren'; say='B auf die Tore ziehen '+FI; tip='«Fähnchen setzen» merkt diese Lage, ohne zu rechnen. So eine oder mehrere unsichere Stellen abgleichen, dann «Neu rechnen»: gerechnet wird ab dem ersten Fähnchen, der vordere Teil bleibt. '+HT; /* gleiche Funktion wie im fertigen Overlay */
+    acts=(OV.FL.some(f=>f.j===ovLiveJ())?ovBtn('fixdel','Fähnchen löschen',OVI.trash,'ghost'):'')+ovBtn('fixno','Abbrechen','','ghost')+(OV_PHONE.matches?ovBtn('fixok','Fähnchen setzen',OVI.flag,'pri','Diese Lage als Fähnchen merken – gerechnet wird erst mit «Neu rechnen»'):''); flagB=!OV_PHONE.matches; }
+  else if(busy){ const P=GH.paused, FN=P?OV.FL.length:0, pg=(($('#ghostBar .gprog span')||{}).textContent||'Kamera wird verfolgt …');
+    ttl=P?'Angehalten':'Wird erstellt'; say=pg; tip=P?'Liegt B falsch? In der Zeitleiste zur Stelle klicken, dann «Korrigieren». «Weiter» ohne Korrektur verliert nichts.':'Verrutscht oder verdreht sich B? Sofort «Pause».'; if(FN){ chips=`<span class="ov-chip">${OVI.flag}${FN} Fähnchen<button data-ov="flx" title="Alle Fähnchen entfernen">${OVI.x}</button></span>`; say=FN+' Fähnchen gesetzt – «Neu rechnen» rechnet ab '+fmtS(GH.t0+OV.FL[0].e)+'.'; }
+    acts=ovBtn('cancel','Abbrechen','','ghost')+(P?ovBtn('lvback','1 s zurück',OVI.back,'ghost')+ovBtn('fix','Korrigieren',OVI.fix,'')+(FN?ovBtn('lvrun','Neu rechnen',OVI.go,'pri','Ab dem ersten Fähnchen neu rechnen, alle Fähnchen als feste Punkte – der vordere Teil bleibt'):ovBtn('lvrun','Weiter',OVI.play,'pri')):ovBtn('lvpause','Pause',OVI.pause,'pri')); }
   else if(OV.pick){ const n=(OV.pick==='a'?OV.pa:OV.pb).length+1; ttl='Referenzpunkte';
     say=OV.pick==='a'?`<b>A</b> · Punkt ${n} von 2 antippen`:`<b>B</b> · den gleichen Punkt ${n} antippen`;
     tip=OV.pick==='a'?'Am besten eine Torflagge – die zwei Punkte weit auseinander.':'Die gestrichelten Kreise zeigen die Lage der Punkte in A.';
@@ -7680,6 +7689,7 @@ function ovQualUI(){ let el=$('.ovq',A.stage); const on=ovActive()&&ovFollowOK()
 function ovFixOK(){ return ovActive()&&ovFollowOK()&&!OV.fix&&!OV.pick&&GH.state==='ready'&&!(OV.nameQ&&OV.nameQ.length)&&!(typeof OVT!=='undefined'&&OVT.edit)&&!(typeof CF!=='undefined'&&CF.k)&&!document.body.classList.contains('touring'); }
 function ovFixHere(what){ A.pause(); B.pause(); G.playing=false; if(typeof cmpPlayIcon==='function') cmpPlayIcon();
   setTimeout(()=>{ if(!ovFixOK()) return; const D=ovDAt(ovE()); OV.fix={...D}; OV.fix0={...D}; A.dirty=true; ovUI(); toast((what?what+' – ':'')+'B hier über A schieben, dann «Fähnchen setzen».',3200); },300); }
+function ovLiveJ(){ return GH.peek!=null?GH.peek:GH.peekI!=null?GH.peekI:Math.max(0,(GH.curLen||1)-1); } /* beim Rechnen angehalten: gezeigtes Bild */
 function ovHandE(){ return GH.S&&GH.S.length?GH.S.filter(x=>x&&x.hand).map(x=>x.e):[]; } /* gerechnete Korrekturen (feste Punkte) – als grüne Fähnchen in der Zeitleiste */
 /* Overlay Schritt 3: über dem gerechneten Teil der Zeitleiste ein Fähnchen als Mauszeiger – hier lässt sich ein Fähnchen setzen */
 const OV_FLAGCUR=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M5 24V3' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M5 24V3' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M6 3l14 5.5L6 14z' fill='%233d9bff' stroke='%23000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 5 24, pointer`;
@@ -7692,13 +7702,15 @@ function ovFlagsGuard(){ if(!OV.FL.length||document.body.classList.contains('tou
 addEventListener('beforeunload',e=>{ if(OV.FL.length){ e.preventDefault(); e.returnValue=''; } }); /* Neuladen/Schliessen mit offenen Fähnchen: Browser fragt nach */
 A.onTlClick=()=>ovTlClick();
 function ovStrip(ctx,X,TH,W,fps,mini){ // Zeitleiste: berechneter Teil als Band, darin unsichere Stellen (gelb) und Kameraschnitte (rot)
-  if(!ovActive()||!ovFollowOK()||!GH.S||!GH.S.length||!(GH.step>0)){ if(!mini){ const rw=ctx.canvas.parentNode&&ctx.canvas.parentNode.querySelector(':scope>canvas.gap-row'); if(rw) rw.hidden=true; } return; } const S=GH.S, n=S.length, h=mini?4:6, y=mini?0:TH-h;
+  if(!ovActive()||!ovFollowOK()||!GH.S||!GH.S.length||!(GH.step>0)){ if(!mini){ const rw=ctx.canvas.parentNode&&ctx.canvas.parentNode.querySelector(':scope>canvas.gap-row'); if(rw) rw.hidden=true; } if(ovActive()&&OV.follow&&GH.state==='busy'&&OV.FL.length) ovFlagsDraw(ctx,X,TH,W,fps,mini,OV.FL.map(f=>({e:f.e,c:'#3d9bff'}))); /* beim Rechnen angehalten: gesetzte Fähnchen */ return; } const S=GH.S, n=S.length, h=mini?4:6, y=mini?0:TH-h;
   const fr=e=>(GH.t0+e)*fps; ctx.save(); ctx.fillStyle='rgba(8,10,14,.55)'; ctx.fillRect(X(fr(0)),y,Math.max(1,X(fr(GH.eEnd))-X(fr(0))),h);
   const Q=ovQual(), stq=i=>Q?Q.q[i]:ovStIdx(S,i); let k=0; while(k<n){ const st=stq(k); let m=k+1; while(m<n&&stq(m)===st) m++;
     const a=X(fr(Math.max(0,(k-0.5)*GH.step))), b=X(fr(Math.min(GH.eEnd,(m-0.5)*GH.step))); if(b>0&&a<W){ ctx.fillStyle=OVSTC[st]; ctx.globalAlpha=st==='ok'?0.55:1; ctx.fillRect(a,y+(st==='ok'?1:0),Math.max(st==='ok'?1:2,b-a),st==='ok'?h-2:h); } k=m; }
   ctx.globalAlpha=1; /* Fähnchen: blau = gesetzt, noch nicht gerechnet · grün = gerechnete Korrektur (antippen = dort neu legen) */
   const FLG=OV.FL.map(f=>({e:f.e,c:'#3d9bff'})).concat(ovHandE().filter(e=>!OV.FL.some(f=>Math.abs(f.e-e)<0.25)).map(e=>({e,c:'#2fbf71'})));
-  for(const f of FLG){ const x=Math.round(X(fr(f.e)))+0.5; if(x<-12||x>W+12) continue; const ph=mini?9:Math.max(22,Math.round(TH*0.62)), top=y+h-ph;
+  ovFlagsDraw(ctx,X,TH,W,fps,mini,FLG); ctx.restore(); }
+function ovFlagsDraw(ctx,X,TH,W,fps,mini,FLG){ const h=mini?4:6, y=mini?0:TH-h; ctx.save();
+  for(const f of FLG){ const x=Math.round(X((GH.t0+f.e)*fps))+0.5; if(x<-12||x>W+12) continue; const ph=mini?9:Math.max(22,Math.round(TH*0.62)), top=y+h-ph;
     ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineWidth=mini?3:4; ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x,top); ctx.stroke(); ctx.strokeStyle='#fff'; ctx.lineWidth=mini?1.5:2; ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x,top); ctx.stroke();
     const fw=mini?6:15, fh=mini?5:11; ctx.fillStyle=f.c; ctx.strokeStyle='rgba(0,0,0,.6)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x+fw,top+fh/2); ctx.lineTo(x,top+fh); ctx.closePath(); ctx.fill(); ctx.stroke(); }
   ctx.restore(); } /* Rückstand-Kurve unter der Zeitleiste wieder entfernt (verwirrte eher) – gapRow/gapCurve bleiben ungenutzt */
@@ -7762,7 +7774,7 @@ function ovConfirmGo(){ const C=OV.conf; if(!C) return; OV.conf=null;
 function ovStart(){ if(!A.ready||!B.ready){ toast('Zuerst Video A und B wählen.'); return; } if(!G.linked){ toast('Zuerst den gleichen Moment setzen.'); return; }
   A.pause(); B.pause(); const t0=ovT0(); A.seekTime(t0); B.seekTime(t0+G.off);
   OV.pa=[]; OV.pb=[]; OV.T=null; OV.pick='a'; OV.follow=false; ovKill(); ovUI(); }
-function ovStop(){ OV.pick=null; OV.pickFix=false; if(OV.follow&&GH.state==='busy'){ GH.abort=true; OV.follow=false; } ovUI(); }
+function ovStop(){ OV.pick=null; OV.pickFix=false; if(OV.follow&&GH.state==='busy'){ OV.FL=[]; GH.abort=true; OV.follow=false; } ovUI(); }
 
 function ovMarks(){
   const box=$('#ovMarks'); box.innerHTML=''; if(!OV.pick) return; const d=OV.pick==='a'?A:B, pts=OV.pick==='a'?OV.pa:OV.pb, R=d.rect(), z=d.z, st=d.stage;
@@ -8419,7 +8431,8 @@ function ovFlagSet(){ const W0=GH.W0, j=clamp(Math.round(ovE()/GH.step),0,GH.S.l
   /* genau die Lage übernehmen, die beim Schieben zu sehen war: geglättete Lage + Feinabgleich + Verschiebung (vorher: rohe Lage ohne Feinabgleich – das Ergebnis lag daneben) */
   const eJ=clamp(j*GH.step,0,GH.eEnd), rf=ovRefAt(eJ); let Ms=affMul(ovDMat(OV.fix,W0),affInv(ovMat(eJ))); if(rf) Ms=affMul([1,0,rf[0],0,1,rf[1]],Ms);
   const M=affInv(Ms), p=affToSim(M,W0,GH.hA,W0,GH.hB); p[4]=p0[4];
-  OV.FL=OV.FL.filter(f=>f.j!==j); OV.FL.push({j,e:j*GH.step,p,D:{...OV.fix}}); OV.FL.sort((a,b)=>a.j-b.j); OV.fix=null; A.dirty=true; decks.forEach(d=>d.dirty=true);
+  const D={...OV.fix}; OV.fix=null; ovFlagPut({j,e:j*GH.step,p,D}); }
+function ovFlagPut(f){ OV.FL=OV.FL.filter(x=>x.j!==f.j); OV.FL.push(f); OV.FL.sort((a,b)=>a.j-b.j); A.dirty=true; decks.forEach(d=>d.dirty=true);
   toast('Fähnchen gesetzt ('+OV.FL.length+'). Weitere Stellen abgleichen oder «Neu rechnen».',2600); }
 /* «Neu rechnen»: ab dem ersten Fähnchen, alle Fähnchen als feste Punkte, bis zur nächsten früheren Handkorrektur danach – davor bleibt alles */
 function ovFixApply(){ if(!OV.FL.length||GH.state!=='ready') return; const F=OV.FL.slice(), f0=F[0], j=f0.j, p2=f0.p, last=F[F.length-1]; OV.FL=[];
@@ -8505,6 +8518,8 @@ function renderOv(){
     else if(a==='fixhere'){ if(!ovFixOK()) return ovUI(); const e=ovE(); if(e<0||e>GH.eEnd){ const t=GH.t0+clamp(e,0,GH.eEnd); A.seekTime(t); B.seekTime(t+G.off); } ovFixHere(''); return ovUI(); } /* «Stelle korrigieren»: wie Doppelklick in die Zeitleiste */
     else if(a==='cancel') return ovStop();
     else if(a==='make'){ OV.follow=true; OV.fix=null; if(!ovFollowOK()){ OV.follow=false; ovConfirm(()=>{ OV.follow=true; OV.K=[]; ovUI(); ghostCompute({}); }); return; } if(GH.coarse&&!GH.bg){ ghostCompute({bg:true}); } ovUI(); return; }
+    else if(a==='fix'&&GH.state==='busy'){ const j=ovLiveJ(); GH.paused=true; GH.peek=j; A.seekTime(GH.t0+j*GH.step); OV.fix={dx:0,dy:0,s:1,r:0}; toast('B hier über A schieben, dann «Fähnchen setzen».',3200); } /* beim Rechnen angehalten: an der gezeigten Stelle ins Fähnchen-Setzen */
+    else if(a==='fixdel'&&GH.state==='busy'){ const j=ovLiveJ(); OV.FL=OV.FL.filter(f=>f.j!==j); GH.peek=j; OV.fix=null; decks.forEach(d=>d.dirty=true); toast('Fähnchen gelöscht.',1400); }
     else if(a==='fix'){ A.pause(); B.pause(); G.playing=false; cmpPlayIcon(); const D=ovDAt(ovE()); OV.fix={...D}; OV.fix0={...D}; }
     else if(a==='hand') return ovAlign();
     else if(a==='ovtrail'){ OVT.on=!OVT.on; if(OVT.on&&ovFollowOK()&&!(GH.rt&&GH.rt.key===GH.key)&&!OVR.busy){ toast('Linie wird berechnet …',2500); ovRiderTrack().then(r=>{ if(r){ A.dirty=true; ovTrailRender(); if(!(r.a.n>=5)&&!(r.b.n>=5)) toast('Fahrer:in nicht sicher gefunden – «…» › «Spur setzen» und antippen.',4500); } }); } }
@@ -8522,14 +8537,13 @@ function renderOv(){
     else if(a==='namedone'){ return nameSetEnd(); }
     else if(a==='laydel'){ return layerDel(+b.dataset.i); }
     else if(a==='lvpause'){ GH.paused=true; }
-    else if(a==='lvrun'){ GH.paused=false; }
-    else if(a==='lvback'){ const b=GH.peek!=null?GH.peek:GH.peekI!=null?GH.peekI:(GH.curLen||1)-1; GH.peek=Math.max(0,b-Math.max(1,Math.round(1/GH.step))); A.seekTime(GH.t0+GH.peek*GH.step); }
-    else if(a==='fix'&&GH.state==='busy'){ GH.paused=true; OV.fix={dx:0,dy:0,s:1,r:0}; }
-    else if(a==='fixok'&&GH.state==='busy'){ GH.fixApply={...OV.fix}; OV.fix=null; toast('Übernommen – die Berechnung läuft ab hier mit deiner Lage weiter.',2400); }
+    else if(a==='lvrun'){ if(OV.FL.length||GH.flagAdd) GH.flagGo=true; else GH.paused=false; }
+    else if(a==='lvback'){ const b=ovLiveJ(); GH.peek=Math.max(0,b-Math.max(1,Math.round(1/GH.step))); A.seekTime(GH.t0+GH.peek*GH.step); }
+    else if(a==='fixok'&&GH.state==='busy'){ GH.flagAdd=true; return; } /* die Berechnung merkt das Fähnchen an der gezeigten Stelle */
     else if(a==='fixok'&&!ovFollowOK()){ OV.T=affMul(ovDMat(OV.fix,A.v.videoWidth),OV.T); OV.Tt=A.time(); OV.fix=null; OV.handNew=false; toast('B liegt über A – jetzt in der Zeitleiste vorklicken.',2600); }
     else if(a==='fixok'&&ovFollowOK()){ ovFlagSet(); }
     else if(a==='flgo'){ ovFixApply(); return; }
-    else if(a==='flx'){ OV.FL=[]; A.dirty=true; decks.forEach(d=>d.dirty=true); toast('Fähnchen entfernt.',1400); }
+    else if(a==='flx'){ OV.FL=[]; if(GH.state==='busy') GH.peek=ovLiveJ(); A.dirty=true; decks.forEach(d=>d.dirty=true); toast('Fähnchen entfernt.',1400); }
     else if(a==='fixnext'){ const ch=OV.fix&&OV.fix0&&['dx','dy','s','r'].some(k=>Math.abs(OV.fix[k]-OV.fix0[k])>1e-6);
       if(ch&&ovFollowOK()) ovFlagSet(); OV.fix=null; ovFixNext(); return; }
     else if(a==='fixok'){ const e=ovE(); OV.K=OV.K.filter(k=>Math.abs(k.e-e)>=0.15); OV.K.push({e,...OV.fix}); OV.K.sort((p,q)=>p.e-q.e); OV.fix=null; toast('Korrektur übernommen – gilt hier und läuft über ±3 s weich aus.',2600); }
@@ -10483,7 +10497,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261224122908'.startsWith('%%')?'dev':'20261224122908',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261226134914'.startsWith('%%')?'dev':'20261226134914',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,dec:[window.OVDIAG||'',typeof FrameSrc!=='undefined'&&FrameSrc.off?'Decoder aus':''].filter(Boolean).join(' · '),errs:FB.errs.slice()}; }
@@ -12128,7 +12142,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261224122908'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261226134914'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
