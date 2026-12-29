@@ -146,7 +146,7 @@ var T={de:{load:'Wird geladen …',note:'Die Videos sind nur über diesen Link e
   ld:'Loading video {i} of {n}',mk:'Creating ZIP',tk:'Taking over video {i} of {n}',dlerr:'Download failed. Please check the internet and try again.',full:'Show whole picture',laberr:'Taking over failed – not enough storage or no network.',slow:'Slow motion',cmp:'Compare',cmp_p:'Tap two videos',cmp_n:'{n} of 2 selected',cmp_go:'Compare',cancel:'Cancel',close:'Close',prev:'Previous video',next:'Next video',fb:'1 frame back',ff:'1 frame forward',play:'Play / pause',nud:'The small arrows inside one video move only that video – use them to line both up on the same moment (e.g. a gate).',videos:'videos'}};
 var L=(function(){ try{ var s=localStorage.getItem('vlab:lang'); if(s){ s=JSON.parse(s); if(T[s]) return s; } }catch(e){} var n=navigator.language||''; return /^fr/i.test(n)?'fr':/^de/i.test(n)?'de':/^(it|en)/i.test(n)?'en':'de'; })();
 function t(k,o){ var s=(T[L]||T.de)[k]||T.de[k]||k; for(var x in o||{}) s=s.replace('{'+x+'}',o[x]); return s; }
-var DISC={fr:{'Slalom':'Slalom','Riesenslalom':'Slalom géant','Super-G':'Super-G','Abfahrt':'Descente','Freies Fahren':'Ski libre','Andere':'Autre'},en:{'Slalom':'Slalom','Riesenslalom':'Giant slalom','Super-G':'Super-G','Abfahrt':'Downhill','Freies Fahren':'Free skiing','Andere':'Other'}};
+var DISC={fr:{'Slalom':'Slalom','Riesenslalom':'Slalom géant','Super-G':'Super-G','Abfahrt':'Descente','Combirace':'Combirace','Freies Fahren':'Ski libre','Andere':'Autre'},en:{'Slalom':'Slalom','Riesenslalom':'Giant slalom','Super-G':'Super-G','Abfahrt':'Downhill','Combirace':'Combi race','Freies Fahren':'Free skiing','Andere':'Other'}};
 var id=(location.hash||'').replace(/^#/,'').trim(), M=null, F='', seen=0, CMP=null, VW=null, $=function(s,r){ return (r||document).querySelector(s); }, app=$('#app');
 try{ seen=+localStorage.getItem('vlab:seen:'+id)||0; }catch(e){}
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -166,12 +166,14 @@ function load(first){
     M=j; render(); })
   .catch(function(){ if(first) gone('off_t','off_p'); });
 }
-function vis(){ return M.videos.filter(function(v){ return !F||v.p===F; }); }
+/* mehrere Personen in einem Video: «Anna + Lea» (Parallelslalom, Skicross) */
+function ppl(v){ return String(v.p||'').split(' + ').filter(Boolean); }
+function vis(){ return M.videos.filter(function(v){ return !F||ppl(v).indexOf(F)>=0; }); }
 function render(){
   texts(); document.title=(M.title||'Training')+' · Video-Lab';
   var disc=DISC[L]&&DISC[L][M.disc]?DISC[L][M.disc]:M.disc, sub=[M.place,M.date?M.date.split('-').reverse().join('.'):'',disc].filter(Boolean).join(' · ');
   $('#hd').innerHTML='<h1>'+esc(M.title||'Training')+'</h1><div class="sub">'+esc(sub)+'</div><span class="left'+(M.exp-Date.now()<12*36e5?' warn':'')+'">'+esc(left())+'</span>';
-  var cnt={}; M.videos.forEach(function(v){ if(v.p) cnt[v.p]=(cnt[v.p]||0)+1; });
+  var cnt={}; M.videos.forEach(function(v){ ppl(v).forEach(function(n){ cnt[n]=(cnt[n]||0)+1; }); });
   var names=(M.athletes||[]).map(function(p){ return p.n; }); Object.keys(cnt).forEach(function(n){ if(names.indexOf(n)<0) names.push(n); });
   if(F&&names.indexOf(F)<0) F='';
   var chips=names.length?'<button class="chip'+(F?'':' on')+'" data-f="">'+esc(t('all'))+' <em>'+M.videos.length+'</em></button>'+names.map(function(n){ return '<button class="chip'+(F===n?' on':'')+'" data-f="'+esc(n)+'">'+esc(n)+(cnt[n]?' <em>'+cnt[n]+'</em>':'')+'</button>'; }).join(''):'';
