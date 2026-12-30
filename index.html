@@ -4769,6 +4769,8 @@ body.kbd>.tabs,body.kbd .trn-pill{display:none!important}
 .trn-watch .tm-p{max-height:26dvh;overflow:auto}
 .trn-watch .tw-m{border-style:dashed}
 .trn-multi .inv-row button:disabled{opacity:.4;cursor:default}
+.trn-row.pend .th:has(.trn-play)::after{display:none}
+.trn-row.pend .trn-play{background:rgba(10,12,16,.4)}
 </style>
 </head>
 <body class="m-single">
@@ -7580,7 +7582,6 @@ function ovDAt(e){ if(OV.fix) return OV.fix; if(XT.tA==null&&OV.FL.length){ cons
 function ovDMat(D,W){ // 2×3 in Pixeln eines A-Raums der Breite W
   const c=ovC(), cx=c[0]*W, cy=c[1]*W, co=D.s*Math.cos(D.r), si=D.s*Math.sin(D.r);
   return [co,-si,cx-co*cx+si*cy+D.dx*W, si,co,cy-si*cx-co*cy+D.dy*W]; }
-function affMul(P,Q){ return [P[0]*Q[0]+P[1]*Q[3],P[0]*Q[1]+P[1]*Q[4],P[0]*Q[2]+P[1]*Q[5]+P[2], P[3]*Q[0]+P[4]*Q[3],P[3]*Q[1]+P[4]*Q[4],P[3]*Q[2]+P[4]*Q[5]+P[5]]; }
 function ovKill(){ OV.K=[]; OV.fix=null; OV.FL=[]; }
 function ovActive(){ return mode==='cmp'&&$('#viewCmp').classList.contains('overlay'); }
 function ovSim(pa,pb){ // Ähnlichkeits-Transformation B-Videopixel → A-Videopixel aus 2 Punktpaaren
@@ -9954,6 +9955,7 @@ async function trnPrep(){ if(TRN.busy) return; TRN.busy=true;
       if(s) try{ trnSet(P.k,'prep',0); await trnFresh(c); const r=await trnShrink(c,p=>trnSet(P.k,'prep',p)); const poster=await trnPoster(c);
         if(r.blob instanceof File) r.blob=new Blob([await r.blob.arrayBuffer()],{type:r.blob.type||'video/mp4'}); /* Inhalt kopieren statt auf die Datei zu verweisen: iOS räumt die Originaldatei sonst weg, bevor sie oben ist */
         const k=P.k, p=k in TRN.who?TRN.who[k]:trnGuess(s,c); delete TRN.who[k]; await tqPut({k,sid,blob:r.blob,name:base(c.name)+'.mp4',w:r.w||0,h:r.h||0,dur:c.dur||0,p,poster,t:Date.now(),title:metaTitle(c),src:'lab'});
+        while(P.k in TRN.who){ const w=TRN.who[P.k]; delete TRN.who[P.k]; await tqPerson(sid,k,w); } /* genau während des Einreihens gewählt */
         trnSet(k,'wait'); tqRun(); /* keine Nachfrage mehr als Fenster: «Wer fährt?» steht direkt beim Video in der Liste */
       }catch(e){ const n=(e&&e.name)||'', why=e&&e.message==='size'?'Video zu gross':/NotReadable|NotFound/.test(n)||n==='TypeError'?'Datei nicht lesbar – mit «+» neu öffnen':/Quota/.test(n)?'Speicher auf diesem Gerät voll':'Fehler beim Verkleinern';
         console.warn('Hochladen vorbereiten fehlgeschlagen',c.name,c.size,e); try{ window.vlabTrack&&vlabTrack('err',('upl prep '+(n||'?')+' '+(e&&e.message||'')).slice(0,40)); }catch(x){}
@@ -9976,7 +9978,7 @@ function trnAsk(sid,k,title,poster){ TRN.ask={sid,k,title,img:poster?URL.createO
 async function trnSetPerson(sid,k,p,vid){ let ok=false; if(!trnPFits(trnL().find(x=>x.id===sid),p)){ toast('Diese Namen sind zusammen zu lang. Weniger Personen wählen.',4000); return false; }
   if(vid){ const s=trnL().find(x=>x.id===sid); if(s){ const r=await trnApi('/'+sid+'/v/'+vid,{method:'PATCH',s,json:{p}}).catch(()=>({ok:false})); ok=r.ok; } }
   else if(TRN.prep.some(x=>x.k===k)){ TRN.who[k]=p; ok=true; } /* wird noch verkleinert: Wahl merken, kommt beim Einreihen mit */
-  else { ok=await tqPerson(sid,trnQOld(k),p); if(!ok&&trnQOld(k)!==k) ok=await tqPerson(sid,k,p); }
+  else { ok=await tqPerson(sid,trnQOld(k),p); if(!ok&&trnQOld(k)!==k) ok=await tqPerson(sid,k,p); if(!ok&&(TRN.st[k]||{}).s==='err'){ TRN.who[k]=p; ok=true; } /* gilt beim nächsten Versuch */ }
   if(!ok) toast('Zuordnen nicht möglich – kein Netz?'); return ok; }
 
 /* Laufende Aktivitäten, in denen ich eingetragen bin: eigene (anderes Gerät) still übernehmen,
@@ -10151,18 +10153,21 @@ function trnDlgList(){ const id=TRN.view, L=$('#trnModal.on .trn-list'); if(!L||
   const mb=$('#trnModal .trn-msel'); if(mb){ mb.hidden=!A.length||V.length+pend.length<2; mb.textContent=TRN.msel?'Fertig':'Mehrere zuordnen'; mb.classList.toggle('on',!!TRN.msel); if(mb.hidden) TRN.msel=null; }
   const M=TRN.msel, pick=(row,key,cur)=>{ if(!M) return; row.classList.add('selm'); const cb=document.createElement('input'); cb.type='checkbox'; cb.className='trn-cb'; cb.checked=M.has(key); row.prepend(cb); row.classList.toggle('picked',cb.checked); row._cur=cur;
     row.onclick=e=>{ if(e.target.closest('select')) return; if(e.target!==cb) cb.checked=!cb.checked; if(cb.checked) M.add(key); else M.delete(key); row.classList.toggle('picked',cb.checked); trnSelBar(id,A); }; };
+  /* Nur der Fortschritt hat sich geändert: Text und Balken nachführen statt alles neu zu bauen, sonst geht ein Tipp oder eine offene Auswahl verloren */
+  const lab=st=>({wait:'Wartet',prep:'Verkleinern '+Math.round(st.p*100)+' %',up:'Hochladen '+Math.round(st.p*100)+' %',retry:'Kein Netz – neuer Versuch gleich',off:'Offline – lädt, sobald Netz da ist',err:'Fehler – antippen für neuen Versuch'}[st.s]||'Wartet'), wid=st=>Math.round((st.s==='prep'?st.p*.5:st.s==='up'?.5+st.p*.5:0)*100)+'%';
+  const sig=JSON.stringify([id,A,M?[...M]:0,!!s.own,[...up],V,pend.map(([k,st])=>{ const c=clips.find(x=>id+'|'+trnKey(x)===k); return [k,st.s,TRN.who[k],c?[metaTitle(c),!!c.poster]:0]; })]);
+  if(L._sig===sig){ const R=$$('.trn-row.pend',L); pend.forEach(([k,st],i)=>{ if(R[i]){ $('small',R[i]).textContent=lab(st); $('s',R[i]).style.width=wid(st); } }); return; } L._sig=sig;
   L.innerHTML=''; if(!V.length&&!pend.length){ L.innerHTML='<p class="trn-empty">Noch keine Videos. Tippe auf «Videos hinzufügen» – sie erscheinen hier und auf der Link-Seite.</p>'; return; }
   pend.forEach(([k,st])=>{ const c=clips.find(x=>id+'|'+trnKey(x)===k), row=document.createElement('div'); row.className='trn-row pend '+st.s;
-    const lab={wait:'Wartet',prep:'Verkleinern '+Math.round(st.p*100)+' %',up:'Hochladen '+Math.round(st.p*100)+' %',retry:'Kein Netz – neuer Versuch gleich',off:'Offline – lädt, sobald Netz da ist',err:'Fehler – antippen für neuen Versuch'}[st.s]||'Wartet';
-    row.innerHTML='<span class="th"></span><span class="m"><b></b><small></small><i class="bar"><s></s></i></span>'; $('b',row).textContent=c?metaTitle(c):'Video'; $('small',row).textContent=lab;
-    $('s',row).style.width=Math.round((st.s==='prep'?st.p*.5:st.s==='up'?.5+st.p*.5:0)*100)+'%';
-    if(st.s==='err'&&c){ row.style.cursor='pointer'; row.onclick=()=>{ delete TRN.st[k]; trnQueue(c,s); }; }
+    row.innerHTML='<span class="th"></span><span class="m"><b></b><small></small><i class="bar"><s></s></i></span>'; $('b',row).textContent=c?metaTitle(c):'Video'; $('small',row).textContent=lab(st); $('s',row).style.width=wid(st);
+    const play=()=>{ if(!M&&!$('.trn-play',row)) $('.th',row).appendChild(trnPlayBtn(()=>trnView(id,'k:'+k))); }; if(c){ if(c.poster){ const im=new Image(); im.alt=''; im.src=c.poster; $('.th',row).appendChild(im); } play(); }
+    if(st.s==='err'&&c){ row.style.cursor='pointer'; row.onclick=e=>{ if(e.target.closest('select,button')) return; delete TRN.st[k]; trnQueue(c,s); }; }
     if(st.s==='err'&&!M) row.appendChild(trnDelBtn('Aus der Liste nehmen',()=>{ delete TRN.st[k]; tqDel(trnQOld(k)); trnUI(); if(typeof renderLibSoon==='function') renderLibSoon(); }));
-    tqGet(trnQOld(k)).then(it=>{ if(it&&!c&&it.title) $('b',row).textContent=it.title; /* nach dem Neuladen ist das Video nicht mehr offen: Titel aus der Warteschlange */ if(!it||!A.length) return; row.querySelector('.m').after(sel(it.p,p=>trnSetPerson(id,k,p))); }); if(st.s!=='err') pick(row,'k:'+k);
+    tqGet(trnQOld(k)).then(it=>{ if(it&&!c&&it.title) $('b',row).textContent=it.title; /* nach dem Neuladen ist das Video nicht mehr offen: Titel aus der Warteschlange */ if(it) play(); return A.length?trnPendP(id,k,c):null; }).then(p=>{ if(p!=null) row.querySelector('.m').after(sel(p,q=>trnSetPerson(id,k,q))); }).catch(()=>{}); if(st.s!=='err') pick(row,'k:'+k);
     L.appendChild(row); });
   V.forEach(v=>{ const row=document.createElement('div'); row.className='trn-row ok'; row.innerHTML='<span class="th"></span><span class="m"><b></b><small></small></span>';
     if(v.poster){ const im=new Image(); im.alt=''; im.loading='lazy'; im.src=TRN_API+'/api/s/'+id+'/v/'+v.id+'/p'; $('.th',row).appendChild(im); }
-    if(!M){ const pb=document.createElement('button'); pb.type='button'; pb.className='trn-play'; pb.title='Video ansehen'; pb.setAttribute('aria-label','Video ansehen'); pb.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>'; pb.onclick=()=>trnView(id,v.id); $('.th',row).appendChild(pb); }
+    if(!M){ $('.th',row).appendChild(trnPlayBtn(()=>trnView(id,v.id))); }
     $('b',row).textContent=String(v.name||'Video').replace(/\.[^.]+$/,'').replace(/_/g,' '); $('small',row).textContent=[v.dur?v.dur.toFixed(0)+' s':'',v.by&&!up.has(v.id)?'von '+v.by:'In der Cloud'].filter(Boolean).join(' · ');
     if(A.length||v.p) row.appendChild(sel(v.p,async p=>{ if(await trnSetPerson(id,null,p,v.id)){ v.p=p; trnUpd(id,x=>{ const w=(x.meta.videos||[]).find(y=>y.id===v.id); if(w) w.p=p; }); } }));
     if(!M&&trnMayDel(s,v)) row.appendChild(trnDelBtn('Video aus der Aktivität löschen',()=>trnDelVids(id,[v.id])));
@@ -10176,22 +10181,34 @@ async function trnDelVids(id,vids){ const s=trnL().find(x=>x.id===id); if(!s||!v
   if(ok.size){ trnUpd(id,x=>{ if(x.meta) x.meta.videos=(x.meta.videos||[]).filter(v=>!ok.has(v.id)); x.n=((x.meta||{}).videos||[]).length; Object.keys(x.up||{}).forEach(k=>{ if(ok.has(x.up[k])) delete x.up[k]; }); }); clips.forEach(c=>{ if(ok.has(c.trnVid)) delete c.trnVid; }); }
   if(TRN.msel) TRN.msel=new Set(); trnUI(); if(typeof renderLibSoon==='function') renderLibSoon();
   toast(ok.size<vids.length?'Löschen nicht möglich – kein Netz?':ok.size===1?'Video gelöscht.':ok.size+' Videos gelöscht.',2200); }
-/* Video beim Zuteilen ansehen (Wunsch 29. Dez. 2026): Video gross, Namen darunter, «Weiter» zum nächsten. Reihenfolge wie in der Liste. Das Original auf dem Gerät hat Vorrang, sonst die Kopie aus der Cloud. */
-function trnView(id,vid){ const S0=()=>trnL().find(x=>x.id===id), VS=()=>((S0()||{}).meta||{}).videos||[], ids=VS().slice().reverse().map(v=>v.id); let i=ids.indexOf(vid), multi=false, q=Promise.resolve(); if(i<0) return;
+function trnPlayBtn(fn){ const b=document.createElement('button'); b.type='button'; b.className='trn-play'; b.title='Video ansehen'; b.setAttribute('aria-label','Video ansehen'); b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>'; b.onclick=e=>{ e.stopPropagation(); fn(); }; return b; }
+/* Person eines Videos, das noch nicht oben ist: Wahl beim Verkleinern (TRN.who), Warteschlange oder Vorschlag aus dem Namen. null = nicht (mehr) da */
+async function trnPendP(id,k,c){ if(k in TRN.who) return TRN.who[k]; const it=await tqGet(trnQOld(k)); if(it) return it.p||''; const s=trnL().find(x=>x.id===id); return c&&s&&TRN.st[k]?trnGuess(s,c):null; }
+/* Video beim Zuteilen ansehen (Wunsch 29. Dez. 2026): Video gross, Namen darunter, «Weiter» zum nächsten. Reihenfolge wie in der Liste, auch Videos, die noch hochladen (30. Dez. 2026).
+   Quelle: Original auf dem Gerät, sonst die verkleinerte Datei aus der Warteschlange, sonst die Kopie aus der Cloud. key = Kennung in der Cloud oder «k:»+Schlüssel. */
+function trnView(id,key){ const S0=()=>trnL().find(x=>x.id===id), VS=()=>((S0()||{}).meta||{}).videos||[];
+  const items=Object.keys(TRN.st).filter(k=>k.startsWith(id+'|')&&TRN.st[k].s!=='ok').map(k=>({k})).concat(VS().slice().reverse().map(v=>({vid:v.id})));
+  let i=items.findIndex(x=>x.vid?x.vid===key:'k:'+x.k===key), multi=false, q=Promise.resolve(), blob=''; if(i<0) return;
+  /* unterdessen hochgeladen → ab jetzt das Video in der Cloud; umbenannt → neuer Schlüssel */
+  const fix=x=>{ if(!x.vid){ x.k=trnRen(x.k); const u=(S0()||{}).up||{}; x.vid=u[x.k]||u[trnQOld(x.k)]; } return x; }, meta=x=>fix(x).vid&&VS().find(v=>v.id===x.vid);
+  const clip=x=>{ const s=S0(); return clips.find(c=>!c.demo&&!c.err&&(fix(x).vid?((s.up||{})[trnQK(s,c)]||c.trnVid)===x.vid:trnQK(s,c)===x.k)); };
   const m=document.createElement('div'); m.className='modal on trn-multi trn-watch';
   m.innerHTML='<div class="tm-b" role="dialog" aria-modal="true" aria-label="Video ansehen"><div class="tw-h"><b></b><small></small><button type="button" class="tw-x" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><video playsinline controls loop preload="auto"></video><p class="tw-err" hidden>Video lässt sich nicht laden – kein Netz?</p><div class="tm-p"></div><div class="inv-row"><button type="button" class="ghost">Zurück</button><button type="button" class="pri">Weiter</button></div></div>';
-  const vd=$('video',m), er=$('.tw-err',m), cur=()=>VS().find(v=>v.id===ids[i]); vd.muted=true;
-  const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); } }, close=()=>{ document.removeEventListener('keydown',key,true); vd.onerror=null; vd.pause(); vd.removeAttribute('src'); vd.load(); m.remove(); trnDlgList(); };
-  const put=p=>{ const v=ids[i]; q=q.then(async()=>{ if(await trnSetPerson(id,null,p,v)) trnUpd(id,x=>{ const w=((x.meta||{}).videos||[]).find(y=>y.id===v); if(w) w.p=p; }); if(m.isConnected) names(); }).catch(()=>{}); };
-  const names=()=>{ const w=$('.tm-p',m), v=cur(), A=((S0().meta||{}).athletes||[]).map(a=>a.n), P=trnPs(v&&v.p); P.forEach(n=>{ if(!A.includes(n)) A.push(n); }); w.innerHTML='';
-    const add=(t,on,fn,dis)=>{ const b=document.createElement('button'); b.type='button'; b.className='trn-opt'+(on?' on':''); b.textContent=t; b.setAttribute('aria-pressed',on); b.disabled=!!dis; b.onclick=()=>{ [...w.children].forEach(x=>{ x.disabled=true; }); fn(); }; w.appendChild(b); return b; };
-    A.forEach(n=>{ const on=P.includes(n); add(n,on,()=>put((on?P.filter(x=>x!==n):multi?P.concat(n):[n]).join(TRN_SEP)),!on&&multi&&P.length>=TRN_PP); });
+  const vd=$('video',m), er=$('.tw-err',m), free=()=>{ if(blob) URL.revokeObjectURL(blob); blob=''; }; vd.muted=true;
+  const key2=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); } }, close=()=>{ document.removeEventListener('keydown',key2,true); vd.onerror=null; vd.pause(); vd.removeAttribute('src'); vd.load(); free(); m.remove(); const L=$('#trnModal .trn-list'); if(L) L._sig=null; trnDlgList(); };
+  const put=p=>{ const x=items[i]; q=q.then(async()=>{ const v=fix(x).vid; if(await trnSetPerson(id,v?null:x.k,p,v)){ x.p=p; if(v) trnUpd(id,y=>{ const w=((y.meta||{}).videos||[]).find(z=>z.id===v); if(w) w.p=p; }); } if(m.isConnected&&items[i]===x) await names(); }).catch(()=>{}); };
+  const names=async first=>{ const x=items[i], w=$('.tm-p',m), v=meta(x), pp=v?v.p||'':x.vid?null:await trnPendP(id,x.k,clip(x)); if(!m.isConnected||items[i]!==x) return; if(pp!=null) x.p=pp;
+    const A=((S0().meta||{}).athletes||[]).map(a=>a.n), P=trnPs(x.p); P.forEach(n=>{ if(!A.includes(n)) A.push(n); }); if(first) multi=P.length>1; w.innerHTML='';
+    const add=(t,on,fn,dis)=>{ const b=document.createElement('button'); b.type='button'; b.className='trn-opt'+(on?' on':''); b.textContent=t; b.setAttribute('aria-pressed',on); b.disabled=!!dis; b.onclick=()=>{ [...w.children].forEach(y=>{ y.disabled=true; }); fn(); }; w.appendChild(b); return b; };
+    A.forEach(n=>{ const on=P.includes(n); add(n,on,()=>put((on?P.filter(y=>y!==n):multi?P.concat(n):[n]).join(TRN_SEP)),!on&&multi&&P.length>=TRN_PP); });
     if(A.length>1){ const b=add('Mehrere Personen',multi,()=>{ multi=!multi; names(); }); b.classList.add('tw-m'); } };
-  const show=()=>{ const v=cur(); if(!v){ close(); return; } multi=trnPs(v.p).length>1; $('.tw-h b',m).textContent=String(v.name||'Video').replace(/\.[^.]+$/,'').replace(/_/g,' '); $('.tw-h small',m).textContent=(i+1)+' / '+ids.length; er.hidden=true; vd.hidden=false;
-    const s=S0(), c=clips.find(x=>!x.demo&&!x.err&&((s.up||{})[trnQK(s,x)]||x.trnVid)===v.id), net=TRN_API+'/api/s/'+id+'/v/'+v.id; vd.poster=v.poster?net+'/p':''; let loc=!!(c&&c.url);
-    vd.onerror=()=>{ if(loc){ loc=false; vd.src=net; go(); } else { vd.hidden=true; er.hidden=false; } }; const go=()=>{ const p=vd.play(); if(p) p.catch(()=>{}); }; vd.src=loc?c.url:net; go();
-    $('.ghost',m).disabled=i<=0; $('.pri',m).textContent=i<ids.length-1?'Weiter':'Fertig'; names(); };
-  $('.ghost',m).onclick=()=>{ if(i>0){ i--; show(); } }; $('.pri',m).onclick=()=>{ if(i<ids.length-1){ i++; show(); } else close(); }; $('.tw-x',m).onclick=close; m.addEventListener('pointerdown',e=>{ if(e.target===m) close(); }); document.addEventListener('keydown',key,true);
+  const show=()=>{ const x=items[i], v=meta(x), c=clip(x), net=()=>fix(x).vid?TRN_API+'/api/s/'+id+'/v/'+x.vid:''; if(x.vid&&!x.k&&!v){ close(); return; }
+    const ttl=t=>{ $('.tw-h b',m).textContent=t; }; ttl(v?String(v.name||'Video').replace(/\.[^.]+$/,'').replace(/_/g,' '):c?metaTitle(c):'Video'); $('.tw-h small',m).textContent=(i+1)+' / '+items.length; er.hidden=true; vd.hidden=false; vd.poster=v&&v.poster?net()+'/p':c&&c.poster||'';
+    [...$('.tm-p',m).children].forEach(b=>{ b.disabled=true; }); vd.pause(); free();
+    const src=[()=>c&&c.url||'',async()=>{ if(x.vid) return ''; const it=await tqGet(trnQOld(x.k)); if(!it||!it.blob||items[i]!==x||!m.isConnected) return ''; if(!c&&it.title) ttl(it.title); free(); return blob=URL.createObjectURL(it.blob); },net];
+    const next=async()=>{ vd.onerror=null; while(src.length){ const u=await src.shift()(); if(items[i]!==x||!m.isConnected) return; if(!u) continue; vd.onerror=next; vd.src=u; const p=vd.play(); if(p) p.catch(()=>{}); return; } vd.hidden=true; er.hidden=false; }; next();
+    $('.ghost',m).disabled=i<=0; $('.pri',m).textContent=i<items.length-1?'Weiter':'Fertig'; names(true); };
+  $('.ghost',m).onclick=()=>{ if(i>0){ i--; show(); } }; $('.pri',m).onclick=()=>{ if(i<items.length-1){ i++; show(); } else close(); }; $('.tw-x',m).onclick=close; m.addEventListener('pointerdown',e=>{ if(e.target===m) close(); }); document.addEventListener('keydown',key2,true);
   decks.forEach(d=>{ try{ d.pause(); }catch(e){} }); document.body.appendChild(m); show(); }
 /* Mehrere Videos auf einmal einer Person zuordnen oder löschen */
 function trnSelBar(id,A){ const bar=$('#trnModal .trn-selbar'); if(!bar) return; const M=TRN.msel; if(!M){ bar.hidden=true; return; } bar.hidden=false;
@@ -10698,7 +10715,7 @@ addEventListener('unhandledrejection',e=>errTrack('Promise: '+String(e.reason&&e
 function fbOn(){ return !!(typeof TRN_API!=='undefined'&&TRN_API); }
 const fbIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M12 7.5v4M12 14h.01"/></svg>';
 function fbInfo(){ const D=mode==='cmp'?A:mode==='gps'?GD:S, c=D&&D.clip, n=x=>x?(x.alias||x.name||'').slice(0,90):'';
-  return {build:'20261229144208'.startsWith('%%')?'dev':'20261229144208',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
+  return {build:'20261230095322'.startsWith('%%')?'dev':'20261230095322',env:window.VLAB_ENV||'live',url:location.pathname,lang:(window.vlabLang&&vlabLang.get())||'de',ua:navigator.userAgent.slice(0,240),
     scr:screen.width+'×'+screen.height+' @'+(devicePixelRatio||1)+' · Fenster '+innerWidth+'×'+innerHeight,mem:navigator.deviceMemory||null,cpu:navigator.hardwareConcurrency||null,net:navigator.onLine?'online':'offline',
     view:mode+(mode==='cmp'&&$('#viewCmp').classList.contains('overlay')?' · overlay':''),clip:n(c),clipB:mode==='cmp'?n(B.clip):'',
     t:D&&D.ready?+(D.frame/D.fps).toFixed(2):null,fps:c&&c.fps||null,size:c?[c.w,c.h].join('×'):'',n:clips.length,dec:[window.OVDIAG||'',typeof FrameSrc!=='undefined'&&FrameSrc.off?'Decoder aus':''].filter(Boolean).join(' · '),errs:FB.errs.slice()}; }
@@ -12344,7 +12361,7 @@ if(false&&!LS.get('hint1',0)){ setTimeout(()=>{ toast(matchMedia('(pointer:coars
 
 /* Update-Hinweis: prüft version.json auf GitHub Pages; «Aktualisieren» lädt die Seite ohne Cache neu */
 (()=>{
-  const BUILD='20261229144208'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
+  const BUILD='20261230095322'; if(!/^https?:/.test(location.protocol)||BUILD.startsWith('%%')) return;
   // nach einem Update die ?v=… aus der Adresse entfernen
   try{ const u=new URL(location.href); if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(e){}
   const el=$('#upd'); let latest=null, snoozed=null, busy=false;
